@@ -266,7 +266,10 @@ pre code { font-size: inherit; }
 pre.trace-code { padding: 8px 0; }
 .trace-code code { display: block; min-width: max-content; }
 .line { display: block; min-height: 1.6em; padding: 0 12px; border-left: 3px solid transparent; }
-.line.active { border-color: #ffae8c; background: #423329; }
+.line.step-line { cursor: pointer; }
+.line.step-line:hover { background: #312922; }
+.line.active, .line.step-line.active:hover { border-color: #ffae8c; background: #423329; }
+details .lab { margin: 12px 0 4px; }
 .ln { display: inline-block; width: 2.2em; color: #bdb0a1; user-select: none; }
 .trace-body { padding: 16px; }
 .trace-note { margin: 12px 0 0; min-height: 2.5em; }
@@ -3999,8 +4002,7 @@ function renderClassLibrary() {
 
   const examples = document.getElementById("class-example-library");
   for (const [file, title, description, source] of classReadingExamples) {
-    examples.append(disclosure(title, element("p", description), codeBlock(source),
-      button("下載 .c", () => fileDownload(file + ".c", source + "\n"))));
+    examples.append(disclosure(title, element("p", description), codeWalkthrough(source, file + ".c")));
   }
 
   const homework = document.getElementById("homework-library");
@@ -4126,8 +4128,7 @@ function renderClassQuestions(group, id, sources, options = {}) {
     item.append(disclosure("顯示解題提示", element("p", hint)));
     if (extra && extra.code) {
       const fname = (extra.file || (id + "-" + (idx + 1))) + ".c";
-      item.append(disclosure("顯示 C17 參考解法", codeBlock(extra.code),
-        button("下載 .c", () => fileDownload(fname, extra.code + "\n"))));
+      item.append(disclosure("顯示 C17 參考解法（可逐步閱讀）", codeWalkthrough(extra.code, fname)));
     }
     list.append(item);
   }
@@ -4166,6 +4167,315 @@ function fileDownload(filename, contents) {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
+}
+
+function explainWalkthroughLine(t, lines, idx) {
+  const prev = idx > 0 ? lines[idx - 1].trim() : "";
+
+  if (/^#define\s+(\w+)\s+(.+)/.test(t)) {
+    const [, name, val] = t.match(/^#define\s+(\w+)\s+(.+)/);
+    return "定義前置處理巨集 " + name + " = " + val + "，編譯前會把程式中的 " + name + " 直接替換為 " + val + "。";
+  }
+  if (/^constexpr\s+/.test(t) || /^const\s+double\s+pi\b/i.test(t)) {
+    return "宣告常數（" + t.replace(/;$/, "") + "），集中管理數值並防止誤改。";
+  }
+  if (/^struct\s+(\w+)\s*\{/.test(t)) {
+    const [, name] = t.match(/^struct\s+(\w+)\s*\{/);
+    return "定義結構 struct " + name + "，把同一筆資料的相關欄位綁在一起。";
+  }
+  if (/^(char|int)\s+(ch|name|count|value);$/.test(t)) {
+    if (t.includes("count")) return "結構欄位：記錄該字元累計出現的次數。";
+    if (t.includes("value")) return "結構欄位：存放這個串列節點的資料值。";
+    return "結構欄位：記錄不重複出現的字元本身。";
+  }
+  if (/\*next;$/.test(t)) return "結構欄位：指向下一個節點的指標（尾端節點為空指標）。";
+
+  if (/^int\s+main\s*\(/.test(t)) return "程式進入點 main 函式，執行從這裡開始。";
+  if (/^(void|int|long long|bool|int \*|int \*\*)\s+(\w+)\s*\(([^)]*)\)\s*\{$/.test(t)) {
+    const [, ret, name, params] = t.match(/^(void|int|long long|bool|int \*|int \*\*)\s+(\w+)\s*\(([^)]*)\)\s*\{$/);
+    if (/swap/i.test(name) && /array/i.test(name)) return "定義函式 " + name + "：接收兩組陣列指標與長度，逐格交換兩陣列元素。";
+    if (/swap/i.test(name)) return "定義交換函式 " + name + "(" + params + ")：不靠全域變數，直接在函式內互換兩個變數。";
+    if (/permute/i.test(name)) return "定義遞迴全排列函式 " + name + "：固定 pos 之前的字元，對剩餘位置逐一嘗試排列。";
+    if (/subset/i.test(name)) return "定義遞迴子集合函式 " + name + "：對索引 idx 的字元分「選取」與「略過」兩條分支展開。";
+    if (/solve/.test(name)) return "定義遞迴迷宮搜尋函式 " + name + "(r, c)：從目前座標依四個方向試探，死路時回溯還原。";
+    if (/emit/.test(name)) return "定義輔助輸出函式 " + name + "：用 first 旗標確保每組結果之間只印單一空白。";
+    if (/read_arr/.test(name)) return "定義遞迴輸入函式 " + name + "：以遞迴取代迴圈，從索引 i 逐格讀入陣列。";
+    if (/find_pos/.test(name)) return "定義遞迴二元搜尋函式 " + name + "：在排序陣列區間 [lo, hi] 折半尋找目標並回傳 1-based 位置。";
+    if (/sum_range|sum_to_n/.test(name)) return "定義遞迴加總函式 " + name + "：計算並回傳指定範圍的整數總和。";
+    if (/factorial/.test(name)) return "定義遞迴階乘函式 " + name + "：回傳 long long 避免算到 20! 溢位。";
+    if (/fib/.test(name)) return "定義遞迴費氏數列函式 " + name + "：每項等於前兩項之和。";
+    if (/prod_seq/.test(name)) return "定義遞迴乘積數列函式 " + name + "：第 3 項起為前兩項相乘，用 long long 防溢位。";
+    if (/power/i.test(name)) return "定義 void 遞迴次方函式 " + name + "：透過指標／參考參數把次方結果寫回呼叫端。";
+    if (/reverse/.test(name)) return "定義遞迴反轉函式 " + name + "：用累積參數 acc 逐位收集反轉後的數字。";
+    if (/mul/.test(name)) return "定義遞迴乘法表函式 " + name + "：以雙參數取代雙層迴圈，逐項輸出並在列尾換行。";
+    if (/prime/i.test(name)) return "定義遞迴質數判斷函式 " + name + "：從除數 d 遞迴試除到 √n。";
+    if (/calc/.test(name)) return "定義多值回傳函式 " + name + "：透過指標參數同時寫回面積與周長。";
+    if (/myStrlen/.test(name)) return "定義指標版字串長度函式 " + name + "：不依賴函式庫，透過指標走到 '\\0' 計算長度。";
+    if (/add_one/.test(name)) return "定義陣列加一函式 " + name + "：透過指標原地把陣列元素加 1" + (ret.includes("*") ? "並回傳陣列位址" : "") + "。";
+    if (/times_two|double_copy/.test(name)) return "定義動態加倍函式 " + name + "：用 malloc 配置新陣列填入原值乘 2 後回傳給 main。";
+    if (/transpose/.test(name)) return "定義矩陣轉置函式 " + name + "：以 int** 動態配置 3×2 二維陣列，完成行列互換後回傳。";
+    if (/inner_product/.test(name)) return "定義向量內積函式 " + name + "：用 malloc 配置整數空間存內積總和並回傳位址。";
+    if (/comp/.test(name)) return "定義比較函式 " + name + "：分別累加兩組陣列總和，回傳總和較大的編號。";
+    if (/analyze_and_swap/.test(name)) return "定義分析與對調函式 " + name + "：純指標走訪求總和與極差，並呼叫 swap 對調最大與最小值。";
+    if (/is_same/.test(name)) return "定義手寫字串相等比對函式 " + name + "：逐字比對並確認兩邊同時抵達 '\\0'。";
+    if (/has_sub/.test(name)) return "定義手寫子字串搜尋函式 " + name + "：枚舉起點逐字比對是否完整符合子字串。";
+    if (/by_value|by_pointer|by_reference/.test(name)) return "定義傳參示範函式 " + name + "(" + params + ")，對照修改參數對呼叫端的影響。";
+    if (/add2/.test(name)) return "定義簡單加法函式 " + name + "，回傳兩數之和供巢狀呼叫練習。";
+    if (/print_range|print_1_to_10/.test(name)) return "定義遞迴輸出函式 " + name + "：用遞迴依序印出連續整數。";
+    if (/print_array|show/.test(name)) return "定義輔助輸出函式 " + name + "：依序印出陣列所有元素並換行。";
+    return "定義函式 " + name + "(" + params + ")，回傳型別為 " + ret + "。";
+  }
+
+  if (/\bmalloc\s*\(/.test(t)) {
+    if (/n \+ 1/.test(t)) return "用 malloc 依長度 n + 1 配置動態字串空間（多留 1 格給結尾 '\\0'）。";
+    if (/sizeof\s*\(\s*int\s*\*\s*\)/.test(t)) return "用 malloc 配置列指標陣列（int**），接著再逐列配置每列的整數空間。";
+    if (/sizeof\s*\(\s*(struct\s+)?(Entry|counter|Node)\s*\)/.test(t)) return "用 malloc 配置動態結構空間，之後可透過陣列索引或箭頭 -> 存取欄位。";
+    if (/sizeof\s*\(\s*int\s*\)/.test(t) && !/\*/.test(t.split("malloc")[1])) return "用 malloc 配置 1 個整數的堆積空間，讓函式結束後仍可安全回傳位址。";
+    return "用 malloc 依執行期大小配置動態記憶體，借完後可像一般陣列使用 []。";
+  }
+  if (/\bfree\s*\(/.test(t)) {
+    const m = t.match(/free\s*\(([^)]+)\)/);
+    return "呼叫 free 歸還動態配置的 " + (m ? m[1] : "記憶體") + "，避免記憶體外洩。";
+  }
+  if (/^if\s*\(\s*![\w]+(\s*\|\|\s*![\w]+)?\s*\)\s*return\s+(1|nullptr|NULL);$/.test(t)) {
+    return "檢查指標是否為空（配置失敗或找不到目標），避免對空指標進行非法存取。";
+  }
+  if (/^if\s*\(\s*![\w]+(\s*\|\|\s*![\w]+)?\s*\)\s*\{$/.test(t)) {
+    return "檢查指標是否為空；若失敗或缺少標記，先做好清理或輸出 none 再結束。";
+  }
+
+  if (/\bstrstr\s*\(/.test(t)) {
+    if (t.includes("[st]")) return '用 strstr 搜尋起始標記 "[st]" 的記憶體位址，找不到時回傳空指標。';
+    if (t.includes("[ed]")) return '從起始標記之後（+ 4）呼叫 strstr 搜尋 "[ed]"，避開出現在前面的 "[ed]"。';
+  }
+  if (/\bstrtok\s*\(/.test(t)) return "用 strtok 依逗號切分字串欄位：首次傳原緩衝區，後續改傳空指標繼續往下切。";
+  if (/\bmemcpy\s*\(/.test(t)) return "把兩標記中間的字元區段複製到可修改的緩衝區 buf。";
+  if (/^const char \*start = p1 \+ 4;$/.test(t)) return '把 start 指標往後移 4 格跳過 "[st]"，指向真正要擷取的文字起點。';
+  if (/^if\s*\(!p2 \|\| start == p2\)/.test(t)) return '若找不到 "[ed]" 或兩個標記緊貼在一起中間沒有文字，則輸出 none。';
+  if (/for\s*\(const char \*walk =/.test(t)) return "讓指標 walk 從起點逐字前進，直到抵達結束標記 p2 之前停下。";
+
+  if (/^if\s*\(lo > hi\)\s*return -1;$/.test(t)) return "遞迴基底條件：區間已為空（lo > hi），代表找不到目標，回傳 -1。";
+  if (/int mid = lo \+ \(hi - lo\) \/ 2;/.test(t)) return "計算搜尋區間中點 mid（寫成 lo + (hi - lo) / 2 避免溢位）。";
+  if (/if\s*\(arr\[mid\] == target\)\s*return mid \+ 1;/.test(t)) return "中點剛好命中目標，依題目 1-based 規定回傳 mid + 1。";
+  if (/if\s*\(arr\[mid\] > target\)/.test(t)) return "中點值大於目標，捨棄右半，遞迴往左半區間 [lo, mid - 1] 繼續找。";
+  if (/return find_pos\(arr, target, mid \+ 1, hi\);/.test(t)) return "中點值小於目標，捨棄左半，遞迴往右半區間 [mid + 1, hi] 繼續找。";
+  if (/^if\s*\(pos == len\)\s*\{$/.test(t)) return "遞迴基底條件：所有位置都已固定完成，印出這組完整排列後返回。";
+  if (/^if\s*\(idx == len\)\s*\{$/.test(t)) return "遞迴基底條件：每個字元都已決定選或不選，補上 '\\0' 後輸出子集合。";
+  if (/^if\s*\(r < 0 \|\| r >= N/.test(t)) return "迷宮邊界檢查：超出邊界、撞牆（1）或已走過（2）就直接回傳失敗。";
+  if (/^maze\[r\]\[c\] = 2;$/.test(t)) return "標記目前格子為已走路徑（2），避免後續遞迴走回頭路形成死循環。";
+  if (/^if\s*\(r == N - 1 && c == N - 1\)/.test(t)) return "抵達右下角終點！立刻回傳 true 沿路收工。";
+  if (/solve\(r, c \+ 1\)/.test(t)) return "依序遞迴試探右、下、左、上四個方向，只要有一條能到終點就回傳 true。";
+  if (/^maze\[r\]\[c\] = 0;$/.test(t)) return "回溯還原：四個方向都是死路，把這格的標記 2 清回通路 0 再退回上一步。";
+  if (/^if\s*\(a > b\)\s*return 0;$/.test(t)) return "遞迴基底條件：區間已空（a > b），回傳加法單位元素 0 停止遞迴。";
+  if (/^if\s*\(n <= 0\)\s*return 0;$/.test(t)) return "遞迴基底條件：n <= 0 時沒有項目可加，回傳 0。";
+  if (/^if\s*\(n <= 1\)\s*return 1;$/.test(t)) return "遞迴基底條件：0! 與 1! 皆為 1，回傳乘法單位元素 1。";
+  if (/^if\s*\(n <= 2\)\s*return 1;$/.test(t)) return "遞迴基底條件：費氏數列第 1、2 項皆為 1。";
+  if (/^if\s*\((n|k) == 1\)\s*return 1;$/.test(t)) return "遞迴基底條件：數列第 1 項固定為 1。";
+  if (/^if\s*\((n|k) == 2\)\s*return 2;$/.test(t)) return "遞迴基底條件：數列第 2 項固定為 2。";
+  if (/^if\s*\((n|p) == 0\)\s*\{$/.test(t)) return "遞迴基底條件：任何數的 0 次方等於 1，將結果設為 1 後返回。";
+  if (/^if\s*\(n == 0\)\s*return acc;$/.test(t)) return "遞迴基底條件：原數各位已拆完（n == 0），回傳累積好的反轉整數 acc。";
+  if (/^if\s*\(cur > (n|10)\)\s*return;$/.test(t)) return "遞迴基底條件：目前數字已超過上限，結束遞迴。";
+  if (/^if\s*\(i >= n\)\s*return;$/.test(t)) return "遞迴基底條件：索引已達陣列長度 n（0 到 n - 1 皆已讀完），停止遞迴。";
+  if (/^if\s*\((a|x) > (9|b)\)\s*return;$/.test(t)) return "遞迴基底條件：列號已超過上限，乘法表輸出完成。";
+  if (/^if\s*\(n < 2\)\s*return false;$/.test(t)) return "小於 2 的整數都不是質數，直接回傳 false。";
+  if (/^if\s*\(d > n \/ d\)\s*return true;$/.test(t)) return "遞迴基底條件：除數已超過 √n 仍無因數，確認 n 為質數並回傳 true。";
+  if (/^if\s*\(n % d == 0\)\s*return false;$/.test(t)) return "找到整除因數 d，確認不是質數，立刻回傳 false。";
+
+  if (/swap_ch|swap_char/.test(t)) {
+    if (prev.includes("permute")) return "回溯還原：遞迴返回後把剛才對調的字元換回原位，再試下一個候選字元。";
+    return "將候選字元 s[i] 換到目前固定位置 s[pos]，準備遞迴排列剩餘字元。";
+  }
+  if (/permute\([^)]*pos \+ 1/.test(t)) return "遞迴進入下一層（pos + 1），排列尚未固定的剩餘位置。";
+  if (/(buf|picked)\[depth\] = s\[idx\];/.test(t)) return "第一條分支（選取）：把目前字元 s[idx] 放進暫存子集合。";
+  if (/(subsets|findSubsets)\([^)]*depth \+ 1/.test(t)) return "帶著剛選入的字元（depth + 1）往下遞迴處理下一個字元 idx + 1。";
+  if (/(subsets|findSubsets)\([^)]*depth/.test(t)) return "第二條分支（略過）：不選 s[idx]，維持原本深度 depth 繼續處理下一個字元。";
+  if (/(buf|picked)\[(depth|len)\] = '\\0';/.test(t)) return "手動在字串尾端補上結束字元 '\\0'，確保輸出在正確長度停下。";
+  if (/depth == 0 \? "NULL" : (buf|picked)/.test(t)) return '若 depth == 0 代表空集合，依題意輸出 "NULL"，否則輸出目前子集合。';
+  if (/^int temp = \*[a-z];$/.test(t) || /^char (t|tmp) = \*?[a-z];$/.test(t)) return "先用暫存變數備份第一個值，避免下一步覆寫時遺失。";
+  if (/^\*?[abxy] = \*?[abxy];$/.test(t)) return "把第二個值寫入第一個位置。";
+  if (/^\*?[abxy] = (temp|t|tmp);$/.test(t)) return "把備份的暫存值寫入第二個位置，完成兩值互換。";
+  if (/^int tmp = \*\(a \+ i\);$/.test(t)) return "用指標位移 *(a + i) 取出第一陣列第 i 格並暫存。";
+  if (/^\*\(a \+ i\) = \*\(b \+ i\);$/.test(t)) return "把第二陣列第 i 格寫入第一陣列第 i 格。";
+  if (/^\*\(b \+ i\) = tmp;$/.test(t)) return "把暫存值寫回第二陣列第 i 格，完成這一格的交換。";
+  if (/(c|out)\[k\] = '\\0';/.test(t)) return "手動在目標字元陣列結尾補上 '\\0'，讓輸出知道在此煞車。";
+
+  if (/list\[j\]\.count < list\[j \+ 1\]\.count/.test(t)) return "氣泡排序條件：只在右方次數嚴格較大（<）時交換，同次數自然保持原本出現順序。";
+  if (/^(struct )?(Item|Entry) tmp = list\[j\];$/.test(t)) return "用暫存結構整筆備份 list[j]（字元與次數一起搬移不分離）。";
+  if (/^list\[j\] = list\[j \+ 1\];$/.test(t)) return "把次數較多的 list[j + 1] 往前移一格。";
+  if (/^list\[j \+ 1\] = tmp;$/.test(t)) return "把原 list[j] 放到後面，完成相鄰兩筆交換。";
+  if (/if\s*\((list|table)\[j\]\.(ch|name) == (s|text)\[i\]\)/.test(t)) return "檢查目前字元是否已在統計表裡；找到就記下索引並跳出搜尋。";
+  if (/if\s*\((found|idx) >= 0\)/.test(t)) return "這個字元曾經出現過：直接把對應那筆紀錄的出現次數加 1。";
+  if (/^\+\+(list|table)\[(found|idx)\]\.count;$/.test(t)) return "把該字元的累計次數加 1。";
+  if (/(list|table)\[unique(\+\+)?\]/.test(t)) return "第一次遇到這個字元：在統計表尾端新增一筆紀錄（初始次數 1）並推進 unique。";
+
+  if (/^while\s*\(\*str != '\\0'\)\s*\{$/.test(t)) return "透過指標逐格掃描字串，只要還沒撞見結尾 '\\0' 就繼續數。";
+  if (/^\+\+str;$/.test(t)) return "把字元指標往右移動一格，指向下一個字元。";
+  if (/for\s*\(int \*p = (arr|values); p < (arr|values) \+ (5|size|n); \+\+p\)/.test(t)) return "用指標 p 從陣列開頭走訪到尾端（不使用 arr[i]），每輪前進一格。";
+  if (/^\*sum \+= \*p;$/.test(t) || /^sum \+= \*p;$/.test(t)) return "解參考 *p 取出目前格子的整數值，累加進總和。";
+  if (/if\s*\(\*p < \*min_p\)\s*min_p = p;/.test(t)) return "若目前格子的值比已知最小值更小，更新 min_p 指向這個位址。";
+  if (/if\s*\(\*p > \*max_p\)\s*max_p = p;/.test(t)) return "若目前格子的值比已知最大值更大，更新 max_p 指向這個位址。";
+  if (/^\*span = \*max_p - \*min_p;$/.test(t)) return "計算極差（最大減最小）並透過指標 *span 寫回呼叫端。";
+  if (/^\*area = w \* h;$/.test(t)) return "計算長方形面積 w × h，透過指標 *area 寫回呼叫端。";
+  if (/^\*peri = 2 \* \(w \+ h\);$/.test(t)) return "計算長方形周長 2 × (w + h)，透過指標 *peri 寫回呼叫端。";
+  if (/^\*ans \+= a\[i\] \* b\[i\];$/.test(t)) return "把第 i 格兩向量乘積累加進動態配置的 *ans。";
+  if (/^\*?(ans|out) \*= x;$/.test(t)) return "遞迴返回時把結果乘上底數 x，逐層累乘出 x 的 n 次方。";
+  if (/^\*?(ans|out) = 1;$/.test(t)) return "將次方基底值設為 1。";
+  if (/walk->value|walk = walk->next/.test(t)) return "沿著單向串列的 next 指標走訪每個節點，直到尾端空指標結束。";
+  if (/head->|tail->/.test(t)) return "透過結構指標箭頭運算子 -> 設定節點數值或串接下一節點位址。";
+
+  if (/^if\s*\((!\(std::cin|scanf\()/.test(t)) return "讀取輸入並檢查是否成功與符合範圍，異常時提前結束回傳 1。";
+  if (/^std::cin >> /.test(t) || /^scanf\(/.test(t)) return "從標準輸入讀取數值或字串存進變數。";
+  if (/^while\s*\((std::cin >>|scanf\()/.test(t)) return "持續讀取每一筆輸入，直到輸入結束（EOF）或遇見停止條件。";
+
+  if (/^if\s*\((!first|!\*first|i > 0|j > 1|b > 1|y > a|cur > 1|p > values|col > 0|c > 0)\)\s*(std::cout << ' '|putchar\(' '\));$/.test(t)) return "控制輸出格式：第一筆前不印空白，從第二筆起補一個空白分隔。";
+  if (/^if\s*\(!first\)\s*(std::cout|printf)\(" \* "\);$/.test(t)) return '從第二個質因數起在前方印出 " * " 分隔。';
+  if (/^std::cout << '\\n';$/.test(t) || /^putchar\('\\n'\);$/.test(t)) return "輸出換行字元，結束這一列。";
+  if (/^(std::cout <<|printf\(|puts\(|putchar\(|std::printf\(|std::puts\(|std::putchar\()/.test(t)) return "將計算或處理結果輸出到螢幕。";
+
+  if (/for\s*\([^;]+;[^;]*!= '\\0';/.test(t)) return "逐格掃描字元陣列直到遇見結尾 '\\0' 停止。";
+  if (/for\s*\(int (i|pass) = 0; (i|pass) < unique - 1;/.test(t)) return "氣泡排序外圈：控制比較輪數，每輪把一筆較小次數往右沉到底。";
+  if (/for\s*\(int j = 0; j < unique - 1 - (i|pass);/.test(t)) return "氣泡排序內圈：比較尚未排定的相鄰兩筆紀錄。";
+  if (/for\s*\(int i = pos; i < len;/.test(t)) return "依序把 pos 到結尾的每個字元嘗試換到目前位置 pos。";
+  if (/for\s*\(int d = 2;/.test(t)) return "試除迴圈：從 2 開始檢查是否有能整除 n 的因數 d。";
+  if (/^switch\s*\(/.test(t)) return "依條件值分派到對應的 case 分支執行。";
+  if (/^case\s+/.test(t)) return "命中此選項時執行對應動作，並以 break 跳出 switch。";
+  if (/^default:/.test(t)) return "前面所有 case 都未命中時執行的預設分支。";
+  if (/^for\s*\((.*)\)/.test(t)) {
+    const cond = t.match(/^for\s*\(([^)]*)\)/);
+    return "進入 for 迴圈（" + (cond ? cond[1] : "") + "），依序重複執行本體。";
+  }
+  if (/^while\s*\((.*)\)/.test(t)) {
+    const cond = t.match(/^while\s*\(([^)]*)\)/);
+    return "進入 while 迴圈：只要條件（" + (cond ? cond[1] : "") + "）成立就繼續執行。";
+  }
+  if (/^do\s*\{$/.test(t)) return "進入 do-while 迴圈：先執行一次本體，再檢查是否重複。";
+  if (/^\}\s*while\s*\((.*)\);$/.test(t)) {
+    const cond = t.match(/while\s*\((.*)\);$/);
+    return "檢查 do-while 條件（" + (cond ? cond[1] : "") + "）：成立就再跑一輪，否則離開。";
+  }
+  if (/^if\s*\((.*)\)/.test(t) || /^\}\s*else if\s*\((.*)\)/.test(t)) {
+    const cond = t.match(/if\s*\(([^)]*)\)/);
+    return "判斷條件（" + (cond ? cond[1] : "") + "）是否成立，決定執行對應分支。";
+  }
+  if (/^else\s+/.test(t)) return "上述條件不成立時，執行這個替代敘述。";
+
+  if (/^return 0;$/.test(t)) return "回傳 0，表示程式正常結束。";
+  if (/^return 1;$/.test(t)) return "回傳 1，提前結束程式。";
+  if (/^return;$/.test(t)) return "結束這個 void 函式並返回呼叫處。";
+  if (/^return /.test(t)) {
+    if (/\(/.test(t)) return "呼叫函式（或結合目前值與遞迴結果）並回傳給上一層。";
+    return "把計算完成的結果回傳給呼叫端。";
+  }
+  if (/^\w+\([^;]*\);$/.test(t) && !/=/.test(t)) return "呼叫自訂函式執行對應步驟（或進入下一層遞迴）。";
+  if (/srand\(/.test(t)) return "用目前時間設定亂數種子，讓每次執行結果不同。";
+  if (/rand\(/.test(t)) return "在指定範圍內產生一次隨機整數答案。";
+  if (/^break;$/.test(t)) return "已達成目標或觸發停止條件，立即跳出目前這層迴圈。";
+  if (/=/.test(t) || /^\+\+|\+\+;$|--/.test(t)) return "初始化或更新變數數值（" + t.replace(/;$/, "") + "）。";
+  return "宣告本段程式所需的區域變數或陣列（" + t.replace(/;$/, "") + "）。";
+}
+
+function buildWalkthroughSteps(source) {
+  const rawLines = source.replace(/\n$/, "").split("\n");
+  const steps = [];
+  let inIncludeBlock = false;
+  for (let i = 0; i < rawLines.length; i++) {
+    const lineNo = i + 1;
+    const trimmed = rawLines[i].trim();
+    if (!trimmed) continue;
+    if (/^#include\b/.test(trimmed)) {
+      if (!inIncludeBlock) {
+        inIncludeBlock = true;
+        const headers = [];
+        let j = i;
+        while (j < rawLines.length && /^#include\b/.test(rawLines[j].trim())) {
+          const m = rawLines[j].trim().match(/<([^>]+)>/);
+          if (m) headers.push(m[1]);
+          j++;
+        }
+        const notes = headers.map(h => {
+          if (h === "iostream" || h === "stdio.h") return h + "（輸入輸出）";
+          if (h === "iomanip") return h + "（格式與寬度控制）";
+          if (h === "cstdlib" || h === "stdlib.h") return h + "（malloc/free、亂數）";
+          if (h === "cstring" || h === "string.h") return h + "（strlen、strstr 等字串函式）";
+          if (h === "cmath" || h === "math.h") return h + "（數學函式 sqrt、llround）";
+          if (h === "ctime" || h === "time.h") return h + "（時間作為亂數種子）";
+          if (h === "stdbool.h") return h + "（bool、true、false）";
+          return h;
+        });
+        steps.push([lineNo, "引入標頭檔：" + notes.join("、") + "。"]);
+      }
+      continue;
+    }
+    if (trimmed === "{" || trimmed === "}" || trimmed === "};" || trimmed === "else {" || trimmed === "} else {") continue;
+    if (/^default:\s*break;$/.test(trimmed)) {
+      steps.push([lineNo, "未命中任何選項時不做動作，直接跳出 switch。"]);
+      continue;
+    }
+    steps.push([lineNo, explainWalkthroughLine(trimmed, rawLines, i)]);
+  }
+  return steps;
+}
+
+function codeWalkthrough(source, filename) {
+  const cleanSource = source.replace(/\n$/, "");
+  const steps = buildWalkthroughSteps(cleanSource);
+  const stepByLine = new Map();
+  steps.forEach(([lineNo], idx) => { if (!stepByLine.has(lineNo)) stepByLine.set(lineNo, idx + 1); });
+
+  const lab = element("section", undefined, "lab");
+  lab.setAttribute("aria-label", "逐步閱讀解法");
+  const header = element("div", undefined, "lab-title");
+  header.append(element("strong", "逐步閱讀解法"), element("span", filename));
+
+  const pre = element("pre", undefined, "trace-code");
+  const code = element("code");
+  let step = 0;
+  const rows = cleanSource.split("\n").map((line, index) => {
+    const lineNo = index + 1;
+    const row = element("span", undefined, "line");
+    const ln = element("span", String(lineNo), "ln");
+    ln.setAttribute("aria-hidden", "true");
+    row.append(ln, document.createTextNode(line));
+    const mapped = stepByLine.get(lineNo);
+    if (mapped) {
+      row.classList.add("step-line");
+      row.addEventListener("click", () => { step = mapped; render(); });
+    }
+    return row;
+  });
+  code.append(...rows);
+  pre.append(code);
+
+  const controls = element("div", undefined, "lab-controls");
+  const previous = button("上一步", () => { step--; render(); });
+  const next = button("下一步", () => { step++; render(); });
+  next.classList.add("primary");
+  const reset = button("重來", () => { step = 0; render(); });
+  const ext = filename.endsWith(".cpp") ? ".cpp" : ".c";
+  const download = button("下載 " + ext, () => fileDownload(filename, cleanSource + "\n"));
+  const count = element("span");
+  controls.append(previous, next, reset, download, count);
+
+  const live = element("div");
+  live.setAttribute("aria-live", "polite");
+  const note = element("p", undefined, "trace-note");
+  live.append(note);
+  const body = element("div", undefined, "trace-body");
+  body.append(controls, live);
+  lab.append(header, pre, body);
+
+  function render() {
+    const [lineNo, description] = steps[step - 1] ?? [0, "按「下一步」逐行看懂這支解法，也可直接點選程式碼中的任一行。"];
+    for (const [index, row] of rows.entries()) {
+      row.classList.toggle("active", index + 1 === lineNo);
+    }
+    note.textContent = lineNo ? "第 " + lineNo + " 行 · " + description : description;
+    count.textContent = step + " / " + steps.length;
+    previous.disabled = reset.disabled = step === 0;
+    next.disabled = step === steps.length;
+  }
+  render();
+  return lab;
 }
 
 function trace(lesson, number) {
@@ -4326,8 +4636,7 @@ function renderTask(task, number, group) {
   article.append(element("p", task.prompt), sample,
     element("p", "可自測的邊界　" + task.edge, "badge"), draftLabel, draft, actions,
     disclosure("顯示提示", element("p", task.hint)),
-    disclosure("顯示參考解法", codeBlock(solution),
-      button("下載參考解法 .c", () => fileDownload(fileID + "-solution.c", solution))));
+    disclosure("顯示參考解法（可逐步閱讀）", codeWalkthrough(solution, fileID + "-solution.c")));
   return article;
 }
 
