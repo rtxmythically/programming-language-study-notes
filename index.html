@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="從第一支 C 程式到陣列。用繁體中文讀程式、追蹤變數，再動手做十四題實作。">
-<title>程式語言（一）｜C 語言練習室</title>
+<meta name="description" content="從第一支 C++ 程式到函式、字串、遞迴、指標、動態記憶體與串列。用繁體中文讀程式、追蹤變數，再動手寫期末實作題。">
+<title>程式語言（一）｜C++ 練習室</title>
 <script>
 try {
   if (localStorage.getItem("c-practice-v1:theme") === "light") {
@@ -154,8 +154,32 @@ strong { font-weight: 600; }
   border-bottom: 1px solid var(--rule);
 }
 .topbar-title { margin-right: auto; color: var(--secondary); font-size: 14px; }
-.topbar a { color: var(--secondary); font-size: 14px; text-decoration: none; }
-.topbar a:hover { color: var(--accent); }
+.topbar > a { color: var(--secondary); font-size: 14px; text-decoration: none; }
+.topbar > a:hover { color: var(--accent); }
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--secondary);
+  font: 600 13px var(--mono);
+  text-decoration: none;
+}
+.lang-switch a:hover { color: var(--ink); }
+.lang-switch a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 .menu-button { display: none; }
 .content { max-width: 1160px; margin: 0 auto; padding: 24px 32px 64px; }
 .hero, .intro, .lesson, .practice, .source {
@@ -277,18 +301,91 @@ details pre { margin: 8px 0; border-radius: 8px; }
 .task-grid pre { margin: 4px 0 12px; border-radius: 8px; }
 .badge { color: var(--muted); font-size: 13px; }
 .source-jumps { margin: 16px 0; }
-.material-filter { max-width: 360px; }
+.exam-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+.exam-fact {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.exam-fact small { display: block; margin-bottom: 4px; color: var(--muted); font: 500 12px/1.5 var(--mono); }
+.exam-fact strong { display: block; font-size: 16px; line-height: 1.4; }
+.exam-fact p { margin: 4px 0 0; color: var(--secondary); font-size: 13px; }
+.table-wrap { overflow-x: auto; margin: 16px 0 0; border: 1px solid var(--rule); border-radius: 12px; }
+.topic-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.topic-table th, .topic-table td { padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.topic-table thead th { background: var(--raised); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.topic-table tbody tr:last-child td { border-bottom: 0; }
+.topic-table td:first-child { font-weight: 600; white-space: nowrap; }
+.term-divider {
+  margin: 32px 0 24px;
+  padding: 20px clamp(20px, 3vw, 32px);
+  border: 1px solid var(--rule);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.term-divider h2 { margin-bottom: 8px; }
+.term-divider p:last-child { margin-bottom: 0; color: var(--secondary); }
+.filter-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 16px; margin-bottom: 8px; }
+.material-filter { flex: 1 1 260px; max-width: 360px; }
 .material-filter input {
   width: 100%;
   min-height: 40px;
-  margin: 4px 0 8px;
+  margin: 4px 0 0;
   padding: 4px 12px;
   border: 1px solid var(--control);
   border-radius: 8px;
   background: var(--card);
   color: var(--ink);
 }
-.material-group, .homework-group { margin: 16px 0 0; }
+.filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.section-subhead { margin: 24px 0 8px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 16px; }
+.section-subhead.first { margin-top: 16px; padding-top: 0; border-top: 0; }
+.subhead-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 24px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.subhead-row.first { margin-top: 16px; padding-top: 0; border-top: 0; }
+.subhead-row h3 { font-size: 16px; }
+.q-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.q-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 2px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+  cursor: pointer;
+}
+.q-check input { margin: 0; accent-color: var(--accent); }
+.q-sample { margin: 8px 0; }
+.q-sample pre { margin: 4px 0 0; border-radius: 8px; }
+.material-group, .homework-group { margin: 12px 0 0; }
 .material-list, .homework-list { margin: 0; padding-inline-start: 24px; }
 .material-list li, .homework-list li { padding-block: 8px; }
 .material-list li + li, .homework-list li + li { border-top: 1px solid var(--rule); }
@@ -301,7 +398,7 @@ details pre { margin: 8px 0; border-radius: 8px; }
 .skip:focus { transform: none; }
 footer { color: var(--muted); font-size: 13px; }
 @media (max-width: 1050px) {
-  .concepts { grid-template-columns: 1fr; gap: 8px; }
+  .concepts, .exam-facts { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 800px) {
   .layout { margin-left: 0; }
@@ -314,16 +411,16 @@ footer { color: var(--muted); font-size: 13px; }
   .hero { grid-template-columns: 1fr; }
   .topbar { gap: 8px; padding-inline: 12px; }
   .topbar-title { font-size: 13px; }
-  .topbar a { display: none; }
+  .topbar > a { display: none; }
   .lesson-head { flex-wrap: wrap; gap: 12px; }
   .trace-output { grid-template-columns: 1fr; }
   .task { padding: 12px; }
 }
 @media print {
-  body, .hero, .intro, .lesson, .practice, .source, .concept, .pitfall, .check, pre { background: #fff; color: #111; }
-  .sidebar, .topbar, button, textarea, .hero-actions, .skip { display: none; }
+  body, .hero, .intro, .lesson, .practice, .source, .concept, .pitfall, .check, .exam-fact, .term-divider, pre { background: #fff; color: #111; }
+  .sidebar, .topbar, button, textarea, .hero-actions, .filter-row, .skip { display: none; }
   .layout { margin-left: 0; }
-  .eyebrow, .lead, .concept p, .hero-copy p:not(.eyebrow) { color: #222; }
+  .eyebrow, .lead, .concept p, .hero-copy p:not(.eyebrow), .exam-fact p, .term-divider p { color: #222; }
   pre { white-space: pre-wrap; border: 1px solid #888; }
 }
 </style>
@@ -332,136 +429,249 @@ footer { color: var(--muted); font-size: 13px; }
 <a class="skip" href="#main">跳到教材</a>
 <aside class="sidebar" id="sidebar">
   <a class="brand" href="#overview">
-    <span class="brand-mark" aria-hidden="true">C</span>
-    <span><strong>程式語言（一）</strong><small>C 語言互動筆記</small></span>
+    <span class="brand-mark" aria-hidden="true">C++</span>
+    <span><strong>程式語言（一）</strong><small>C++ 互動筆記</small></span>
   </a>
   <nav aria-label="學習單元">
     <p class="nav-label">總覽</p>
-    <ul><li><a href="#overview"><span aria-hidden="true">⌂</span>首頁</a></li></ul>
-    <p class="nav-label">課程筆記</p>
-    <ol id="nav"></ol>
-    <p class="nav-label">iClass 課內資料</p>
     <ul>
-      <li><a href="#class-materials"><span>教材</span>老師教材索引</a></li>
-      <li><a href="#class-homework"><span>作業</span>七週作業整理</a></li>
-      <li><a href="#class-exercises"><span>課堂</span>課堂與實習練習</a></li>
+      <li><a href="#overview"><span aria-hidden="true">⌂</span>首頁</a></li>
+      <li><a href="#final-guide"><span>期末</span>期末考範圍導覽</a></li>
+    </ul>
+    <p class="nav-label">期中前筆記（01–07）</p>
+    <ol id="nav-midterm"></ol>
+    <p class="nav-label">期末範圍筆記（08–14）</p>
+    <ol id="nav-final" start="8"></ol>
+    <p class="nav-label">iClass 與 Teams 課內資料</p>
+    <ul>
+      <li><a href="#class-materials"><span>教材</span>全學期教材索引</a></li>
+      <li><a href="#class-homework"><span>作業</span>全學期作業整理</a></li>
+      <li><a href="#class-exercises"><span>課堂</span>Teams 與課堂練習</a></li>
     </ul>
     <p class="nav-label">實作與來源</p>
     <ul>
-      <li><a href="#practice"><span>練習</span>八題基礎實作</a></li>
-      <li><a href="#course-practice"><span>導練</span>六題課內同型題</a></li>
+      <li><a href="#final-practice"><span>期末</span>八題期末模擬</a></li>
+      <li><a href="#practice"><span>基礎</span>八題基礎實作</a></li>
+      <li><a href="#course-practice"><span>期中</span>六題期中導練</a></li>
       <li><a href="#sources"><span>來源</span>教材對照</a></li>
     </ul>
   </nav>
   <div class="side-progress">
     <p class="progress" id="progress" aria-live="polite"></p>
-    <progress id="progress-bar" aria-label="學習進度" value="0" max="7"></progress>
+    <progress id="progress-bar" aria-label="學習進度" value="0" max="14"></progress>
   </div>
 </aside>
 <div class="layout">
   <div class="topbar">
     <button class="menu-button" id="menu-button" type="button" aria-controls="sidebar" aria-expanded="false">章節</button>
-    <span class="topbar-title">程式語言（一） · 互動筆記</span>
-    <a href="#practice">實作練習</a>
-    <a href="#sources">課程來源</a>
+    <span class="topbar-title">程式語言（一） · 全學期互動筆記</span>
+    <a href="#final-guide">期末範圍</a>
+    <a href="#final-practice">期末模擬</a>
+    <a href="#class-homework">作業整理</a>
+    <div class="lang-switch" role="navigation" aria-label="程式語言版本">
+      <a href="index.html" aria-current="page">C++</a>
+      <a href="c.html" data-lang-link="c">C</a>
+    </div>
     <button id="theme-button" type="button">切換淺色</button>
   </div>
   <main class="content" id="main">
     <header class="hero" id="overview">
       <div class="hero-copy">
-        <p class="eyebrow">Programming I · 從輸入輸出到陣列</p>
-        <h1>C 語言練習室</h1>
-        <p>先猜輸出，逐步追蹤程式執行，再把同一個觀念用到新題目。</p>
+        <p class="eyebrow">Programming I · C++ 從基本語法到指標、遞迴與動態記憶體</p>
+        <h1>C++ 練習室</h1>
+        <p>完整涵蓋上下半學期十四課。先猜輸出、逐步追蹤變數與記憶體，再寫完期末八題同型實作。</p>
         <div class="hero-actions">
-          <a class="cta" href="#lesson-1">開始第一課 →</a>
-          <a class="secondary-link" href="#class-materials">查看老師教材</a>
+          <a class="cta" href="#final-guide">查看期末考範圍 →</a>
+          <a class="secondary-link" href="#final-practice">開始期末八題模擬</a>
         </div>
       </div>
       <figure class="hero-example">
-        <figcaption>第 5 課 · 迴圈執行到第 2 輪</figcaption>
-        <pre class="trace-code"><code><span class="line"><span class="ln" aria-hidden="true">5</span>while (i &lt;= 3) {</span><span class="line active"><span class="ln" aria-hidden="true">6</span>    sum += i;</span><span class="line"><span class="ln" aria-hidden="true">7</span>    ++i;</span><span class="line"><span class="ln" aria-hidden="true">8</span>}</span></code></pre>
-        <div class="snapshot"><span>i = 2</span><span>sum = <strong>3</strong></span></div>
+        <figcaption>第 11 課 · 透過指標交換陣列頭尾</figcaption>
+        <pre class="trace-code"><code><span class="line"><span class="ln" aria-hidden="true">3</span>void swap(int *x, int *y) {</span><span class="line"><span class="ln" aria-hidden="true">4</span>    int temp = *x;</span><span class="line active"><span class="ln" aria-hidden="true">5</span>    *x = *y;</span><span class="line"><span class="ln" aria-hidden="true">6</span>    *y = temp;</span><span class="line"><span class="ln" aria-hidden="true">7</span>}</span></code></pre>
+        <div class="snapshot"><span>*x = <strong>2</strong></span><span>*y = 2</span><span>temp = 4</span></div>
       </figure>
     </header>
     <section class="intro">
-      <h2>從讀懂一行，到自己寫一題</h2>
-      <p>前七課依淡江「程式語言（一）」B 班公開教學計畫的期中前主題排列，搭配 iClass 教材和實習題型。正文用 C17 示範，另附 <a href="#cpp">C++ 輸入輸出對照</a>。每節的程式、追蹤與題目均為自編。</p>
-      <p>有編譯器時，可將完整範例存成 <code>main.c</code>，執行 <code>cc -std=c17 -Wall -Wextra main.c -o main</code>，再執行 <code>./main</code>。頁面裡的步進器示範的是固定範例。手寫題可以在自己的編譯器執行，再對照範例輸出。</p>
+      <h2>從讀懂一行，到獨立寫完上機考</h2>
+      <p>全站十四課依淡江「程式語言（一）」B 班 115 學年度第 1 學期進度排列：第 1–7 課為期中前主題，第 8–14 課完整覆蓋期末範圍（函式、字串、遞迴、指標與參考、動態記憶體、結構串列與搜尋回溯）。全站程式碼皆以 C++17 撰寫，另附 <a href="#cpp">iostream 與 cstdio 對照</a>。每節的程式、追蹤與模擬題均為自編。</p>
+      <p>有編譯器時，可將完整範例存成 <code>main.cpp</code>，執行 <code>c++ -std=c++17 -Wall -Wextra main.cpp -o main</code>，再執行 <code>./main</code>。頁面裡的步進器示範的是固定範例；手寫實作題可先在草稿框構思，再下載 <code>.cpp</code> 到本機編譯驗證邊界測資。</p>
+    </section>
+    <section class="source" id="final-guide">
+      <p class="eyebrow">2026/12/26 核對 iClass 與 Teams</p>
+      <h2>期末考範圍與高頻考點</h2>
+      <p>依 12/15 吳老師公告，期末考方式、考題方向與來源與期中考相同。整理期中（11/10）之後全部 14 筆教材、第 10–15 週共 6 份作業，以及 Teams 11/16–12/22 上課與考前練習題，下方列出跨來源反覆出現的核心考點。</p>
+      <div class="exam-facts">
+        <div class="exam-fact">
+          <small>期末考時間（第 16 週暫定）</small>
+          <strong>2026/12/29（二）12:30–14:30</strong>
+          <p>依 12/15 iClass 公告，實際座位與規則以課堂公布為準。</p>
+        </div>
+        <div class="exam-fact">
+          <small>考試規格</small>
+          <strong>8 題實作 · 每題交 1 檔 · 無網路</strong>
+          <p>每題繳交一個 <code>.cpp</code> 或 <code>.c</code> 檔，出題方向來自作業與課堂練習。</p>
+        </div>
+        <div class="exam-fact">
+          <small>最近作業截止</small>
+          <strong>第 15 週作業 12/28 23:59</strong>
+          <p>含 <code>swap</code>（禁全域）、遞迴全排列與子集合 Power Set，就在考前一晚。</p>
+        </div>
+      </div>
+      <div class="actions source-jumps">
+        <a class="cta" href="#lesson-8">進入第 8 課（期末起點）→</a>
+        <a class="secondary-link" href="#homework-final">第 10–15 週作業</a>
+        <a class="secondary-link" href="#teams-exercises">Teams 考前練習</a>
+        <a class="secondary-link" href="#final-practice">期末八題模擬</a>
+      </div>
+      <div class="table-wrap">
+        <table class="topic-table">
+          <thead>
+            <tr>
+              <th>高頻主軸</th>
+              <th>對應單元</th>
+              <th>重複出現的作業與 Teams 題型</th>
+              <th>本站模擬題</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>malloc 字串與頻率排序</td>
+              <td><a href="#lesson-12">12 動態記憶體</a>、<a href="#lesson-13">13 結構</a></td>
+              <td>第 13 週 #1 與第 14 週 #2 重複出題；Teams 12/14、12/15 <code>struct counter</code>、12/21 #6</td>
+              <td><a href="#task-final-5">期末第 5 題</a></td>
+            </tr>
+            <tr>
+              <td>指標對調與函式回傳陣列</td>
+              <td><a href="#lesson-8">08 函式</a>、<a href="#lesson-11">11 指標</a></td>
+              <td>第 12 週 #2–3、第 13 週 #2、第 14 週 #1、第 15 週 #1；Teams 12/01、12/14、12/21 #4、12/22</td>
+              <td><a href="#task-final-4">第 4 題</a>、<a href="#task-final-7">第 7 題</a></td>
+            </tr>
+            <tr>
+              <td>純遞迴（基礎與數列）</td>
+              <td><a href="#lesson-10">10 遞迴</a></td>
+              <td>第 11 週 #1–4（禁迴圈）；Teams 11/23–24、12/15 數字反轉、12/21 #1–3、12/22 乘法表與質數</td>
+              <td><a href="#task-final-2">第 2 題</a>、<a href="#task-final-3">第 3 題</a></td>
+            </tr>
+            <tr>
+              <td>遞迴排列、子集合與回溯</td>
+              <td><a href="#lesson-14">14 搜尋與回溯</a></td>
+              <td>第 15 週 #2–3；教材 <code>perm(1).cpp</code>、<code>計算字母數.cpp</code>、<code>binary_search.c</code>、<code>mouse_maze.c</code></td>
+              <td><a href="#task-final-8">期末第 8 題</a></td>
+            </tr>
+            <tr>
+              <td>字串手寫與 strstr／strtok</td>
+              <td><a href="#lesson-9">09 字串</a></td>
+              <td>第 10 週 #1–2（僅用 <code>stdio.h</code>）、第 12 週 #1；Teams 11/16、11/30 對調字串、12/21 <code>strstr</code> 擷取標記</td>
+              <td><a href="#task-final-1">第 1 題</a>、<a href="#task-final-6">第 6 題</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="source-notes" id="final-cheatsheet">
+        <summary>考前觀念速查 · #define、const、void 與 int、'\0'、malloc 公式</summary>
+        <ul>
+          <li><strong><code>#define</code> vs. <code>const</code>／<code>constexpr</code></strong>：<code>#define MAX 100</code> 在編譯前直接做文字取代，行尾絕不可加分號；C++ 自己寫常數建議用 <code>const int MAX = 100;</code> 或 <code>constexpr int MAX = 100;</code>。<code>const char *str</code> 表示只讀不改字串內容，仍可移動指標 <code>str++</code>。</li>
+          <li><strong><code>void</code> vs. <code>int</code> 與 <code>return</code></strong>：<code>void</code> 函式只做事不回傳值，結束寫 <code>return;</code>，呼叫時獨立一行不可放進 <code>cout &lt;&lt;</code>；<code>int</code>／<code>long long</code> 函式必須 <code>return 數值;</code>（加法遞迴基底通常回傳 <code>0</code>，乘法遞迴基底回傳 <code>1</code>）。</li>
+          <li><strong>字元陣列結尾 <code>'\0'</code> 與整數陣列長度</strong>：<code>cin &gt;&gt; s</code> 會自動補 <code>'\0'</code>，但手寫迴圈組出的字元陣列最後一定要手動補 <code>c[k] = '\0';</code>（注意是單等號 <code>=</code> 不是 <code>==</code>）。整數陣列沒有結束符號，必須靠長度 <code>n</code> 停止，且索引從 <code>0</code> 開始所以結束條件為 <code>i &gt;= n</code>。</li>
+          <li><strong><code>malloc</code> 填空公式</strong>：<code>型別 *名稱 = static_cast&lt;型別 *&gt;(std::malloc(格數 * sizeof(型別)));</code>（或簡寫 <code>(型別 *)malloc(...)</code>）。字串長度 <code>n</code> 一定要配 <code>n + 1</code> 格；借完之後 <code>a[i]</code> 用法與普通陣列完全相同，結束前呼叫 <code>std::free(名稱)</code>。</li>
+        </ul>
+      </details>
     </section>
     <noscript><p>請啟用 JavaScript 以顯示教材與操作練習。</p></noscript>
     <div id="lessons"></div>
     <section class="source" id="class-materials">
-      <p class="eyebrow">iClass · 教材</p>
+      <p class="eyebrow">iClass · 全學期教材</p>
       <h2>老師教材索引</h2>
-      <p>依 iClass 的兩頁教材清單整理，共 28 筆教材、55 個附件。點開教材可看檔名與閱讀重點；點開原始教材連結可到 iClass 登入查閱原檔。</p>
+      <p>依 iClass 課程頁完整核對至 2026/12/26，共 42 筆教材、111 個附件（期中前 28 筆 55 檔、期中後 14 筆 56 檔，含二元搜尋與老鼠走迷宮實際案例）。點開可看每個檔案的實作重點，原檔請回 iClass 查閱。</p>
       <div class="actions source-jumps">
-        <a class="secondary-link" href="#class-homework">七週作業</a>
-        <a class="secondary-link" href="#class-exercises">課堂與實習練習</a>
+        <a class="secondary-link" href="#class-homework">全學期作業</a>
+        <a class="secondary-link" href="#class-exercises">Teams 與課堂練習</a>
         <a href="https://iclass.tku.edu.tw/course/263868/courseware">iClass 教材清單</a>
       </div>
-      <label class="material-filter">搜尋教材或檔名
-        <input id="material-filter" type="search" placeholder="例如 while、陣列、20261020">
-      </label>
+      <div class="filter-row">
+        <label class="material-filter">搜尋教材或檔名
+          <input id="material-filter" type="search" placeholder="例如 指標、malloc、遞迴、strstr、202612">
+        </label>
+        <div class="filter-group" role="group" aria-label="依學期區間篩選教材">
+          <button class="filter-btn" type="button" data-scope="all" aria-pressed="true">全部（42）</button>
+          <button class="filter-btn" type="button" data-scope="final" aria-pressed="false">期末範圍（14）</button>
+          <button class="filter-btn" type="button" data-scope="midterm" aria-pressed="false">期中前（28）</button>
+        </div>
+      </div>
       <p class="badge" id="material-count" role="status"></p>
       <div id="material-library"></div>
       <details class="source-notes" id="class-reading-examples">
-        <summary>補充範例 · 七個可編譯的 C++ 小程式</summary>
-        <p>下面用本站自編程式補足教材中的格式化、亂數、數學函式、二維陣列與字串。各自存為 .cpp，可用 C++17 編譯。</p>
+        <summary>補充範例 · 十四個可編譯的 C++ 小程式（含期末七支）</summary>
+        <p>下面用本站自編程式補足教材中的格式化、亂數、數學函式、陣列字串、三種傳參、<code>strstr</code>／<code>strtok</code>、動態二維陣列、基本串列、遞迴全排列、子集合與迷宮回溯。各自存為 .cpp，可用 C++17 編譯。</p>
         <div id="class-example-library"></div>
       </details>
     </section>
     <section class="source" id="class-homework">
-      <p class="eyebrow">iClass · 已結束作業</p>
-      <h2>七週作業與 10/19 小考</h2>
-      <p>逐題整理老師布置的要求與考點。題目依原課內活動編號，說明以本站文字重述，解題提示可自行展開。10/19 小考與第五週作業是同一組四題，兩個來源放在一起。</p>
+      <p class="eyebrow">iClass · 全學期作業</p>
+      <h2>十三週作業與 10/19 小考</h2>
+      <p>逐題重述老師布置的要求與限制。期中後第 10–15 週全部 16 題皆附範例測資、可展開提示、通過 C++17 驗證的完整參考解法（可下載 <code>.cpp</code>），以及「已會寫」勾選進度（保存在目前瀏覽器）。第 8、9 週無作業；原始題面可點連結回 iClass 查看。</p>
       <div id="homework-library"></div>
     </section>
     <section class="source" id="class-exercises">
-      <p class="eyebrow">iClass · 教師公告</p>
-      <h2>課堂與實習練習</h2>
-      <p>收錄 10/12 課堂練習和 11/3 實習公告的全部題型，逐題標示要練的觀念。</p>
+      <p class="eyebrow">Teams 與 iClass · 課堂練習</p>
+      <h2>Teams 考前練習與課堂公告</h2>
+      <p>完整收錄 Microsoft Teams「115上 - 程式語言(一) - 資工一B - 0635」頻道 11/16–12/22 全部 27 道老師課堂與考前練習題（多數未張貼在 iClass），每題均附範例測資、可展開提示、完整 C++17 參考解法與「已會寫」勾選進度；下方另留期中前 10/12、11/3 練習整理。</p>
       <div id="class-exercise-library"></div>
       <details class="source-notes">
-        <summary>其他課務公告</summary>
+        <summary>課務公告與 Teams 紀錄核對說明</summary>
         <ul>
           <li>9/15 提醒課堂使用的環境按 F11 跑程式。快捷鍵依開發環境而異。</li>
           <li>9/29 公告第三週作業第 4 題可免交。</li>
-          <li>10/27 公告列出期中八題，每題交一個 .cpp 或 .c 檔，考試期間無網路。場次資訊請查看課程公告。</li>
+          <li>10/27 公告列出期中八題，每題交一個 .cpp 或 .c 檔，考試期間無網路。</li>
+          <li>12/15 吳老師公告期末考時間暫定於第 16 週 12/29（二）12:30–14:30，考試方式、考題方向與來源與期中考相同。</li>
+          <li>12/26 核對 Teams 頻道：無另發期末範圍文字公告；12/08、12/14、12/15、12/22 會議錄影與逐字稿因 SharePoint 空間不足未上傳，12/01 錄影已過期，但各堂課貼文、會議討論題目與老師範例重點均已整理於上方。</li>
         </ul>
         <p><a href="https://iclass.tku.edu.tw/course/263868/bulletin">查看 iClass 公告原文</a></p>
       </details>
     </section>
+    <section class="practice" id="final-practice">
+      <p class="eyebrow">期末考規格 · 自編同型模擬</p>
+      <h2>八題期末實作模擬</h2>
+      <p>依期末考「八題、無網路、每題交一個 <code>.cpp</code> 檔」規格自編，完整涵蓋手寫字串、純遞迴、乘積數列與次方、指標統計對調、<code>malloc</code> 字元頻率排序、<code>strstr</code> 標記擷取、動態回傳陣列比較，以及遞迴全排列／子集合。草稿保存在瀏覽器，參考解法均已用 C++17 編譯驗證。</p>
+      <div id="final-tasks"></div>
+    </section>
     <section class="practice" id="practice">
-      <p class="eyebrow">獨立實作</p>
+      <p class="eyebrow">獨立實作 · 期中基礎</p>
       <h2>八題基礎實作</h2>
-      <p>每題各寫一個 <code>.c</code> 檔。先跑範例輸入，再試邊界值；提示與參考解法可分開展開。草稿儲存在目前瀏覽器。這八題是本站自編練習。</p>
+      <p>每題各寫一個 <code>.cpp</code> 檔。先跑範例輸入，再試邊界值；提示與參考解法可分開展開。草稿儲存在目前瀏覽器。這八題是本站自編練習。</p>
       <div id="tasks"></div>
     </section>
     <section class="practice" id="course-practice">
-      <p class="eyebrow">iClass 題型導練</p>
-      <h2>六題課內同型題</h2>
-      <p>用課內練過的觀念解新題。每題列出對應的課堂練習或作業，可以先獨立寫，再開提示。</p>
+      <p class="eyebrow">iClass 題型導練 · 期中範圍</p>
+      <h2>六題期中課內同型題</h2>
+      <p>用期中前課內練過的觀念解新題。每題列出對應的課堂練習或作業，可以先獨立寫，再開提示。</p>
       <div id="course-tasks"></div>
     </section>
     <section class="source" id="sources">
       <h2>課程對照與來源</h2>
       <ul>
-        <li><a href="https://webp1.emis.tku.edu.tw/115_1/115_1_0635.PDF">淡江大學 115 學年度第 1 學期 B 班教學計畫</a>，第 2–3 頁列有每週主題與參考用書。本站七課依第 1–7 週主題排列，實際上課進度與考試範圍依課程公告。</li>
-        <li>2026/11/08 核對 iClass B 班的<a href="#class-materials">教材清單</a>、<a href="#class-homework">七週作業與 10/19 小考</a>及<a href="#class-exercises">課堂與實習練習</a>。公開頁提供教材索引、重述題意與自編解析，原始附件與題目全文可回 iClass 查閱。</li>
+        <li><a href="https://webp1.emis.tku.edu.tw/115_1/115_1_0635.PDF">淡江大學 115 學年度第 1 學期 B 班教學計畫</a>，第 2–3 頁列有全學期主題與參考用書。本站十四課依全學期實際進度排列，實際考試規則以課堂公告為準。</li>
+        <li>2026/11/08 核對期中前 iClass B 班教材（28 筆 55 檔）、第 1–7 週作業與 10/19 小考及 10/12、11/3 練習公告。</li>
+        <li>2026/12/26 核對期中後 iClass B 班教材（14 筆 56 檔，含二元搜尋與老鼠走迷宮）、第 10–15 週作業（6 份 16 項）、12/15 期末考公告，以及 Microsoft Teams 頻道 11/16–12/22 上課與考前練習紀錄。公開頁提供教材索引、重述題意與自編解析，原始附件與題目全文請回 iClass 查閱。</li>
       </ul>
-      <p>教學計畫的下半學期另列函式、遞迴、指標、字串、參數傳遞與記憶體配置。本頁收錄截至核對日可見的課內資料，包含 11/3 已出現的字串與字元計數範例。</p>
+      <p>本頁涵蓋上下半學期全部核心觀念，包含基本語法、流程控制、陣列、函式、字串、遞迴、指標與參考、動態記憶體配置、結構、基本串列與搜尋回溯。全站程式碼與三組共 22 題實作解法均為 C++17。</p>
       <details id="cpp">
-        <summary>C 與 C++ 的輸入輸出對照</summary>
-        <p>iClass 的 Hello World 範例以 <code>.cpp</code> 提供。下方用一支自編程式對照兩種寫法。C 的 <code>scanf</code> 透過位址寫入變數，C++ 的 <code>std::cin</code> 直接接收變數，用串流狀態檢查讀取是否成功。</p>
-        <pre><code>#include &lt;iostream&gt;
+        <summary>C++ 串流（iostream）與課堂常見 C 風格寫法對照</summary>
+        <p>iClass 老師的範例檔副檔名為 <code>.cpp</code>，內容常混用 <code>printf</code>／<code>scanf</code>、<code>malloc</code>／<code>free</code> 與 C++ 參考（<code>int &amp;</code>）。本站範例統一使用 C++17 的 <code>&lt;iostream&gt;</code>、<code>nullptr</code> 與 <code>static_cast</code>；若題目要求 <code>malloc</code> 或 <code>strstr</code>，則引入 <code>&lt;cstdlib&gt;</code> 與 <code>&lt;cstring&gt;</code>，完全相容 C++ 編譯器。</p>
+        <pre><code>#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
 
 int main() {
     int n;
+    // C++ 串流寫法（本站主用）
     if (!(std::cin &gt;&gt; n)) return 1;
-    std::cout &lt;&lt; n &lt;&lt; '\n';
+    std::cout &lt;&lt; "n = " &lt;&lt; n &lt;&lt; '\n';
+
+    // 課堂常見 cstdio 寫法（同在 .cpp 可執行）
+    std::printf("n = %d\n", n);
     return 0;
 }</code></pre>
-        <p>把此例另存成 <code>main.cpp</code>，使用 <code>c++ -std=c++17 -Wall -Wextra main.cpp -o main</code> 編譯。這七課示範的條件、迴圈和陣列基本概念同樣適用。</p>
+        <p>把程式存成 <code>main.cpp</code>，使用 <code>c++ -std=c++17 -Wall -Wextra main.cpp -o main</code> 編譯。注意在 C++ 裡，<code>std::malloc</code> 回傳 <code>void *</code>，必須顯式轉型（例如 <code>static_cast&lt;int *&gt;(std::malloc(...))</code>）；一般動態配置也可用 <code>new</code>／<code>delete</code>，但作業指定 <code>malloc</code> 時請依題意使用 <code>std::malloc</code> 與 <code>std::free</code>。</p>
       </details>
     </section>
   <footer>公開自學教材 · 課內資料與本站自編練習分區標示 · 學習進度僅保存在這個瀏覽器</footer>
@@ -581,7 +791,542 @@ const classMaterials = [
     ["multiple_EOF.cpp", "輸入筆數未知時可用 while (scanf(\"%d\", &n) == 1)。遇到非數字或輸入結束就離開。"],
     ["multipleinputs(1).cpp", "先讀筆數 N，再依 N 逐筆讀取一組資料。每輪檢查是否讀到完整欄位。"],
     ["strlen.cpp", "strlen 計算終止字元 \\0 之前的位元組數，回傳 size_t。讀字串要限定緩衝區可容納的長度。"]
-  ]]
+  ]],
+  ["2062710", "20261109 · 排序、公因數與對調", [
+    ["bubbleSort.cpp", "用兩層迴圈把五個整數由小到大氣泡排序，鄰近逆序時透過暫存變數交換。"],
+    ["gcd.cpp", "以 while 迴圈搭配較大數對較小數取餘數求最大公因數，最後印出非零者。"],
+    ["swap.cpp", "示範三步驟變數交換 t = a; a = b; b = t;，為後續指標版 swap 打底。"]
+  ], "final"],
+  ["2064995", "20261116 · 常數、字串長度、比對與子字串", [
+    ["const.cpp", "在函式內用 const int MAX = 100 宣告陣列上限，並對照不建議使用的變長陣列寫法。"],
+    ["const2.cpp", "改用前置處理巨集 #define MAX 100 定義固定上限，讓全檔共用常數。"],
+    ["字串比對使用函式.cpp", "引入 string.h，以 strcmp(a, b) 比對兩字串，回傳 0 表示內容完全相同。"],
+    ["字串長度.cpp", "不用函式庫，以 while 掃描字元陣列直到遇見 \\0 並加上上限保護來計算長度。"],
+    ["字串長度2.cpp", "直接呼叫 strlen(string) 取得字串長度，對照手寫迴圈版本。"],
+    ["尋找子字串.cpp", "用兩層迴圈比對 a[i + j] == b[j]，手寫尋找子字串起始位置或回報找不到。"]
+  ], "final"],
+  ["2065714", "20261117 · sprintf、函式與字串複製", [
+    ["sprintf.cpp", "用 sprintf 把格式化結果寫入字元緩衝區，再由 printf 統一輸出。實務上建議改用 snprintf 限定長度。"],
+    ["函式.cpp", "示範函式原型宣告 int add2(int, int);，在 main 呼叫後於檔案下方補齊定義。"],
+    ["字串複製.cpp", "先找原字串長度，再以迴圈逐格將字元與結尾複製到目標陣列。"],
+    ["字串複製使用函式.cpp", "呼叫 strcpy(b, a) 複製整個字串，並附註 strncpy(b, a, 2) 可限制複製前幾個字元。"]
+  ], "final"],
+  ["2068121", "20261123 · 遞迴入門、加總三法與作用域", [
+    ["recursion.cpp", "以 void func(int a) 在條件 a < 5 時遞迴呼叫自身印出 1 到 5，並帶出 1 到 N 加總練習。"],
+    ["recursion加總方法0.cpp", "以全域變數累積總和，先遞迴往下呼叫再累加。閱讀時留意全域狀態難以重複呼叫。"],
+    ["recursion加總方法1.cpp", "尾遞迴風格，將目前累加值當作第二個參數往下傳，達基底 N == 0 時印出結果。"],
+    ["recursion加總方法2.cpp", "純回傳值遞迴 int s(int n)：n <= 0 回傳 0，否則回傳 n + s(n - 1)，最清晰也最容易驗證。"],
+    ["return.cpp", "示範函式遇見 return 會立刻結束，後方的輸出或呼叫都不會執行。"],
+    ["全域區域變數.cpp", "對照全域 int a = 10 與函式內同名區域變數 int a = 5 的遮蔽效果。"]
+  ], "final"],
+  ["2068971", "20261124 · 遞迴九九乘法與河內塔", [
+    ["九九乘法.cpp", "用雙參數遞迴 nine_nine(a, b) 取代雙層迴圈，b 到 9 時換行並推進到 (a + 1, 1)。"],
+    ["河內塔.cpp", "經典三柱遞迴 hanoi(N, st, ed, temp)：先把 N - 1 盤移到暫存柱、搬最大盤，再把 N - 1 盤移到目標柱。"]
+  ], "final"],
+  ["2071387", "20261130 · 指標、位址、多層指標與對調字串", [
+    ["取得變數的記憶體位址.cpp", "用 &a 取得變數的記憶體位址，示範十進位與十六進位印法；標準寫法應搭配 %p 與 (void *)&a。"],
+    ["指標.cpp", "宣告 int *p = &a，分別觀察 &a、指標變數 p 儲存的位址，以及 *p 取出的值。"],
+    ["符號互相抵消.cpp", "展示 *(&a) 中取址 & 與解參考 * 互相抵消，直接取得原變數的值。"],
+    ["雙層指標.cpp", "以 int **pp = &p 依序印出 p、pp、*pp 與 **pp，釐清兩層間接存取的層級。"],
+    ["三層指標.cpp", "延伸到 int ***ppp = &pp，透過 ***ppp 連續三次解參考讀回原整數。"],
+    ["陣列與指標.cpp", "對照陣列名稱 arr 與 &arr[0] 的位址，練習用 *arr 與 *(arr + 1) 存取元素。"],
+    ["對調字串.cpp", "以迴圈逐字元交換兩個不同長度的字串，並用旗標追蹤兩邊的 \\0 是否都已換完。"]
+  ], "final"],
+  ["2072097", "20261201 · sizeof、指標傳函式與陣列傳遞", [
+    ["sizeof(1).cpp", "以 sizeof 觀察 int、char 與整數陣列的位元組數，並用 sizeof(c) / sizeof(int) 算元素個數。"],
+    ["函式內無法正確計算陣列大小.cpp", "對照陣列在 main 裡與傳入函式後的 sizeof：陣列傳參會退化成指標，因此必須另外傳入長度。"],
+    ["指標與函式1.cpp", "把 &a 傳進 void get_value(int *p)，在函式內透過 *p = 50 直接修改呼叫端變數。"],
+    ["指標與函式變數對調範例.cpp", "標準指標版 void swap(int *a, int *b)，在 main 傳入 &a、&b 完成兩變數互換。"],
+    ["陣列傳入函式1.cpp", "以 int *arr 與 size 傳入函式，示範在函式內原地替陣列每個元素加一。"],
+    ["陣列傳入函式2.cpp", "改寫參數語法為 int arr[] 與 size，說明函式參數中的 [] 與指標等價。"],
+    ["陣列與位址.cpp", "印出 *array、*(array + 1) 與各元素位址，觀察指標加一會自動前進一個型別大小。"]
+  ], "final"],
+  ["2074560", "20261207 · malloc、calloc、realloc 與傳參比較", [
+    ["動態宣告記憶體.cpp", "讀入 N 後以 malloc(N * sizeof(int)) 動態配置陣列，填入 1 到 N 並於結束前呼叫 free。"],
+    ["calloc動態宣告記憶體.cpp", "用 calloc(N, sizeof(int)) 配置並自動清零整塊陣列，檢查 NULL 後輸出並釋放。"],
+    ["malloc動態宣告記憶體.cpp", "原檔名標示 malloc，實作內誤寫為單參數 calloc 呼叫。練習 malloc 請對照同組的動態宣告記憶體.cpp。"],
+    ["realloc重新動態宣告記憶體.cpp", "先以 malloc 配置三格並填值，再以 realloc 擴充到六格，觀察位址變化與既有資料保留。"],
+    ["動態宣告記憶體錯誤範例.cpp", "反例：讀入 N 後直接宣告 int array[N]，說明為何教學建議改用 malloc 管理動態大小。"],
+    ["重新動態宣告記憶體錯誤範例.cpp", "反例：改用第二次 malloc 覆蓋原指標，會導致原有資料遺失且舊區塊記憶體外洩。"],
+    ["三種呼叫函式的方式.cpp", "同場比較傳值 int v、傳指標 int *v 與 C++ 傳參考 int &v（需 .cpp 副檔名）。"],
+    ["動態宣告二維陣列.cpp", "用單一塊連續記憶體 malloc(W * H * sizeof(int)) 模擬二維陣列，以 i * H + j 換算索引；實作完記得補上 free。"]
+  ], "final"],
+  ["2075281", "20261208 · 基本串列 Node、二維動態配置、strtok 與 strstr", [
+    ["[串列] 使用動態記憶體宣告製造一個Node.cpp", "定義含資料與 next 指標的 struct Node，用 malloc 動態建立單一節點並透過 -> 賦值。"],
+    ["[串列] 基本串列.cpp", "將兩個 Node 串接並在尾端指到 NULL，以 while (walk != NULL) 沿 next 走訪所有節點。"],
+    ["二維陣列動態宣告.cpp", "以 int **arr 配置列指標陣列，再逐列 malloc 空間，使用 arr[r][c] 存取，最後先逐列 free 再釋放外層指標。"],
+    ["字串分割strtok.cpp", "以逗號呼叫 strtok(str, \",\")，後續改傳 NULL 繼續切分下一個欄位。注意 strtok 會改寫原字串。"],
+    ["尋找子字串strstr.cpp", "用 strstr(str1, str2) 在主字串找子字串，觀察回傳的指標位置與原字串起點位址的差值。"]
+  ], "final"],
+  ["2077726", "20261214 · 陣列回傳、結構對調與結構指標", [
+    ["傳陣列給函式.cpp", "函式 int *add_one(int arr[], int size) 原地加一後回傳指標，讓 main 接收後輸出。"],
+    ["傳陣列給函式無回傳得到結果.cpp", "改寫為 void add_one(int *arr, int size)，因為陣列以位址傳遞，不回傳也能在 main 看到修改結果。"],
+    ["結構對調.cpp", "定義 struct student 並直接以暫存結構對調兩筆資料，同時示範動態配置結構指標的寫法。"],
+    ["結構與指標.cpp", "以 malloc 配置 struct student 指標，練習透過箭頭運算子 -> 讀寫結構欄位。"]
+  ], "final"],
+  ["2078446", "遞迴排列 · 右移插入回溯", [
+    ["perm(1).cpp", "以遞迴「右移插入、遞迴、左移還原」產生固定陣列的所有排列，能保持剩餘元素的相對次序。"]
+  ], "final"],
+  ["2078467", "20261215 · 動態字串與交換版遞迴排列", [
+    ["計算字母數.cpp", "注意原檔名雖叫計算字母數，內容實作的是以 malloc 讀入字串並用「交換—遞迴—換回」輸出字串全排列。"]
+  ], "final"],
+  ["2081474", "實際案例 · 二元搜尋", [
+    ["binary_search.c", "在已排序陣列上實作遞迴二元搜尋，以 mid = low + (high - low) / 2 避免溢位，找不到時於 low > high 回傳 -1。"]
+  ], "final"],
+  ["2081475", "實際案例 · 老鼠走迷宮", [
+    ["mouse_maze.c", "以 5×5 陣列表示迷宮（0 通路、1 牆壁、2 路徑），用遞迴 DFS 依右下左上試探，走進標記 2、死路回溯還原為 0。"]
+  ], "final"]
+];
+
+const finalHomework = [
+  {
+    title: "第 10 週 · 手寫字串串接與分割（不可使用字串函式庫）", id: "2065352",
+    items: [
+      ["手寫串接兩字串", "限不使用字串函式庫。讀入兩個長度不超過 50 的字串，手寫將兩者串接存進第三個字元陣列後輸出。", "先逐字複製第一段到目標陣列，記錄寫入位置，再從該位置接續複製第二段，最後一定要手動補上 '\\0'。", {
+        file: "hw10-1-concat",
+        input: "TKU\nCSIE",
+        output: "TKUCSIE",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    char a[51], b[51], c[101];
+    if (!(std::cin >> std::setw(51) >> a >> std::setw(51) >> b)) return 1;
+    int k = 0;
+    for (int i = 0; a[i] != '\0'; ++i) c[k++] = a[i];
+    for (int i = 0; b[i] != '\0'; ++i) c[k++] = b[i];
+    c[k] = '\0';
+    std::cout << c << '\n';
+    return 0;
+}`
+      }],
+      ["依逗號分割並逐行顯示", "限不使用字串函式庫。讀入至少含一個逗號的字串，依逗號切分後逐行印出，不需另外儲存分割結果。", "逐一掃描字元直到 '\\0'：遇見逗號就輸出換行，否則印出該字元；迴圈結束後補一個結尾換行。", {
+        file: "hw10-2-split",
+        input: "Hi,TKU,CSIE",
+        output: "Hi\nTKU\nCSIE",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    char s[201];
+    if (!(std::cin >> std::setw(201) >> s)) return 1;
+    for (int i = 0; s[i] != '\0'; ++i) {
+        if (s[i] == ',') std::cout << '\n';
+        else std::cout << s[i];
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "第 11 週 · 純遞迴四題（禁任何迴圈，N ≤ 20）", id: "2068786",
+    items: [
+      ["遞迴輸出 1 到 N", "不可使用 for、while。輸入正整數 N，遞迴由小到大輸出 1 到 N。", "從 cur = 1 遞迴推進到 N，超過 N 就 return；印出時控制數字間空白。", {
+        file: "hw11-1-print1n",
+        input: "5",
+        output: "1 2 3 4 5",
+        code: String.raw`#include <iostream>
+
+void print_range(int cur, int n) {
+    if (cur > n) return;
+    if (cur > 1) std::cout << ' ';
+    std::cout << cur;
+    print_range(cur + 1, n);
+}
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    print_range(1, n);
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴求 1 到 N 總和", "不可使用迴圈。輸入正整數 N，以遞迴計算 1 + 2 + … + N。", "基底為 n <= 0 回傳 0，遞迴式為 n + sum(n - 1)。", {
+        file: "hw11-2-sum1n",
+        input: "10",
+        output: "55",
+        code: String.raw`#include <iostream>
+
+int sum_to_n(int n) {
+    if (n <= 0) return 0;
+    return n + sum_to_n(n - 1);
+}
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    std::cout << sum_to_n(n) << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴求階乘 N!", "不可使用迴圈。輸入 N（不大於 20），遞迴計算 N!。", "20! 會超過 32 位元 int，改用 long long 回傳，基底 n <= 1 回傳 1。", {
+        file: "hw11-3-fact",
+        input: "4",
+        output: "24",
+        code: String.raw`#include <iostream>
+
+long long factorial(int n) {
+    if (n <= 1) return 1;
+    return static_cast<long long>(n) * factorial(n - 1);
+}
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 0) return 1;
+    std::cout << factorial(n) << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴在排序陣列找目標位置", "不可使用迴圈。依序輸入筆數 N、N 個遞增正整數與目標 M，遞迴尋找 M；存在輸出從 1 起算的位置，不存在輸出 -1。", "連讀陣列也用遞迴 read_arr 取代迴圈；搜尋可用遞迴線性掃描或二元搜尋，找到索引 idx 時回傳 idx + 1。", {
+        file: "hw11-4-search",
+        input: "5\n2 5 8 11 14\n11",
+        output: "4",
+        code: String.raw`#include <iostream>
+
+void read_arr(int arr[], int i, int n) {
+    if (i >= n) return;
+    std::cin >> arr[i];
+    read_arr(arr, i + 1, n);
+}
+
+int find_pos(const int arr[], int target, int lo, int hi) {
+    if (lo > hi) return -1;
+    int mid = lo + (hi - lo) / 2;
+    if (arr[mid] == target) return mid + 1;
+    if (arr[mid] > target) return find_pos(arr, target, lo, mid - 1);
+    return find_pos(arr, target, mid + 1, hi);
+}
+
+int main() {
+    int n, m, arr[100];
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    read_arr(arr, 0, n);
+    if (!(std::cin >> m)) return 1;
+    std::cout << find_pos(arr, m, 0, n - 1) << '\n';
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "第 12 週 · 指標實作三題", id: "2071935",
+    items: [
+      ["指標版 myStrlen", "撰寫接收 const char *str 的函式，透過指標逐格檢查直到 '\\0'，回傳不含結尾字元的長度，並測試 \"Hello\"。", "設整數計數器 len = 0，在 while (*str != '\\0') 內做 len++ 與 str++，最後回傳 len。", {
+        file: "hw12-1-mystrlen",
+        input: "",
+        output: "5",
+        code: String.raw`#include <iostream>
+
+int myStrlen(const char *str) {
+    int len = 0;
+    while (*str != '\0') {
+        ++len;
+        ++str;
+    }
+    return len;
+}
+
+int main() {
+    char text[] = "Hello";
+    std::cout << myStrlen(text) << '\n';
+    return 0;
+}`
+      }],
+      ["純指標走訪陣列求和", "在 main 宣告五格陣列 {2, 4, 6, 8, 10}，只能用指標移動（p++ 或 *(p + i)，禁 arr[i]）算出元素總和。", "整數陣列沒有結束符號，需靠長度 5 或結束位址 arr + 5 停止，每輪累加 *p 並遞增 p。", {
+        file: "hw12-2-ptrsum",
+        input: "",
+        output: "30",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int arr[5] = {2, 4, 6, 8, 10};
+    int sum = 0;
+    for (int *p = arr; p < arr + 5; ++p) {
+        sum += *p;
+    }
+    std::cout << sum << '\n';
+    return 0;
+}`
+      }],
+      ["指標版 swap 交換兩整數", "撰寫接收兩個 int* 的 swap 函式，將 main 裡的 a = 10、b = 20 互換並印出結果。", "函式內以 int temp = *x; *x = *y; *y = temp; 透過解參考改寫原位址，呼叫時傳入 &a、&b。", {
+        file: "hw12-3-swap",
+        input: "",
+        output: "a = 20, b = 10",
+        code: String.raw`#include <iostream>
+
+void swap_int(int *x, int *y) {
+    int temp = *x;
+    *x = *y;
+    *y = temp;
+}
+
+int main() {
+    int a = 10, b = 20;
+    swap_int(&a, &b);
+    std::cout << "a = " << a << ", b = " << b << '\n';
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "第 13 週 · malloc 字串重排與兩陣列比較", id: "2075069",
+    items: [
+      ["malloc 動態字串依出現次數重排", "輸入字串長度與字串並用 malloc 配置空間。依字元出現次數由多到少輸出不重複字元；次數相同依原出現順序（如 6 google 輸出 gole）。", "多配 1 格放 '\\0'。用 struct Item 記下每個不同字元與次數，再用氣泡排序且僅在 count < next.count 時交換即可維持原序，結束前 free。", {
+        file: "hw13-1-freqsort",
+        input: "6\ngoogle",
+        output: "gole",
+        code: String.raw`#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+
+struct Item {
+    char ch;
+    int count;
+};
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!s) return 1;
+    if (!(std::cin >> std::setw(n + 1) >> s)) {
+        std::free(s);
+        return 1;
+    }
+    Item list[256];
+    int unique = 0;
+    for (int i = 0; i < n && s[i] != '\0'; ++i) {
+        int found = -1;
+        for (int j = 0; j < unique; ++j) {
+            if (list[j].ch == s[i]) {
+                found = j;
+                break;
+            }
+        }
+        if (found >= 0) ++list[found].count;
+        else list[unique++] = {s[i], 1};
+    }
+    for (int i = 0; i < unique - 1; ++i) {
+        for (int j = 0; j < unique - 1 - i; ++j) {
+            if (list[j].count < list[j + 1].count) {
+                Item tmp = list[j];
+                list[j] = list[j + 1];
+                list[j + 1] = tmp;
+            }
+        }
+    }
+    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
+    std::cout << '\n';
+    std::free(s);
+    return 0;
+}`
+      }],
+      ["函式比較兩組陣列總和", "輸入每組長度 n 及 2n 個整數，前 n 個為第一組、後 n 個為第二組，傳進函式比較總和：第一組大輸出 1，第二組大輸出 2。", "把兩陣列位址與長度 n 傳入比較函式，各自以 long long 累加後比對回傳結果。", {
+        file: "hw13-2-comp",
+        input: "3\n1 5 2\n2 2 1",
+        output: "1",
+        code: String.raw`#include <iostream>
+
+int comp(const int *a, const int *b, int n) {
+    long long sa = 0, sb = 0;
+    for (int i = 0; i < n; ++i) {
+        sa += a[i];
+        sb += b[i];
+    }
+    return sa >= sb ? 1 : 2;
+}
+
+int main() {
+    int n, a[100], b[100];
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) std::cin >> a[i];
+    for (int i = 0; i < n; ++i) std::cin >> b[i];
+    std::cout << comp(a, b, n) << '\n';
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "第 14 週 · 函式回傳陣列與字元頻率重排（再練習）", id: "2078320",
+    items: [
+      ["函式將陣列元素乘二並回傳 main", "設計函式接收陣列與大小，將每個元素乘以 2 後回傳，在 main 接收並顯示（例：1 2 3 4 輸出 2 4 6 8）。", "切勿回傳區域陣列位址。可在函式內用 std::malloc 配置新陣列寫入乘二結果後回傳，在 main 印完再 std::free。", {
+        file: "hw14-1-double",
+        input: "4\n1 2 3 4",
+        output: "2 4 6 8",
+        code: String.raw`#include <cstdlib>
+#include <iostream>
+
+int *times_two(const int arr[], int n) {
+    int *res = static_cast<int *>(std::malloc(static_cast<std::size_t>(n) * sizeof(int)));
+    if (!res) return nullptr;
+    for (int i = 0; i < n; ++i) res[i] = arr[i] * 2;
+    return res;
+}
+
+int main() {
+    int n, arr[100];
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) std::cin >> arr[i];
+    int *out = times_two(arr, n);
+    if (!out) return 1;
+    for (int i = 0; i < n; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << out[i];
+    }
+    std::cout << '\n';
+    std::free(out);
+    return 0;
+}`
+      }],
+      ["malloc 字串依出現次數重排（與第 13 週同題）", "再次練習動態配置字串空間，統計頻率並由高到低輸出不重複字元，同頻率維持原順序。", "把步驟拆成三段：malloc 讀字串 → 建立不重複字元與次數表 → 嚴格小於 < 的穩定氣泡排序，最後 free。", {
+        file: "hw14-2-freqsort",
+        input: "7\nbananas",
+        output: "anbs",
+        code: String.raw`#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+
+struct Item {
+    char ch;
+    int count;
+};
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!s) return 1;
+    if (!(std::cin >> std::setw(n + 1) >> s)) {
+        std::free(s);
+        return 1;
+    }
+    Item list[256];
+    int unique = 0;
+    for (int i = 0; i < n && s[i] != '\0'; ++i) {
+        int found = -1;
+        for (int j = 0; j < unique; ++j) {
+            if (list[j].ch == s[i]) {
+                found = j;
+                break;
+            }
+        }
+        if (found >= 0) ++list[found].count;
+        else list[unique++] = {s[i], 1};
+    }
+    for (int i = 0; i < unique - 1; ++i) {
+        for (int j = 0; j < unique - 1 - i; ++j) {
+            if (list[j].count < list[j + 1].count) {
+                Item tmp = list[j];
+                list[j] = list[j + 1];
+                list[j + 1] = tmp;
+            }
+        }
+    }
+    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
+    std::cout << '\n';
+    std::free(s);
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "第 15 週（12/28 23:59 截止）· swap、遞迴全排列與子集合", id: "2081367",
+    items: [
+      ["無全域變數的 void swap", "設計 void swap(...) 在函式內交換兩變數，在 main 初始化呼叫後輸出，禁止使用全域變數或直接在 main 交換。", "傳入兩個指標位址（或 C++ 參考 int &），透過函式內部直接互換呼叫端變數，不依賴任何全域變數。", {
+        file: "hw15-1-swap",
+        input: "10 20",
+        output: "20 10",
+        code: String.raw`#include <iostream>
+
+void my_swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+int main() {
+    int x, y;
+    if (!(std::cin >> x >> y)) return 1;
+    my_swap(&x, &y);
+    std::cout << x << ' ' << y << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴輸出字串全排列", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有全排列，各組以空白分隔（例：XYZ 共六組）。", "固定索引 pos：將 pos 到 len - 1 的每個字元輪流換到 pos，遞迴處理 pos + 1，返回後再換回（回溯）；pos == len 時印出。", {
+        file: "hw15-2-permute",
+        input: "XYZ",
+        output: "XYZ XZY YXZ YZX ZYX ZXY",
+        code: String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
+
+void swap_ch(char &a, char &b) {
+    char t = a;
+    a = b;
+    b = t;
+}
+
+void permute(char *s, int pos, int len, bool &first) {
+    if (pos == len) {
+        if (!first) std::cout << ' ';
+        first = false;
+        std::cout << s;
+        return;
+    }
+    for (int i = pos; i < len; ++i) {
+        swap_ch(s[pos], s[i]);
+        permute(s, pos + 1, len, first);
+        swap_ch(s[pos], s[i]);
+    }
+}
+
+int main() {
+    char s[32];
+    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    bool first = true;
+    permute(s, 0, static_cast<int>(std::strlen(s)), first);
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴輸出所有子集合（Power Set）", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有子集合，空集合印 NULL，各組以空白分隔（例：XYZ 共八組）。", "對每個字元有「選取」與「不選」兩條遞迴分支。走到結尾時若暫存長度為 0 輸出 NULL，否則補上 '\\0' 後輸出目前子集合。", {
+        file: "hw15-3-powerset",
+        input: "XYZ",
+        output: "XYZ XY XZ X YZ Y Z NULL",
+        code: String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
+
+void subsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
+    if (idx == len) {
+        buf[depth] = '\0';
+        if (!first) std::cout << ' ';
+        first = false;
+        std::cout << (depth == 0 ? "NULL" : buf);
+        return;
+    }
+    buf[depth] = s[idx];
+    subsets(s, idx + 1, len, buf, depth + 1, first);
+    subsets(s, idx + 1, len, buf, depth, first);
+}
+
+int main() {
+    char s[32], buf[32];
+    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    bool first = true;
+    subsets(s, 0, static_cast<int>(std::strlen(s)), buf, 0, first);
+    std::cout << '\n';
+    return 0;
+}`
+      }]
+    ]
+  }
 ];
 
 const classHomework = [
@@ -642,6 +1387,750 @@ const classHomework = [
   }
 ];
 
+const teamsExercises = [
+  {
+    title: "Teams 11/16–11/30 · 字串操作與基礎遞迴", anchor: "teams-nov",
+    items: [
+      ["手寫字串串接（11/16）", "輸入兩個字串並合併為單一字串輸出（例：TKU 與 CSIE 合併為 TKUCSIE）。", "定位第一個字串的 '\\0' 位置，從該格開始逐一填入第二個字串與結尾 '\\0'。", {
+        file: "tm-1116-concat",
+        input: "TKU\nCSIE",
+        output: "TKUCSIE",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    char a[101], b[101], out[201];
+    if (!(std::cin >> std::setw(101) >> a >> std::setw(101) >> b)) return 1;
+    int k = 0;
+    for (int i = 0; a[i] != '\0'; ++i) out[k++] = a[i];
+    for (int i = 0; b[i] != '\0'; ++i) out[k++] = b[i];
+    out[k] = '\0';
+    std::cout << out << '\n';
+    return 0;
+}`
+      }],
+      ["字串相等與子字串包含（11/16 會議）", "輸入兩字串 a、b，第一行輸出兩者是否完全相同（same / different），第二行輸出 b 是否為 a 的子字串（yes / no）。", "相等比對需每個字元都同且同時到 '\\0'；子字串可枚舉 a 的每個起點 i 逐格比對 b[j]。", {
+        file: "tm-1116-cmp-sub",
+        input: "hello\nell",
+        output: "different\nyes",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+bool is_same(const char *a, const char *b) {
+    int i = 0;
+    while (a[i] != '\0' && b[i] != '\0') {
+        if (a[i] != b[i]) return false;
+        ++i;
+    }
+    return a[i] == '\0' && b[i] == '\0';
+}
+
+bool has_sub(const char *a, const char *b) {
+    if (b[0] == '\0') return true;
+    for (int i = 0; a[i] != '\0'; ++i) {
+        int j = 0;
+        while (a[i + j] != '\0' && b[j] != '\0' && a[i + j] == b[j]) ++j;
+        if (b[j] == '\0') return true;
+    }
+    return false;
+}
+
+int main() {
+    char a[101], b[101];
+    if (!(std::cin >> std::setw(101) >> a >> std::setw(101) >> b)) return 1;
+    std::cout << (is_same(a, b) ? "same" : "different") << '\n';
+    std::cout << (has_sub(a, b) ? "yes" : "no") << '\n';
+    return 0;
+}`
+      }],
+      ["巢狀函式呼叫（11/17 會議）", "撰寫 add2(int a, int b) 並練習巢狀呼叫 add2(add2(3, 4), 6)。", "先算出內層呼叫的回傳值 7，再帶入外層呼叫 add2(7, 6) 得 13。", {
+        file: "tm-1117-nest",
+        input: "",
+        output: "13",
+        code: String.raw`#include <iostream>
+
+int add2(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    std::cout << add2(add2(3, 4), 6) << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴印 1 到 10 與 1 到 n 總和（11/23 會議）", "不用迴圈，第一行遞迴印出 1 到 10，第二行依輸入 n 遞迴輸出 1 到 n 總和。", "兩個函式都先寫停止條件，再將目前進度推進一步。", {
+        file: "tm-1123-rec-basic",
+        input: "5",
+        output: "1 2 3 4 5 6 7 8 9 10\n15",
+        code: String.raw`#include <iostream>
+
+void print_1_to_10(int cur) {
+    if (cur > 10) return;
+    if (cur > 1) std::cout << ' ';
+    std::cout << cur;
+    print_1_to_10(cur + 1);
+}
+
+int sum_to_n(int n) {
+    if (n <= 0) return 0;
+    return n + sum_to_n(n - 1);
+}
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    print_1_to_10(1);
+    std::cout << '\n' << sum_to_n(n) << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴費氏數列（11/23 會議）", "輸入正整數 n（1–40），以遞迴計算費氏數列第 n 項（f(1) = 1, f(2) = 1, f(n) = f(n - 1) + f(n - 2)）。", "基底為 n <= 2 回傳 1；其餘回傳 fib(n - 1) + fib(n - 2)。", {
+        file: "tm-1123-fib",
+        input: "7",
+        output: "13",
+        code: String.raw`#include <iostream>
+
+long long fib(int n) {
+    if (n <= 2) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1) return 1;
+    std::cout << fib(n) << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴九九乘法表（11/24 會議）", "不用迴圈，以遞迴函式印出 1×1 到 9×9 的乘法表。", "把列 a 與欄 b 都當參數傳入；b < 9 就遞迴 (a, b + 1)，否則換行並推進到 (a + 1, 1)。", {
+        file: "tm-1124-mul99",
+        input: "",
+        output: "1x1=1 1x2=2 1x3=3 1x4=4 1x5=5 1x6=6 1x7=7 1x8=8 1x9=9\n2x1=2 2x2=4 2x3=6 2x4=8 2x5=10 2x6=12 2x7=14 2x8=16 2x9=18\n3x1=3 3x2=6 3x3=9 3x4=12 3x5=15 3x6=18 3x7=21 3x8=24 3x9=27\n4x1=4 4x2=8 4x3=12 4x4=16 4x5=20 4x6=24 4x7=28 4x8=32 4x9=36\n5x1=5 5x2=10 5x3=15 5x4=20 5x5=25 5x6=30 5x7=35 5x8=40 5x9=45\n6x1=6 6x2=12 6x3=18 6x4=24 6x5=30 6x6=36 6x7=42 6x8=48 6x9=54\n7x1=7 7x2=14 7x3=21 7x4=28 7x5=35 7x6=42 7x7=49 7x8=56 7x9=63\n8x1=8 8x2=16 8x3=24 8x4=32 8x5=40 8x6=48 8x7=56 8x8=64 8x9=72\n9x1=9 9x2=18 9x3=27 9x4=36 9x5=45 9x6=54 9x7=63 9x8=72 9x9=81",
+        code: String.raw`#include <iostream>
+
+void mul99(int a, int b) {
+    if (a > 9) return;
+    if (b > 1) std::cout << ' ';
+    std::cout << a << 'x' << b << '=' << a * b;
+    if (b < 9) {
+        mul99(a, b + 1);
+    } else {
+        std::cout << '\n';
+        mul99(a + 1, 1);
+    }
+}
+
+int main() {
+    mul99(1, 1);
+    return 0;
+}`
+      }],
+      ["對調兩個不等長字串（11/30 老師貼文）", "輸入長度不同的兩字串 A 與 B，逐字元互換兩陣列內的字串內容後印出。", "逐格交換時不可只掃到較短字串的 '\\0' 就停，必須等兩邊原本的 '\\0' 都交換過才結束。", {
+        file: "tm-1130-swapstr",
+        input: "Hello\nTKUCSIE",
+        output: "TKUCSIE\nHello",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    constexpr int MAX = 101;
+    char a[MAX], b[MAX];
+    if (!(std::cin >> std::setw(MAX) >> a >> std::setw(MAX) >> b)) return 1;
+    bool end_a = false, end_b = false;
+    for (int i = 0; i < MAX && !(end_a && end_b); ++i) {
+        if (a[i] == '\0') end_a = true;
+        if (b[i] == '\0') end_b = true;
+        char tmp = a[i];
+        a[i] = b[i];
+        b[i] = tmp;
+    }
+    std::cout << a << '\n' << b << '\n';
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "Teams 12/01–12/14 · 指標、動態陣列與矩陣函式", anchor: "teams-dec1",
+    items: [
+      ["指標走訪加一與字串長度（12/01 會議）", "實作 array_add_one(int *arr, int size) 原地把陣列每個元素加一，並以指標寫 myStrlen(const char *str)。", "指標傳入函式時記得同時帶入陣列長度；字串則靠 '\\0' 判定終點。", {
+        file: "tm-1201-ptr",
+        input: "",
+        output: "2 3 4 5\n5",
+        code: String.raw`#include <iostream>
+
+void array_add_one(int *arr, int size) {
+    for (int *p = arr; p < arr + size; ++p) ++(*p);
+}
+
+int myStrlen(const char *str) {
+    int len = 0;
+    while (*str != '\0') {
+        ++len;
+        ++str;
+    }
+    return len;
+}
+
+int main() {
+    int nums[4] = {1, 2, 3, 4};
+    array_add_one(nums, 4);
+    for (int i = 0; i < 4; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << nums[i];
+    }
+    std::cout << '\n' << myStrlen("Hello") << '\n';
+    return 0;
+}`
+      }],
+      ["依輸入 N 動態建陣列填 1～N（12/07 老師貼文）", "使用者輸入大小 N 後，用 malloc 動態宣告該大小陣列，依序填入 1 到 N 後印出並釋放。", "使用 static_cast<int *>(std::malloc(n * sizeof(int)))，確認指標非 nullptr 後填值，最後呼叫 std::free。", {
+        file: "tm-1207-malloc1n",
+        input: "5",
+        output: "1 2 3 4 5",
+        code: String.raw`#include <cstdlib>
+#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1) return 1;
+    int *arr = static_cast<int *>(std::malloc(static_cast<std::size_t>(n) * sizeof(int)));
+    if (!arr) return 1;
+    for (int i = 0; i < n; ++i) arr[i] = i + 1;
+    for (int i = 0; i < n; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << arr[i];
+    }
+    std::cout << '\n';
+    std::free(arr);
+    return 0;
+}`
+      }],
+      ["函式加一並回傳陣列給 main（12/14 老師貼文）", "將陣列傳入自訂函式讓所有元素加一後回傳指標，由 main 顯示所有元素。", "函式 int *add_one(int arr[], int size) 可直接原地加一後 return arr;。", {
+        file: "tm-1214-addone",
+        input: "4\n10 20 30 40",
+        output: "11 21 31 41",
+        code: String.raw`#include <iostream>
+
+int *add_one(int arr[], int size) {
+    for (int i = 0; i < size; ++i) ++arr[i];
+    return arr;
+}
+
+int main() {
+    int n, arr[100];
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) std::cin >> arr[i];
+    int *out = add_one(arr, n);
+    for (int i = 0; i < n; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << out[i];
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["矩陣轉置 Transpose（12/14 會議）", "讀入 2×3 整數矩陣，寫函式用 malloc 配置 3×2 的動態二維陣列（int**）完成轉置後回傳並印出，最後釋放記憶體。", "原矩陣第 r 列第 c 欄放到轉置後的 dst[c][r]；釋放時先逐列 std::free 再釋放外層指標。", {
+        file: "tm-1214-transpose",
+        input: "1 2 3\n4 5 6",
+        output: "1 4\n2 5\n3 6",
+        code: String.raw`#include <cstdlib>
+#include <iostream>
+
+int **transpose(const int src[2][3]) {
+    int **dst = static_cast<int **>(std::malloc(3 * sizeof(int *)));
+    if (!dst) return nullptr;
+    for (int r = 0; r < 3; ++r) {
+        dst[r] = static_cast<int *>(std::malloc(2 * sizeof(int)));
+        for (int c = 0; c < 2; ++c) dst[r][c] = src[c][r];
+    }
+    return dst;
+}
+
+int main() {
+    int src[2][3];
+    for (int r = 0; r < 2; ++r) {
+        for (int c = 0; c < 3; ++c) std::cin >> src[r][c];
+    }
+    int **t = transpose(src);
+    if (!t) return 1;
+    for (int r = 0; r < 3; ++r) {
+        std::cout << t[r][0] << ' ' << t[r][1] << '\n';
+        std::free(t[r]);
+    }
+    std::free(t);
+    return 0;
+}`
+      }],
+      ["向量內積 InnerProduct（12/14 會議）", "讀入長度 n 的兩組整數向量，在函式內用 malloc 配置一個 int 空間存內積結果並回傳指標，由 main 印出並釋放。", "內積為各位置 a[i] * b[i] 的總和；用 std::malloc(sizeof(int)) 存結果後回傳指標。", {
+        file: "tm-1214-dot",
+        input: "3\n1 2 3\n4 5 6",
+        output: "32",
+        code: String.raw`#include <cstdlib>
+#include <iostream>
+
+int *inner_product(const int *a, const int *b, int n) {
+    int *ans = static_cast<int *>(std::malloc(sizeof(int)));
+    if (!ans) return nullptr;
+    *ans = 0;
+    for (int i = 0; i < n; ++i) *ans += a[i] * b[i];
+    return ans;
+}
+
+int main() {
+    int n, a[100], b[100];
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) std::cin >> a[i];
+    for (int i = 0; i < n; ++i) std::cin >> b[i];
+    int *res = inner_product(a, b, n);
+    if (!res) return 1;
+    std::cout << *res << '\n';
+    std::free(res);
+    return 0;
+}`
+      }],
+      ["字元計數 CharCount（12/14 會議）", "輸入長度 N 的字串，統計每個不同字元出現次數並依首次出現順序輸出 字元=次數。", "掃描字串時檢查該字元是否已在統計表中；存在就加一，否則新增一筆紀錄。", {
+        file: "tm-1214-charcount",
+        input: "6\ngoogle",
+        output: "g=2 o=2 l=1 e=1",
+        code: String.raw`#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+
+struct Counter {
+    char ch;
+    int count;
+};
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!s) return 1;
+    if (!(std::cin >> std::setw(n + 1) >> s)) {
+        std::free(s);
+        return 1;
+    }
+    Counter list[256];
+    int unique = 0;
+    for (int i = 0; i < n && s[i] != '\0'; ++i) {
+        int found = -1;
+        for (int j = 0; j < unique; ++j) {
+            if (list[j].ch == s[i]) { found = j; break; }
+        }
+        if (found >= 0) ++list[found].count;
+        else list[unique++] = {s[i], 1};
+    }
+    for (int i = 0; i < unique; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << list[i].ch << '=' << list[i].count;
+    }
+    std::cout << '\n';
+    std::free(s);
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "Teams 12/15 · 遞迴反轉、結構統計、全排列與子集合", anchor: "teams-dec15",
+    items: [
+      ["遞迴反轉 10 位數以下整數（12/15 老師貼文）", "輸入小於 10 位數的整數，用遞迴反轉並顯示（例：1235 輸出 5321）。", "把目前累積的反轉值當作第二個參數：rev(n / 10, acc * 10 + n % 10)，n == 0 時回傳 acc。", {
+        file: "tm-1215-rev",
+        input: "1235",
+        output: "5321",
+        code: String.raw`#include <iostream>
+
+long long reverse_rec(long long n, long long acc) {
+    if (n == 0) return acc;
+    return reverse_rec(n / 10, acc * 10 + n % 10);
+}
+
+int main() {
+    long long n;
+    if (!(std::cin >> n)) return 1;
+    if (n == 0) std::cout << 0 << '\n';
+    else std::cout << reverse_rec(n, 0) << '\n';
+    return 0;
+}`
+      }],
+      ["struct 搭配 malloc 統計字元頻率（12/15 老師解法）", "定義 struct counter { char name; int count; }，以 malloc 動態配置字串與結構陣列，統計各字元出現次數並印出。", "結構把字元與出現次數綁在一起，最後兩個 malloc 指標都要呼叫 std::free。", {
+        file: "tm-1215-struct",
+        input: "6\ngoogle",
+        output: "g=2 o=2 l=1 e=1",
+        code: String.raw`#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+
+struct counter {
+    char name;
+    int count;
+};
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
+    char *text = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    counter *table = static_cast<counter *>(std::malloc(static_cast<std::size_t>(n) * sizeof(counter)));
+    if (!text || !table) {
+        std::free(text);
+        std::free(table);
+        return 1;
+    }
+    if (!(std::cin >> std::setw(n + 1) >> text)) {
+        std::free(text);
+        std::free(table);
+        return 1;
+    }
+    int unique = 0;
+    for (int i = 0; i < n && text[i] != '\0'; ++i) {
+        int idx = -1;
+        for (int j = 0; j < unique; ++j) {
+            if (table[j].name == text[i]) { idx = j; break; }
+        }
+        if (idx >= 0) ++table[idx].count;
+        else table[unique++] = {text[i], 1};
+    }
+    for (int i = 0; i < unique; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << table[i].name << '=' << table[i].count;
+    }
+    std::cout << '\n';
+    std::free(table);
+    std::free(text);
+    return 0;
+}`
+      }],
+      ["遞迴字串全排列 permute（12/15 會議）", "搭配 swap 實作遞迴全排列，輸入無重複字串，輸出所有排列組合。", "交換後進入下一層遞迴，返回時一定要再交換一次把陣列還原，否則會漏排或重複。", {
+        file: "tm-1215-perm",
+        input: "ABC",
+        output: "ABC ACB BAC BCA CBA CAB",
+        code: String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
+
+void swap_ch(char &a, char &b) {
+    char tmp = a;
+    a = b;
+    b = tmp;
+}
+
+void permute(char *s, int pos, int len, bool &first) {
+    if (pos == len) {
+        if (!first) std::cout << ' ';
+        first = false;
+        std::cout << s;
+        return;
+    }
+    for (int i = pos; i < len; ++i) {
+        swap_ch(s[pos], s[i]);
+        permute(s, pos + 1, len, first);
+        swap_ch(s[pos], s[i]);
+    }
+}
+
+int main() {
+    char s[32];
+    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    bool first = true;
+    permute(s, 0, static_cast<int>(std::strlen(s)), first);
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴子集合 findSubsets（12/15 會議）", "針對無重複字串輸出所有子集合，空集合以 NULL 表示。", "每個索引都有包含與略過兩條分支，n 個不重複字元共會產生 2 的 n 次方個結果。", {
+        file: "tm-1215-subset",
+        input: "AB",
+        output: "AB A B NULL",
+        code: String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
+
+void findSubsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
+    if (idx == len) {
+        buf[depth] = '\0';
+        if (!first) std::cout << ' ';
+        first = false;
+        std::cout << (depth == 0 ? "NULL" : buf);
+        return;
+    }
+    buf[depth] = s[idx];
+    findSubsets(s, idx + 1, len, buf, depth + 1, first);
+    findSubsets(s, idx + 1, len, buf, depth, first);
+}
+
+int main() {
+    char s[32], buf[32];
+    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    bool first = true;
+    findSubsets(s, 0, static_cast<int>(std::strlen(s)), buf, 0, first);
+    std::cout << '\n';
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "Teams 12/21 · 考前六題綜合練習", anchor: "teams-dec21",
+    items: [
+      ["遞迴區間加總 a 到 b", "輸入 a 與 b，不用 for 與 while，以遞迴函式算 a + (a + 1) + … + b。", "若 a > b 回傳 0；否則回傳 a + sum_range(a + 1, b)。先測 a == b 與 a > b 邊界。", {
+        file: "tm-1221-sumrange",
+        input: "3 6",
+        output: "18",
+        code: String.raw`#include <iostream>
+
+int sum_range(int a, int b) {
+    if (a > b) return 0;
+    return a + sum_range(a + 1, b);
+}
+
+int main() {
+    int a, b;
+    if (!(std::cin >> a >> b)) return 1;
+    std::cout << sum_range(a, b) << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴乘積數列第 n 項", "數列前兩項為 1、2，第 3 項起為前兩項相乘（1, 2, 2, 4, 8, 32, 256…），用遞迴輸入 n 輸出第 n 項。", "數值成長極快，回傳型別用 long long；基底為 n == 1 回傳 1、n == 2 回傳 2。", {
+        file: "tm-1221-prodseq",
+        input: "7",
+        output: "256",
+        code: String.raw`#include <iostream>
+
+long long prod_seq(int n) {
+    if (n == 1) return 1;
+    if (n == 2) return 2;
+    return prod_seq(n - 1) * prod_seq(n - 2);
+}
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1) return 1;
+    std::cout << prod_seq(n) << '\n';
+    return 0;
+}`
+      }],
+      ["遞迴函式 void PowerCalc 計算次方", "設計 void 回傳的遞迴函式計算 X 的 n 次方，X 與 n 由使用者輸入。", "因回傳型別是 void，可傳入結果指標 long long *ans（或參考 &ans），在基底設為 1 後逐層乘回 X。", {
+        file: "tm-1221-power",
+        input: "2 10",
+        output: "1024",
+        code: String.raw`#include <iostream>
+
+void PowerCalc(long long x, int n, long long *ans) {
+    if (n == 0) {
+        *ans = 1;
+        return;
+    }
+    PowerCalc(x, n - 1, ans);
+    *ans *= x;
+}
+
+int main() {
+    long long x, ans = 1;
+    int n;
+    if (!(std::cin >> x >> n) || n < 0) return 1;
+    PowerCalc(x, n, &ans);
+    std::cout << ans << '\n';
+    return 0;
+}`
+      }],
+      ["函式 int compare(int *a, int *b) 比較兩陣列總和", "輸入 6 個數，前 3 個存第一陣列、後 3 個存第二陣列，傳入函式比較總和：前大輸出 1，否則輸出 2。", "固定各 3 格，函式內可直接透過 *(a + i) 與 *(b + i) 累加比較後回傳 1 或 2。", {
+        file: "tm-1221-compare",
+        input: "4 5 6 1 2 3",
+        output: "1",
+        code: String.raw`#include <iostream>
+
+int compare(const int *a, const int *b) {
+    int sa = 0, sb = 0;
+    for (int i = 0; i < 3; ++i) {
+        sa += *(a + i);
+        sb += *(b + i);
+    }
+    return sa > sb ? 1 : 2;
+}
+
+int main() {
+    int a[3], b[3];
+    for (int i = 0; i < 3; ++i) std::cin >> a[i];
+    for (int i = 0; i < 3; ++i) std::cin >> b[i];
+    std::cout << compare(a, b) << '\n';
+    return 0;
+}`
+      }],
+      ["用 strstr 與指標擷取 [st] 到 [ed] 之間文字", "定位主字串裡的 [st] 與 [ed]，從第一個標記尾端走到第二個標記起點逐字印出（老師於會議貼參考範例）。", "p1 = std::strstr(s, \"[st]\")、p2 = std::strstr(p1 + 4, \"[ed]\")，確認皆非 nullptr 後用指標 walk 從 p1 + 4 走到 p2 之前。", {
+        file: "tm-1221-strstr",
+        input: "De[st]part[ed]ment",
+        output: "part",
+        code: String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    char s[201];
+    if (!(std::cin >> std::setw(201) >> s)) return 1;
+    const char *p1 = std::strstr(s, "[st]");
+    if (!p1) return 1;
+    const char *p2 = std::strstr(p1 + 4, "[ed]");
+    if (!p2) return 1;
+    for (const char *walk = p1 + 4; walk < p2; ++walk) {
+        std::cout << *walk;
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["字元頻率統計並降序輸出", "輸入長度 n 與字串，用 malloc 存字串，統計不同字元次數並依次數由高到低輸出。", "與第 13、14 週作業高度重疊，使用 struct 計數加穩定氣泡排序（嚴格小於 <）。", {
+        file: "tm-1221-freqsort",
+        input: "6\ngoogle",
+        output: "gole",
+        code: String.raw`#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+
+struct Item {
+    char ch;
+    int count;
+};
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!s) return 1;
+    if (!(std::cin >> std::setw(n + 1) >> s)) {
+        std::free(s);
+        return 1;
+    }
+    Item list[256];
+    int unique = 0;
+    for (int i = 0; i < n && s[i] != '\0'; ++i) {
+        int found = -1;
+        for (int j = 0; j < unique; ++j) {
+            if (list[j].ch == s[i]) { found = j; break; }
+        }
+        if (found >= 0) ++list[found].count;
+        else list[unique++] = {s[i], 1};
+    }
+    for (int i = 0; i < unique - 1; ++i) {
+        for (int j = 0; j < unique - 1 - i; ++j) {
+            if (list[j].count < list[j + 1].count) {
+                Item tmp = list[j];
+                list[j] = list[j + 1];
+                list[j + 1] = tmp;
+            }
+        }
+    }
+    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
+    std::cout << '\n';
+    std::free(s);
+    return 0;
+}`
+      }]
+    ]
+  },
+  {
+    title: "Teams 12/22 · 考前實習與指標／遞迴練習", anchor: "teams-dec22",
+    items: [
+      ["遞迴輸出 a 到 b 乘法表（老師貼參考解法）", "輸入 ia、ib，以遞迴函式 func(x, y, a, b) 印出從 a 到 b 的乘法表。", "當 y + 1 <= b 時呼叫 func(x, y + 1, a, b)；否則換行並呼叫 func(x + 1, a, a, b)，直到 x > b 停止。", {
+        file: "tm-1222-mulab",
+        input: "2 3",
+        output: "2x2=4 2x3=6\n3x2=6 3x3=9",
+        code: String.raw`#include <iostream>
+
+void mul_table(int x, int y, int a, int b) {
+    if (x > b) return;
+    if (y > a) std::cout << ' ';
+    std::cout << x << 'x' << y << '=' << x * y;
+    if (y + 1 <= b) {
+        mul_table(x, y + 1, a, b);
+    } else {
+        std::cout << '\n';
+        mul_table(x + 1, a, a, b);
+    }
+}
+
+int main() {
+    int a, b;
+    if (!(std::cin >> a >> b)) return 1;
+    mul_table(a, a, a, b);
+    return 0;
+}`
+      }],
+      ["遞迴質數判斷 isPrime(n, divisor)", "不用迴圈，輸入整數 n，以遞迴檢查除數是否能整除 n，質數輸出 Yes、否則輸出 No。", "小於 2 直接判非質數；若 d > n / d 代表無因數回傳 true，若 n % d == 0 回傳 false，否則遞迴檢查 d + 1。", {
+        file: "tm-1222-prime",
+        input: "29",
+        output: "Yes",
+        code: String.raw`#include <iostream>
+
+bool is_prime(int n, int d) {
+    if (n < 2) return false;
+    if (d > n / d) return true;
+    if (n % d == 0) return false;
+    return is_prime(n, d + 1);
+}
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    std::cout << (is_prime(n, 2) ? "Yes" : "No") << '\n';
+    return 0;
+}`
+      }],
+      ["指標參數同時回傳面積與周長", "設計 void calc(int w, int h, int *area, int *peri)，透過指標寫回長方形面積與周長。", "函式一次只能 return 一個值，要傳回多個結果就用指標參數接收呼叫端的變數位址。", {
+        file: "tm-1222-rect",
+        input: "5 8",
+        output: "40 26",
+        code: String.raw`#include <iostream>
+
+void calc(int w, int h, int *area, int *peri) {
+    *area = w * h;
+    *peri = 2 * (w + h);
+}
+
+int main() {
+    int w, h, area = 0, peri = 0;
+    if (!(std::cin >> w >> h)) return 1;
+    calc(w, h, &area, &peri);
+    std::cout << area << ' ' << peri << '\n';
+    return 0;
+}`
+      }],
+      ["指標交換兩個陣列內容 swapArray", "實作 swapArray(int *a, int *b, int n)，輸入長度 n 與兩組陣列，將兩組陣列的元素逐一互換並輸出。", "迴圈對每個位置以暫存變數交換 *(a + i) 與 *(b + i)。", {
+        file: "tm-1222-swaparr",
+        input: "3\n1 2 3\n7 8 9",
+        output: "7 8 9\n1 2 3",
+        code: String.raw`#include <iostream>
+
+void swap_array(int *a, int *b, int n) {
+    for (int i = 0; i < n; ++i) {
+        int tmp = *(a + i);
+        *(a + i) = *(b + i);
+        *(b + i) = tmp;
+    }
+}
+
+void show(const int *arr, int n) {
+    for (int i = 0; i < n; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << arr[i];
+    }
+    std::cout << '\n';
+}
+
+int main() {
+    int n, a[100], b[100];
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) std::cin >> a[i];
+    for (int i = 0; i < n; ++i) std::cin >> b[i];
+    swap_array(a, b, n);
+    show(a, n);
+    show(b, n);
+    return 0;
+}`
+      }]
+    ]
+  }
+];
+
 const classExercises = [
   {
     title: "10/12 課堂練習 · 質數", anchor: "prime",
@@ -657,19 +2146,21 @@ const classExercises = [
       ["三邊辨認三角形", "輸入已排序的三個正整數邊長。先判斷能否成三角形，再用兩短邊平方和與最長邊平方的比較區分鈍角、直角與銳角。", "a + b 必須大於 c。通過後才比較 a² + b² 與 c²，注意乘法前的型別。"],
       ["比對彩券號碼", "讀入兩組各六個、不在組內重複的 1–49 整數。依交集個數查獎金。3、4、5、6 個對應 400、2000、50000、1000000，其餘為 0。", "掃描每個自選號，找到對應開獎號就計一次並離開內圈，再依命中數輸出。"],
       ["BMI 截到一位小數", "讀入身高（公分）與體重（公斤）。身高換成公尺後，以體重除以身高平方，結果截斷至小數點後一位。", "先算數值，再截斷。單用 %.1f 會四捨五入，輸出之前要先處理截斷。"],
-      ["階梯折扣與總價", "輸入單價、冊數、折扣比例與起折冊次。從指定冊次起才套用折扣。最後把總價四捨五入成整數。", "原價冊數最多是實際購買量，折扣冊數不能是負數。先分開算兩段的金額，最後再取整。"]
+      ["階梯折扣與總價", "輸入單價、冊數、折扣比例與起折冊次。從指定冊次起才套用折扣。最後把總價四捨五入成整數。", "原價冊數最多是實際購買量，折扣冊數不能是負數。先分開算兩段的金額，最後再取整。"],
+      ["門牌區間按門鈴計數（Teams 11/3 會議）", "門牌 0 到 100 號，輸入小孩人數與每人按門鈴的起訖區間，統計每個門牌被按的次數。", "開長度 101 並初始化為 0 的計數陣列，每讀一組區間 [L, R] 就把該範圍每一格加一。"]
     ]
   }
 ];
 
 const classReadingExamples = [
-  ["format-output", "輸出格式與跳脫字元", "09/29 教材 · 左欄使用 %-8s，右欄使用 %4d，列尾用換行。\\t 是定位字元，對齊表格時欄寬通常更可預測。", String.raw`#include <cstdio>
+  ["format-output", "輸出格式與跳脫字元", "09/29 教材 · 用 <iomanip> 的 std::left、std::right 與 std::setw 控制左右對齊與欄寬，對照課堂範例的 %-8s、%4d 與跳脫字元。", String.raw`#include <iomanip>
+#include <iostream>
 
 int main() {
-    std::printf("%-8s %4s\n", "Item", "Qty");
-    std::printf("%-8s %4d\n", "pen", 7);
-    std::printf("%-8s %4d\n", "paper", 24);
-    std::puts("Quoted: \"Qty\"");
+    std::cout << std::left << std::setw(8) << "Item" << ' ' << std::right << std::setw(4) << "Qty" << '\n';
+    std::cout << std::left << std::setw(8) << "pen" << ' ' << std::right << std::setw(4) << 7 << '\n';
+    std::cout << std::left << std::setw(8) << "paper" << ' ' << std::right << std::setw(4) << 24 << '\n';
+    std::cout << "Quoted: \"Qty\"\n";
 }`],
   ["random-guess", "猜數字的迴圈", "第 2 週主題 · 這支示例使用 0 到 9。啟動時取一次答案，猜錯再讀。輸入結束時也會離開迴圈。", String.raw`#include <cstdlib>
 #include <ctime>
@@ -723,76 +2214,223 @@ int main() {
         std::cout << static_cast<long long>(left) + right << '\n';
     }
 }`],
-  ["until-eof", "讀到輸入結束", "11/3 教材 · 以 scanf 的回傳值檢查每筆資料。每讀到一個整數就印一行，輸入結束或碰到非整數時停止。", String.raw`#include <cstdio>
+  ["until-eof", "讀到輸入結束", "11/3 教材 · 用 while (std::cin >> value) 持續讀取每筆整數，遇到輸入結束（EOF）或非整數時自然離開迴圈。", String.raw`#include <iostream>
 
 int main() {
     int value;
-    while (std::scanf("%d", &value) == 1) {
-        std::printf("[%d]\n", value);
+    while (std::cin >> value) {
+        std::cout << '[' << value << "]\n";
     }
 }`],
-  ["string-count", "字串長度與英文字母計數", "11/3 教材 · 讀一個最多 15 位元組的詞，再統計其中小寫 a 的次數。輸入 banana 會印出長度 6、出現 3 次。", String.raw`#include <cstdio>
-#include <cstring>
+  ["string-count", "字串長度與英文字母計數", "11/3 教材 · 用 std::setw 限制讀入最多 15 字元到字元陣列，再以 std::strlen 統計小寫 a 的次數。輸入 banana 輸出 6 3。", String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
 
 int main() {
     char word[16];
-    if (std::scanf("%15s", word) != 1) return 1;
+    if (!(std::cin >> std::setw(16) >> word)) return 1;
     const std::size_t length = std::strlen(word);
     std::size_t occurrences = 0;
     for (std::size_t i = 0; i < length; ++i) {
         if (word[i] == 'a') ++occurrences;
     }
-    std::printf("%zu %zu\n", length, occurrences);
+    std::cout << length << ' ' << occurrences << '\n';
+}`],
+  ["pass-modes", "值傳遞、指標傳遞與 C++ 參考對照", "12/07 教材 · 同一個整數依序經過傳值（只改複本）、傳指標（加 10）與 C++ 參考（加 100），對照三種寫法的差異。", String.raw`#include <iostream>
+
+void by_value(int v) {
+    v += 1;
+    std::cout << "inside by_value: " << v << '\n';
+}
+void by_pointer(int *p) { *p += 10; }
+void by_reference(int &r) { r += 100; }
+
+int main() {
+    int x = 5;
+    by_value(x);
+    std::cout << "after by_value: " << x << '\n';
+    by_pointer(&x);
+    by_reference(x);
+    std::cout << "after pointer & ref: " << x << '\n';
+}`],
+  ["strstr-token", "用 strstr 擷取標記區間與 strtok 分割", "12/08 教材、Teams 12/21 · 先用 std::strstr 找出 [st] 與 [ed] 之間的子字串，再複製緩衝區以 std::strtok 切分逗號欄位。", String.raw`#include <cstring>
+#include <iostream>
+
+int main() {
+    const char *raw = "id=[st]alpha,beta,gamma[ed];";
+    const char *p1 = std::strstr(raw, "[st]");
+    const char *p2 = p1 ? std::strstr(p1 + 4, "[ed]") : nullptr;
+    if (!p1 || !p2) return 1;
+    char buf[64];
+    std::size_t len = static_cast<std::size_t>(p2 - (p1 + 4));
+    if (len >= sizeof(buf)) return 1;
+    std::memcpy(buf, p1 + 4, len);
+    buf[len] = '\0';
+    for (char *tok = std::strtok(buf, ","); tok != nullptr; tok = std::strtok(nullptr, ",")) {
+        std::cout << tok << '\n';
+    }
+}`],
+  ["dynamic-2d", "兩種動態二維陣列配置對照", "12/07、12/08 教材 · 上半部用一塊連續記憶體搭配 r * cols + c，下半部用 int** 逐列配置，兩者都在結尾完整釋放。", String.raw`#include <cstdlib>
+#include <iostream>
+
+int main() {
+    int rows = 2, cols = 3;
+    int *flat = static_cast<int *>(std::malloc(rows * cols * sizeof(int)));
+    int **grid = static_cast<int **>(std::malloc(rows * sizeof(int *)));
+    if (!flat || !grid) return 1;
+    for (int r = 0; r < rows; ++r) {
+        grid[r] = static_cast<int *>(std::malloc(cols * sizeof(int)));
+        for (int c = 0; c < cols; ++c) {
+            flat[r * cols + c] = r * cols + c + 1;
+            grid[r][c] = flat[r * cols + c] * 10;
+        }
+    }
+    std::cout << flat[1 * cols + 2] << ' ' << grid[1][2] << '\n';
+    for (int r = 0; r < rows; ++r) std::free(grid[r]);
+    std::free(grid);
+    std::free(flat);
+}`],
+  ["struct-linked-list", "動態節點建立、串接與釋放", "12/08、12/14 教材 · 用 std::malloc 配置兩個 Node，透過 -> 設值並串接，走訪完後依序釋放避免外洩。", String.raw`#include <cstdlib>
+#include <iostream>
+
+struct Node {
+    int value;
+    Node *next;
+};
+
+int main() {
+    Node *head = static_cast<Node *>(std::malloc(sizeof(Node)));
+    Node *tail = static_cast<Node *>(std::malloc(sizeof(Node)));
+    if (!head || !tail) return 1;
+    head->value = 12;
+    head->next = tail;
+    tail->value = 25;
+    tail->next = nullptr;
+    for (Node *walk = head; walk != nullptr; walk = walk->next) {
+        std::cout << walk->value << '\n';
+    }
+    std::free(tail);
+    std::free(head);
+}`],
+  ["recursive-perm", "遞迴全排列（交換回溯版）", "12/14、12/15 教材、第 15 週作業 · 固定目前索引 pos，將每個候選字元換過來遞迴，返回後再換回原位。", String.raw`#include <cstring>
+#include <iostream>
+
+void swap_char(char &a, char &b) {
+    char tmp = a;
+    a = b;
+    b = tmp;
+}
+
+void permute(char *s, int pos, int len) {
+    if (pos == len) {
+        std::cout << s << '\n';
+        return;
+    }
+    for (int i = pos; i < len; ++i) {
+        swap_char(s[pos], s[i]);
+        permute(s, pos + 1, len);
+        swap_char(s[pos], s[i]);
+    }
+}
+
+int main() {
+    char word[] = "XYZ";
+    permute(word, 0, static_cast<int>(std::strlen(word)));
+}`],
+  ["recursive-powerset", "遞迴列出所有子集合（Power Set）", "Teams 12/15、第 15 週作業 · 對每個字元先走「選取」、再走「略過」，走到結尾時若為空集合印出 NULL。", String.raw`#include <cstring>
+#include <iostream>
+
+void subsets(const char *s, int idx, int len, char *picked, int depth) {
+    if (idx == len) {
+        picked[depth] = '\0';
+        std::cout << (depth == 0 ? "NULL" : picked) << '\n';
+        return;
+    }
+    picked[depth] = s[idx];
+    subsets(s, idx + 1, len, picked, depth + 1);
+    subsets(s, idx + 1, len, picked, depth);
+}
+
+int main() {
+    const char *word = "AB";
+    char picked[8];
+    subsets(word, 0, static_cast<int>(std::strlen(word)), picked, 0);
+}`],
+  ["maze-backtrack", "遞迴老鼠走迷宮（標記與回溯還原）", "實際案例 mouse_maze.c 同主題 · 0 為通路、1 為牆壁、2 為路徑，依右下左上試探，死路回溯時把 2 還原成 0。", String.raw`#include <iostream>
+
+constexpr int N = 4;
+int maze[N][N] = {
+    {0, 1, 0, 0},
+    {0, 0, 0, 1},
+    {1, 0, 1, 0},
+    {0, 0, 0, 0}
+};
+
+bool solve(int r, int c) {
+    if (r < 0 || r >= N || c < 0 || c >= N || maze[r][c] != 0) return false;
+    maze[r][c] = 2;
+    if (r == N - 1 && c == N - 1) return true;
+    if (solve(r, c + 1) || solve(r + 1, c) || solve(r, c - 1) || solve(r - 1, c)) return true;
+    maze[r][c] = 0;
+    return false;
+}
+
+int main() {
+    if (!solve(0, 0)) return 1;
+    for (int r = 0; r < N; ++r) {
+        for (int c = 0; c < N; ++c) std::cout << maze[r][c] << ' ';
+        std::cout << '\n';
+    }
 }`]
 ];
 
 const lessons = [
   {
-    title: "第一支 C 程式",
+    title: "第一支 C++ 程式",
     tag: "第 1 週 · 基本結構與輸出",
-    topics: ["從 main 開始", "用 printf 輸出", "讀懂程式結構"],
-    goal: "認得 main、標頭檔與輸出指令，分清楚原始碼和執行結果。",
+    topics: ["從 main 開始", "用 std::cout 輸出", "讀懂程式結構"],
+    goal: "認得 main、標頭檔與串流輸出，分清楚原始碼和執行結果。",
     notes: [
-      "程式從 main 開始。stdio.h 宣告 printf 等標準輸入輸出函式。",
-      "printf 的第一個參數描述輸出內容。%d 會替換成後面對應的 int，\\n 會換行。",
+      "程式從 main 開始。<iostream> 提供 std::cout 與 std::cin 等標準輸出輸入串流。",
+      "std::cout 搭配 << 依序把文字、變數與換行 '\\n' 送往螢幕，會自動依型別格式化。",
       "return 0 結束 main，表示程式正常結束。大括號包住區塊，多數敘述以分號結束。"
     ],
-    pitfall: "字串要用雙引號。printf(\"n\") 輸出字母 n，printf(\"%d\", n) 才輸出 n 的數值。",
-    code: String.raw`#include <stdio.h>
+    pitfall: "字串要用雙引號。std::cout << \"n\" 輸出字母 n，std::cout << n 才輸出 n 的數值。",
+    code: String.raw`#include <iostream>
 
-int main(void) {
+int main() {
     int n = 6;
-    printf("n = %d\n", n);
+    std::cout << "n = " << n << '\n';
     return 0;
 }`,
-    steps: [[3,"從 main 開始執行。","—",""],[4,"宣告 n，給它初始值 6。","n = 6",""],[5,"把 %d 替換成 n 的值，最後換行。","n = 6","n = 6"],[6,"正常結束。","n = 6","n = 6"]],
+    steps: [[3,"從 main 開始執行。","—",""],[4,"宣告 n，給它初始值 6。","n = 6",""],[5,"依序輸出前綴文字、n 的值與換行。","n = 6","n = 6"],[6,"正常結束。","n = 6","n = 6"]],
     question: "如果把第 4 行改成 int n = 12;，會印出哪一行？",
     answer: "n = 12",
-    why: "輸出格式的前綴 n = 固定不變，%d 取用新的 n 值 12。"
+    why: "輸出前綴 n = 固定不變，變數 n 改成 12 後，std::cout 就會印出 n = 12。"
   },
   {
     title: "型別、運算式與輸入",
-    tag: "第 2 週 · int、double、scanf",
-    topics: ["整數除法", "求餘數", "用 scanf 讀取"],
-    goal: "預測整數除法和餘數，並用正確格式讀取數字。",
+    tag: "第 2 週 · int、double、std::cin",
+    topics: ["整數除法", "求餘數", "用 std::cin 讀取"],
+    goal: "預測整數除法和餘數，並用串流安全讀取數字。",
     notes: [
-      "int / int 的結果仍是整數，小數部分向零截去。要保留小數，可以先把其中一個運算元轉成 double。",
+      "int / int 的結果仍是整數，小數部分向零截去。要保留小數，可先用 static_cast<double>(a) / b 轉型。",
       "% 是整數餘數。以正整數為例，17 / 5 得 3，17 % 5 得 2。",
-      "scanf(\"%d\", &n) 嘗試讀入一個 int。&n 告訴 scanf 寫到哪個變數，回傳 1 代表成功讀取一個項目。讀 double 用 %lf。"
+      "std::cin >> n 會依變數型別自動讀入 int 或 double；放在 if (!(std::cin >> n)) 裡可檢查是否讀取失敗。"
     ],
     pitfall: "double x = 17 / 5; 會先算出整數 3，再轉成 3.0。先轉型才能保留 3.4。除數也必須有非零保證。",
-    code: String.raw`#include <stdio.h>
+    code: String.raw`#include <iostream>
 
-int main(void) {
+int main() {
     int total;
-    if (scanf("%d", &total) != 1) return 1;
+    if (!(std::cin >> total)) return 1;
     int groups = total / 5;
     int left = total % 5;
-    printf("%d %d\n", groups, left);
+    std::cout << groups << ' ' << left << '\n';
     return 0;
 }`,
     input: "17",
-    steps: [[4,"宣告 total，先不讀取它的值。","total 尚未寫入",""],[5,"讀到 17，scanf 回傳 1，所以繼續。","total = 17",""],[6,"整數除法只留下商。","total = 17；groups = 3",""],[7,"17 除以 5 餘 2。","groups = 3；left = 2",""],[8,"以一個空白分隔商和餘數。","groups = 3；left = 2","3 2"]],
+    steps: [[4,"宣告 total，先不讀取它的值。","total 尚未寫入",""],[5,"讀到 17，串流狀態為真，所以繼續。","total = 17",""],[6,"整數除法只留下商。","total = 17；groups = 3",""],[7,"17 除以 5 餘 2。","groups = 3；left = 2",""],[8,"以一個空白分隔商和餘數。","groups = 3；left = 2","3 2"]],
     question: "改輸入 24，最後一行是什麼？",
     answer: "4 4",
     why: "24 = 5 × 4 + 4。第一個數字是商，第二個是餘數。"
@@ -808,20 +2446,20 @@ int main(void) {
       "門檻題先寫出區間，再測每個門檻的前一個值、門檻本身和後一個值。"
     ],
     pitfall: "若先判斷 score >= 60，90 分也會被第一個分支接走。需要不同標籤時，把較嚴格的條件放前面。",
-    code: String.raw`#include <stdio.h>
+    code: String.raw`#include <iostream>
 
-int main(void) {
+int main() {
     int score = 79;
     if (score >= 80) {
-        puts("high");
+        std::cout << "high\n";
     } else if (score >= 60) {
-        puts("pass");
+        std::cout << "pass\n";
     } else {
-        puts("retry");
+        std::cout << "retry\n";
     }
     return 0;
 }`,
-    steps: [[4,"初始化分數。","score = 79",""],[5,"79 >= 80 為假，略過第一段。","score = 79",""],[7,"79 >= 60 為真，執行第二段。","score = 79",""],[8,"puts 印出文字並換行，後面的 else 略過。","score = 79","pass"]],
+    steps: [[4,"初始化分數。","score = 79",""],[5,"79 >= 80 為假，略過第一段。","score = 79",""],[7,"79 >= 60 為真，執行第二段。","score = 79",""],[8,"輸出 pass 並換行，後面的 else 略過。","score = 79","pass"]],
     question: "改成 score = 80，輸出是什麼？",
     answer: "high",
     why: ">= 包含等於。第一個分支成立後，第二個分支不會再執行。"
@@ -837,14 +2475,14 @@ int main(void) {
       "default 可接住未列出的值。連續寫 case 2: 和 case 3: 可以讓兩個值共用同一段。"
     ],
     pitfall: "用 case 處理固定選項，用 if 處理區間。寫完選單時，記得測未列出的選項。",
-    code: String.raw`#include <stdio.h>
+    code: String.raw`#include <iostream>
 
-int main(void) {
+int main() {
     int mode = 2;
     switch (mode) {
-        case 1: puts("add"); break;
-        case 2: puts("list"); break;
-        default: puts("unknown"); break;
+        case 1: std::cout << "add\n"; break;
+        case 2: std::cout << "list\n"; break;
+        default: std::cout << "unknown\n"; break;
     }
     return 0;
 }`,
@@ -864,15 +2502,15 @@ int main(void) {
       "累加通常有三件事：初始化總和、加入當前值、更新迴圈變數。"
     ],
     pitfall: "漏掉 ++i 可能讓條件一直成立。若要包含上限 3，使用 i <= 3。",
-    code: String.raw`#include <stdio.h>
+    code: String.raw`#include <iostream>
 
-int main(void) {
+int main() {
     int i = 1, sum = 0;
     while (i <= 3) {
         sum += i;
         ++i;
     }
-    printf("%d\n", sum);
+    std::cout << sum << '\n';
     return 0;
 }`,
     steps: [[4,"從 i = 1、sum = 0 開始。","i = 1；sum = 0",""],[5,"1 <= 3，進入本體。","i = 1；sum = 0",""],[6,"加入第一個值。","i = 1；sum = 1",""],[7,"更新 i，回到條件檢查。","i = 2；sum = 1",""],[5,"2 <= 3，進入第二輪。","i = 2；sum = 1",""],[6,"加入 2。","i = 2；sum = 3",""],[7,"更新 i。","i = 3；sum = 3",""],[5,"3 <= 3，進入第三輪。","i = 3；sum = 3",""],[6,"加入 3。","i = 3；sum = 6",""],[7,"更新 i。","i = 4；sum = 6",""],[5,"4 <= 3 為假，離開迴圈。","i = 4；sum = 6",""],[9,"印出最後的 sum。","i = 4；sum = 6","6"]],
@@ -891,19 +2529,19 @@ int main(void) {
       "goto 標籤; 會跳到同一函式中的 標籤:。例如 goto done; 可跳到 done: 下方的收尾敘述。讀到 goto 時，先找到目標再接著追蹤。"
     ],
     pitfall: "在 while 裡，如果 continue 之前沒有更新控制變數，同一個值可能一再觸發 continue。",
-    code: String.raw`#include <stdio.h>
+    code: String.raw`#include <iostream>
 
-int main(void) {
+int main() {
     int i = 0;
     while (i < 6) {
         ++i;
         if (i == 2) continue;
         if (i == 4) break;
-        printf("%d\n", i);
+        std::cout << i << '\n';
     }
     return 0;
 }`,
-    steps: [[4,"初始化 i。","i = 0",""],[6,"第一輪把 i 更新為 1。","i = 1",""],[7,"1 不等於 2，繼續往下。","i = 1",""],[8,"1 不等於 4，不跳出。","i = 1",""],[9,"輸出 1。","i = 1","1"],[6,"回到迴圈條件，再把 i 更新為 2。","i = 2","1"],[7,"continue 跳過 printf，回到 while 條件。","i = 2","1"],[6,"條件成立，把 i 更新為 3。","i = 3","1"],[9,"兩個 if 條件都不成立，輸出 3。","i = 3","1\n3"],[6,"回到迴圈條件，再把 i 更新為 4。","i = 4","1\n3"],[8,"break 跳出迴圈，4 沒有被印出。","i = 4","1\n3"]],
+    steps: [[4,"初始化 i。","i = 0",""],[6,"第一輪把 i 更新為 1。","i = 1",""],[7,"1 不等於 2，繼續往下。","i = 1",""],[8,"1 不等於 4，不跳出。","i = 1",""],[9,"輸出 1。","i = 1","1"],[6,"回到迴圈條件，再把 i 更新為 2。","i = 2","1"],[7,"continue 跳過輸出，回到 while 條件。","i = 2","1"],[6,"條件成立，把 i 更新為 3。","i = 3","1"],[9,"兩個 if 條件都不成立，輸出 3。","i = 3","1\n3"],[6,"回到迴圈條件，再把 i 更新為 4。","i = 4","1\n3"],[8,"break 跳出迴圈，4 沒有被印出。","i = 4","1\n3"]],
     question: "只把 break 的門檻從 4 改成 5，依序輸出哪些行？",
     answer: "1\n3\n4",
     why: "2 仍被 continue 跳過。i 到 5 才 break，因此會多印 4。"
@@ -919,9 +2557,9 @@ int main(void) {
       "用 while (i < 長度) 可掃描陣列。for (int i = 0; i < 長度; ++i) 把初始化、條件和更新集中在同一行。"
     ],
     pitfall: "若 n 表示實際讀入的筆數，必須確認 0 <= n <= 容量。用第一筆當初值之前，還要保證 n 至少為 1。",
-    code: String.raw`#include <stdio.h>
+    code: String.raw`#include <iostream>
 
-int main(void) {
+int main() {
     int values[4] = {-4, -7, -2, -9};
     int best = values[0];
     int i = 1;
@@ -929,13 +2567,238 @@ int main(void) {
         if (values[i] > best) best = values[i];
         ++i;
     }
-    printf("%d\n", best);
+    std::cout << best << '\n';
     return 0;
 }`,
     steps: [[4,"建立四格陣列。","values = [-4, -7, -2, -9]",""],[5,"先把第一個值當成目前最大。","best = -4",""],[6,"第一格已處理，從索引 1 開始。","i = 1；best = -4",""],[8,"-7 > -4 為假，保留 best。","i = 1；best = -4",""],[9,"移到索引 2。","i = 2；best = -4",""],[8,"-2 > -4 為真，更新 best。","i = 2；best = -2",""],[9,"移到索引 3。","i = 3；best = -2",""],[8,"-9 > -2 為假。","i = 3；best = -2",""],[9,"i 更新為 4，下一次檢查時離開迴圈。","i = 4；best = -2",""],[11,"輸出目前最大值。","i = 4；best = -2","-2"]],
     question: "把陣列改成 {-12, -15, -18, -21}，輸出是多少？",
     answer: "-12",
     why: "第一個值就是最大值。後續每個值都更小，best 從頭到尾保持 -12。"
+  },
+  {
+    title: "函式、常數與參數傳遞",
+    tag: "第 9–10 週 · 宣告、constexpr、回傳與值傳遞",
+    topics: ["函式宣告與呼叫", "constexpr、const 與 #define", "值傳遞與區域變數"],
+    goal: "把重複邏輯抽成函式，分清楚傳值複製、回傳時機與常數宣告。",
+    notes: [
+      "把函式放在 main 下方時，上方要先寫函式原型（例如 int bump(int);）。遇見 return 會立刻結束該函式。",
+      "C++ 建議用 constexpr（或 const）定義編譯期常數與陣列上限；課堂範例也常見 #define，避免寫出非標準的變長陣列。",
+      "一般變數傳入函式時是值傳遞：函式拿到的是複本，修改參數不會動到呼叫端的原變數。同名區域變數也會遮蔽全域變數。"
+    ],
+    pitfall: "誤以為在函式裡寫 x += BONUS 就會改變 main 裡的 base。要改動呼叫端原值，必須回傳新值再接住，或改用指標與 C++ 參考（&）。",
+    code: String.raw`#include <iostream>
+
+constexpr int BONUS = 5;
+
+int bump(int x) {
+    x += BONUS;
+    return x;
+}
+
+int main() {
+    int base = 10;
+    int next = bump(base);
+    std::cout << base << ' ' << next << '\n';
+    return 0;
+}`,
+    steps: [[10,"從 main 開始執行。","—",""],[11,"宣告區域變數 base，初值為 10。","base = 10",""],[12,"呼叫 bump(base)，把 10 複製給參數 x。","base = 10；進入 bump(x = 10)",""],[6,"把複本 x 加上 BONUS (5)，原變數 base 不受影響。","base = 10；x = 15",""],[7,"回傳 15 給呼叫端並結束 bump。","回傳 15",""],[12,"把回傳值存進 next。","base = 10；next = 15",""],[13,"依序印出 base 與 next。","base = 10；next = 15","10 15"],[14,"程式正常結束。","base = 10；next = 15","10 15"]],
+    question: "如果把第 12 行改成 int next = bump(bump(base));，會印出什麼？",
+    answer: "10 20",
+    why: "內層 bump(10) 回傳 15，外層 bump(15) 回傳 20；全程值傳遞，所以 base 維持 10。"
+  },
+  {
+    title: "字串與字元陣列",
+    tag: "第 10 週 · '\\0' 結尾、手寫掃描與 <cstring>",
+    topics: ["以 '\\0' 標記結尾", "手寫串接與分割", "strcmp、strstr 與 strtok"],
+    goal: "看懂字元陣列如何以 '\\0' 結束，同時掌握不用函式庫的手寫掃描與 <cstring> 函式。",
+    notes: [
+      "C 風格字串在 C++ 中以字元陣列加結尾 '\\0' 表示。長度 4 的 \"A,BC\" 占 5 格，手寫串接或複製完一定要補上 '\\0'。",
+      "題目限制不得使用字串函式庫時，可用 while (text[i] != '\\0') 逐字計算長度、複製、串接或遇逗號換行。",
+      "允許 <cstring> 時：std::strcmp 回傳 0 代表相等；std::strstr 回傳子字串指標（找不到為 nullptr）；std::strtok 會改寫原字串切出欄位。"
+    ],
+    pitfall: "手寫字串串接或擷取子字串後忘記寫入 '\\0'，std::cout << text 會繼續往後印出記憶體垃圾值。",
+    code: String.raw`#include <iostream>
+
+int main() {
+    char text[] = "A,BC";
+    int i = 0;
+    while (text[i] != '\0') {
+        if (text[i] == ',') {
+            std::cout << '\n';
+        } else {
+            std::cout << text[i];
+        }
+        ++i;
+    }
+    std::cout << '\n';
+    return 0;
+}`,
+    steps: [[4,"建立 5 格陣列 {'A', ',', 'B', 'C', '\\0'}。","text = \"A,BC\"",""],[5,"從索引 0 開始掃描。","i = 0",""],[6,"text[0] 是 'A'，不等於 '\\0'，進入迴圈。","i = 0；text[0] = 'A'",""],[10,"不是逗號，直接輸出 'A'。","i = 0","A"],[12,"索引推進到 1。","i = 1","A"],[7,"text[1] 是 ','，命中逗號分支。","i = 1；text[1] = ','","A"],[8,"遇逗號輸出換行。","i = 1","A\n"],[12,"索引推進到 2。","i = 2","A\n"],[10,"text[2] 是 'B'，輸出 'B'。","i = 2","A\nB"],[12,"索引推進到 3。","i = 3","A\nB"],[10,"text[3] 是 'C'，輸出 'C'。","i = 3","A\nBC"],[12,"索引推進到 4。","i = 4","A\nBC"],[6,"text[4] 是 '\\0'，結束迴圈。","i = 4；text[4] = '\\0'","A\nBC"],[14,"補上最後一個換行後結束。","i = 4","A\nBC"]],
+    question: "把字串改成 \"HI,C,9\"，會依序印出哪三行？",
+    answer: "HI\nC\n9",
+    why: "每次讀到逗號就換行，其餘字元依序印出，直到 '\\0' 結束。"
+  },
+  {
+    title: "遞迴的停止條件與拆解",
+    tag: "第 11 週 · 基底條件、呼叫堆疊與純遞迴",
+    topics: ["先寫基底條件", "把問題縮小一步", "呼叫展開與逐層回傳"],
+    goal: "把迴圈思路改寫成基底條件加遞迴式，並追蹤每一層呼叫如何收斂回傳。",
+    notes: [
+      "每個遞迴函式都要先寫基底條件（Base Case），確保在最小情況直接停止，否則會無限呼叫導致堆疊溢位。",
+      "遞迴步驟把原問題拆成「現在做一步＋規模更小的同類問題」，例如區間加總 sum_range(a, b) = a + sum_range(a + 1, b)。",
+      "除了回傳值遞迴，也可把累積值或目前座標當參數往下傳（例如反轉整數、遞迴乘法表、遞迴質數判斷）。"
+    ],
+    pitfall: "寫完遞迴式卻沒讓參數逼近基底（例如誤寫成 sum_range(a, b)），或忘記檢查邊界 a > b。",
+    code: String.raw`#include <iostream>
+
+int sum_range(int a, int b) {
+    if (a > b) return 0;
+    return a + sum_range(a + 1, b);
+}
+
+int main() {
+    int total = sum_range(3, 5);
+    std::cout << total << '\n';
+    return 0;
+}`,
+    steps: [[8,"從 main 開始執行。","—",""],[9,"呼叫 sum_range(3, 5)。","堆疊：sum(3, 5)",""],[4,"3 > 5 為假，進入遞迴式。","a = 3, b = 5",""],[5,"暫存 3 + ?，往下呼叫 sum_range(4, 5)。","堆疊：sum(3,5) → sum(4,5)",""],[5,"4 > 5 為假，再呼叫 sum_range(5, 5)。","堆疊：3 + (4 + sum(5,5))",""],[5,"5 > 5 為假，再呼叫 sum_range(6, 5)。","堆疊：3 + (4 + (5 + sum(6,5)))",""],[4,"6 > 5 命中基底條件，回傳 0。","sum(6, 5) = 0",""],[5,"依序收合：5 + 0 = 5 → 4 + 5 = 9 → 3 + 9 = 12。","回傳 12",""],[9,"將回傳結果 12 寫入 total。","total = 12",""],[10,"輸出總和 12。","total = 12","12"]],
+    question: "呼叫 sum_range(4, 2) 時，最後印出的數字是多少？",
+    answer: "0",
+    why: "進入函式後 4 > 2 立刻命中基底條件並回傳 0，不會再往下遞迴。"
+  },
+  {
+    title: "指標、參考與陣列傳遞",
+    tag: "第 12 週 · & / *、swap 與指標走訪",
+    topics: ["位址、指標與 C++ 參考", "用指標或參考交換與回傳多值", "陣列退化與 sizeof"],
+    goal: "讀懂 & 取址、* 解參考與 C++ 參考（int &），能修改呼叫端變數並不用中括號走訪陣列。",
+    notes: [
+      "&x 取得位址、*p 解參考讀寫該位址，因此 *(&a) 與 a 等價；在函式參數寫 int &r 則是 C++ 參考（原變數的別名），不需寫 * 與 & 就能改原值。",
+      "函式一次只能 return 一個值。要交換兩變數（swap）或同時回傳面積與周長，可傳指標位址（int *）或 C++ 參考（int &）。",
+      "陣列名稱在運算與傳參時會退化成指向第 0 格的指標，p + 1 會前進一個元素大小；函式內 sizeof(arr) 只會得到指標大小，因此要另傳長度。"
+    ],
+    pitfall: "在函式裡用 sizeof(arr) / sizeof(arr[0]) 求陣列長度會算出錯誤數值；或宣告未初始化的野指標就直接解參考 *p。",
+    code: String.raw`#include <iostream>
+
+void swap(int *x, int *y) {
+    int temp = *x;
+    *x = *y;
+    *y = temp;
+}
+
+int main() {
+    int data[3] = {4, 9, 2};
+    swap(&data[0], &data[2]);
+    int sum = 0;
+    for (int *p = data; p < data + 3; ++p) {
+        sum += *p;
+    }
+    std::cout << data[0] << ' ' << data[2] << ' ' << sum << '\n';
+    return 0;
+}`,
+    steps: [[10,"建立三格陣列。","data = [4, 9, 2]",""],[11,"把 data[0] 與 data[2] 的位址傳給 swap。","x = &data[0]；y = &data[2]",""],[4,"讀取 *x 的值 4 放進 temp。","temp = 4；data = [4, 9, 2]",""],[5,"把 *y (2) 寫回 *x 指向的 data[0]。","temp = 4；data = [2, 9, 2]",""],[6,"把 temp (4) 寫回 *y 指向的 data[2]。","data = [2, 9, 4]",""],[12,"swap 結束，初始化 sum = 0。","data = [2, 9, 4]；sum = 0",""],[13,"p 指向 data[0]，開始用指標走訪三格。","*p = 2；sum = 0",""],[14,"第 1 輪累加 *p (2)，接著 ++p 移到 data[1]。","*p = 9；sum = 2",""],[14,"第 2 輪累加 9，接著 ++p 移到 data[2]。","*p = 4；sum = 11",""],[14,"第 3 輪累加 4，接著 ++p 等於 data + 3 離開迴圈。","sum = 15",""],[16,"印出交換後的頭尾與總和。","data = [2, 9, 4]；sum = 15","2 4 15"]],
+    question: "若把第 11 行改成 swap(&data[1], &data[2]);，最後印出哪三個數字？",
+    answer: "4 9 15",
+    why: "陣列變成 {4, 2, 9}，因此 data[0] 維持 4、data[2] 變成 9，三個元素總和仍是 15。"
+  },
+  {
+    title: "動態記憶體配置",
+    tag: "第 13 週 · malloc、calloc、realloc、free 與 new",
+    topics: ["執行期決定空間大小", "C++ 中使用 malloc 與 new 的差別", "檢查 nullptr 與釋放記憶體"],
+    goal: "依輸入大小在堆積區配置一維或二維空間，安全擴充並在結束前釋放。",
+    notes: [
+      "在 C++ 中呼叫 <cstdlib> 的 std::malloc / std::calloc / std::realloc 時，回傳型別是 void *，必須加上 static_cast<T *> 轉型；配置字串長度 n 時要多留 1 格給 '\\0'。",
+      "調整大小改用 std::realloc，且先用暫存指標接回傳值確認非 nullptr，避免配置失敗時覆蓋原指標造成外洩。一般 C++ 也可用 new[] / delete[]，但作業指定 malloc 時應配對 std::free。",
+      "動態二維陣列常見兩種寫法：單塊連續記憶體配 r * cols + c，或 int** 先配列指標再逐列配置；釋放 int** 時要先逐列 std::free 再釋放外層。"
+    ],
+    pitfall: "直接寫 nums = static_cast<int *>(std::malloc(...)) 覆蓋舊指標來擴充空間，會遺失原有資料並讓舊區塊外洩；忘記檢查 nullptr 或混用 malloc 與 delete 也是常見錯誤。",
+    code: String.raw`#include <cstdlib>
+#include <iostream>
+
+int main() {
+    int *nums = static_cast<int *>(std::malloc(2 * sizeof(int)));
+    if (!nums) return 1;
+    nums[0] = 10;
+    nums[1] = 20;
+    int *grown = static_cast<int *>(std::realloc(nums, 3 * sizeof(int)));
+    if (!grown) {
+        std::free(nums);
+        return 1;
+    }
+    nums = grown;
+    nums[2] = 30;
+    std::cout << nums[0] << ' ' << nums[2] << '\n';
+    std::free(nums);
+    return 0;
+}`,
+    steps: [[5,"在堆積區配置 2 個 int，並以 static_cast 轉成 int*。","nums 指向 2 格未初始化空間",""],[6,"確認配置成功，不是 nullptr。","nums != nullptr",""],[7,"寫入第 0 格為 10。","nums = [10, ?]",""],[8,"寫入第 1 格為 20。","nums = [10, 20]",""],[9,"用 std::realloc 擴充到 3 格並先由 grown 接住，舊資料 10、20 會保留。","grown = [10, 20, ?]",""],[10,"確認 grown 非 nullptr，避免外洩原空間。","grown != nullptr",""],[14,"確認安全後把 nums 更新為新位址。","nums = [10, 20, ?]",""],[15,"填入新擴充的第 2 格。","nums = [10, 20, 30]",""],[16,"印出保留的第 0 格與新增的第 2 格。","nums = [10, 20, 30]","10 30"],[17,"使用完畢呼叫 std::free 歸還記憶體。","記憶體已釋放","10 30"]],
+    question: "如果把第 15 行改成 nums[2] = nums[0] + nums[1];，最後會印出什麼？",
+    answer: "10 30",
+    why: "realloc 保留原本前兩格的 10 和 20，所以 nums[0] + nums[1] 剛好也是 30。"
+  },
+  {
+    title: "結構、指標箭頭與基本串列",
+    tag: "第 13–14 週 · struct、-> 與 Linked List",
+    topics: ["用 struct 打包相關欄位", "結構指標用 -> 存取", "節點串接與走訪"],
+    goal: "把成組資料封裝成 struct，熟練 . 與 -> 運算子，並能建立與走訪基本單向串列。",
+    notes: [
+      "在 C++ 中定義 struct Node 後，宣告變數或指標可直接寫 Node（不必重複寫 struct Node）。兩個同型別結構可直接用 = 複製與對調。",
+      "一般結構變數用點號存取（a.value），結構指標則用箭頭（walk->value），它等同於 (*walk).value。",
+      "單向串列的節點內含指向同型別的 next 指標，尾端設為 nullptr，走訪迴圈以 walk != nullptr 控制終點。"
+    ],
+    pitfall: "最後一個節點漏設 next = nullptr，走訪時會一路讀到非法位址；或忘記把指標推進 walk = walk->next 造成無窮迴圈。",
+    code: String.raw`#include <iostream>
+
+struct Node {
+    int value;
+    Node *next;
+};
+
+int main() {
+    Node b = {7, nullptr};
+    Node a = {3, &b};
+    int sum = 0;
+    for (Node *walk = &a; walk != nullptr; walk = walk->next) {
+        sum += walk->value;
+    }
+    std::cout << sum << '\n';
+    return 0;
+}`,
+    steps: [[9,"建立尾端節點 b，值為 7、next 為 nullptr。","b = {7, nullptr}",""],[10,"建立頭節點 a，值為 3、next 指向 b。","a = {3, &b} → b = {7, nullptr}",""],[11,"初始化總和 sum = 0。","sum = 0",""],[12,"走訪指標 walk 指向節點 a，非 nullptr 進入迴圈。","walk = &a；walk->value = 3",""],[13,"加上 a 的值 3。","sum = 3",""],[12,"透過 walk = walk->next 移到節點 b。","walk = &b；walk->value = 7",""],[13,"加上 b 的值 7。","sum = 10",""],[12,"walk = walk->next 變成 nullptr，離開迴圈。","walk = nullptr；sum = 10",""],[15,"印出串列總和。","sum = 10","10"]],
+    question: "若在 b 後面再接一個節點 c = {5, nullptr}，並令 b.next = &c;，輸出會變成多少？",
+    answer: "15",
+    why: "walk 會依序經過 a (3)、b (7)、c (5)，最後在 c.next 遇到 nullptr 結束，總和為 15。"
+  },
+  {
+    title: "搜尋、排列、子集合與回溯",
+    tag: "第 15 週 · 二元搜尋、全排列、Power Set 與迷宮",
+    topics: ["遞迴二元搜尋折半縮小", "全排列與子集合分支", "標記與回溯還原"],
+    goal: "看懂遞迴如何把搜尋區間折半，並掌握「嘗試—遞迴—還原」的回溯架構。",
+    notes: [
+      "遞迴二元搜尋要求陣列先遞增排序。中點用 mid = lo + (hi - lo) / 2 避免溢位；每次比對直接捨棄一半區間，lo > hi 表示找不到。",
+      "全排列每層把尚未固定的候選字元換到目前位置、遞迴下一層，返回時再換回；子集合（Power Set）則對每個字元分「選」與「不選」兩條分支。",
+      "老鼠走迷宮屬同類回溯：走進格子標記已走（2），依右下左上遞迴試探，若四個方向都是死路就把標記還原（0）後回傳 false。"
+    ],
+    pitfall: "二元搜尋忘了遞迴參數要縮小成 mid - 1 或 mid + 1（寫成 mid 可能無限遞迴）；回溯題忘了在遞迴返回後還原狀態。",
+    code: String.raw`#include <iostream>
+
+int bsearch_rec(const int arr[], int target, int lo, int hi) {
+    if (lo > hi) return -1;
+    int mid = lo + (hi - lo) / 2;
+    if (arr[mid] == target) return mid;
+    if (arr[mid] > target) return bsearch_rec(arr, target, lo, mid - 1);
+    return bsearch_rec(arr, target, mid + 1, hi);
+}
+
+int main() {
+    int arr[5] = {2, 5, 8, 11, 14};
+    int pos = bsearch_rec(arr, 11, 0, 4);
+    std::cout << pos << '\n';
+    return 0;
+}`,
+    steps: [[12,"準備遞增排序的五格陣列。","arr = [2, 5, 8, 11, 14]",""],[13,"搜尋目標 11，初始區間 [0, 4]。","lo = 0, hi = 4",""],[5,"計算中點 mid = 0 + (4 - 0) / 2 = 2。","mid = 2；arr[2] = 8",""],[8,"8 < 11，捨棄左半，遞迴搜尋右半區間 [3, 4]。","lo = 3, hi = 4",""],[5,"計算新中點 mid = 3 + (4 - 3) / 2 = 3。","mid = 3；arr[3] = 11",""],[6,"arr[3] 剛好等於 11，直接回傳索引 3。","回傳 3",""],[13,"把回傳結果 3 存進 pos。","pos = 3",""],[14,"輸出索引 3（若題目要從 1 起算則為 4）。","pos = 3","3"]],
+    question: "若把第 13 行的目標 11 改成 6，函式最終會印出什麼？",
+    answer: "-1",
+    why: "先看 mid = 2 (8 > 6) 往左找 [0, 1]；再看 mid = 0 (2 < 6) 往右找 [1, 1]；最後 mid = 1 (5 < 6) 進入 [2, 1]，因 lo > hi 回傳 -1。"
   }
 ];
 const tasks = [
@@ -945,8 +2808,8 @@ const tasks = [
     input: "125", output: "2 5", edge: "t = 0、59、60。",
     hint: "用 60 同時求商和餘數。",
     body: String.raw`    int t;
-    if (scanf("%d", &t) != 1) return 1;
-    printf("%d %d\n", t / 60, t % 60);`
+    if (!(std::cin >> t)) return 1;
+    std::cout << t / 60 << ' ' << t % 60 << '\n';`
   },
   {
     title: "根據重量計算運費",
@@ -954,10 +2817,10 @@ const tasks = [
     input: "6", output: "90", edge: "w = 5、10、11。",
     hint: "先用 <= 5 接住第一段，進到下一個分支時已知 w > 5。",
     body: String.raw`    int w;
-    if (scanf("%d", &w) != 1) return 1;
-    if (w <= 5) puts("60");
-    else if (w <= 10) puts("90");
-    else puts("140");`
+    if (!(std::cin >> w)) return 1;
+    if (w <= 5) std::cout << "60\n";
+    else if (w <= 10) std::cout << "90\n";
+    else std::cout << "140\n";`
   },
   {
     title: "解析操作代號",
@@ -965,13 +2828,13 @@ const tasks = [
     input: "3", output: "pause", edge: "代號 0、2、-1。",
     hint: "把 case 2: 和 case 3: 排在同一段輸出之前。",
     body: String.raw`    int op;
-    if (scanf("%d", &op) != 1) return 1;
+    if (!(std::cin >> op)) return 1;
     switch (op) {
-        case 1: puts("start"); break;
+        case 1: std::cout << "start\n"; break;
         case 2:
-        case 3: puts("pause"); break;
-        case 0: puts("stop"); break;
-        default: puts("invalid"); break;
+        case 3: std::cout << "pause\n"; break;
+        case 0: std::cout << "stop\n"; break;
+        default: std::cout << "invalid\n"; break;
     }`
   },
   {
@@ -980,13 +2843,13 @@ const tasks = [
     input: "9", output: "20", edge: "n = 0、1、2。",
     hint: "從 2 開始，每次加 2，條件是 i <= n。",
     body: String.raw`    int n;
-    if (scanf("%d", &n) != 1) return 1;
+    if (!(std::cin >> n)) return 1;
     int i = 2, sum = 0;
     while (i <= n) {
         sum += i;
         i += 2;
     }
-    printf("%d\n", sum);`
+    std::cout << sum << '\n';`
   },
   {
     title: "數出十進位位數",
@@ -994,26 +2857,26 @@ const tasks = [
     input: "8040", output: "4", edge: "n = 0、9、10。",
     hint: "每輪把 n 整數除以 10，刪去最後一位。至少執行一輪。",
     body: String.raw`    int n;
-    if (scanf("%d", &n) != 1) return 1;
+    if (!(std::cin >> n)) return 1;
     int digits = 0;
     do {
         ++digits;
         n /= 10;
     } while (n != 0);
-    printf("%d\n", digits);`
+    std::cout << digits << '\n';`
   },
   {
     title: "累加到停止訊號",
     prompt: "依序輸入至多 100 個整數（-1–1000）。遇 0 略過，遇 -1 停止；沒有 -1 時讀到輸入結束。輸出停止前的總和。",
     input: "3 0 7 -1 99", output: "10", edge: "第一個數是 -1，或所有數都為 0。",
-    hint: "每輪在條件裡讀下一個數。用 break 跳出，用 continue 略過本輪。",
+    hint: "每輪在條件裡用 std::cin >> n 讀下一個數。用 break 跳出，用 continue 略過本輪。",
     body: String.raw`    int n, sum = 0;
-    while (scanf("%d", &n) == 1) {
+    while (std::cin >> n) {
         if (n == -1) break;
         if (n == 0) continue;
         sum += n;
     }
-    printf("%d\n", sum);`
+    std::cout << sum << '\n';`
   },
   {
     title: "找最大值第一次出現的位置",
@@ -1021,15 +2884,15 @@ const tasks = [
     input: "5\n-5 -2 -9 -2 -8", output: "-2 1", edge: "只有一筆、全部相同、全部負數。",
     hint: "從索引 0 起手，只有遇到更大的值時才更新索引。",
     body: String.raw`    int n, values[100];
-    if (scanf("%d", &n) != 1 || n < 1 || n > 100) return 1;
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
     for (int i = 0; i < n; ++i) {
-        if (scanf("%d", &values[i]) != 1) return 1;
+        if (!(std::cin >> values[i])) return 1;
     }
     int best = 0;
     for (int i = 1; i < n; ++i) {
         if (values[i] > values[best]) best = i;
     }
-    printf("%d %d\n", values[best], best);`
+    std::cout << values[best] << ' ' << best << '\n';`
   },
   {
     title: "計算有幾筆高於平均",
@@ -1037,17 +2900,17 @@ const tasks = [
     input: "4\n1 2 2 4", output: "1", edge: "所有值相同、平均值有小數、資料全為負數。",
     hint: "先算 sum，再掃一次。因為 n 為正數，可以比較 values[i] × n 和 sum。",
     body: String.raw`    int n, values[100];
-    if (scanf("%d", &n) != 1 || n < 1 || n > 100) return 1;
-    long sum = 0;
+    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    long long sum = 0;
     for (int i = 0; i < n; ++i) {
-        if (scanf("%d", &values[i]) != 1) return 1;
+        if (!(std::cin >> values[i])) return 1;
         sum += values[i];
     }
     int count = 0;
     for (int i = 0; i < n; ++i) {
-        if ((long)values[i] * n > sum) ++count;
+        if (static_cast<long long>(values[i]) * n > sum) ++count;
     }
-    printf("%d\n", count);`
+    std::cout << count << '\n';`
   }
 ];
 
@@ -1059,22 +2922,22 @@ const courseTasks = [
     source: "iClass 10/12 課堂練習 · 質數與檢查因數的上限",
     hint: "小於 2 都不是質數。因數總是成對出現，若 x 可分解，至少一個因數 ≤ √x。可用 d <= x / d 避免直接乘 d × d。",
     body: String.raw`    int lo, hi;
-    if (scanf("%d%d", &lo, &hi) != 2) return 1;
+    if (!(std::cin >> lo >> hi)) return 1;
     for (int x = lo; x <= hi; ++x) {
         if (x < 2) continue;
-        int prime = 1;
+        bool prime = true;
         for (int d = 2; d <= x / d; ++d) {
             if (x % d == 0) {
-                prime = 0;
+                prime = false;
                 break;
             }
         }
         if (prime) {
-            printf("%d\n", x);
+            std::cout << x << '\n';
             return 0;
         }
     }
-    puts("none");`
+    std::cout << "none\n";`
   },
   {
     title: "對調每一位後比較大小",
@@ -1082,15 +2945,15 @@ const courseTasks = [
     input: "12040", output: "4021 8019", edge: "0、7、1221、1200。",
     source: "iClass 第 6 週作業 · 用 while 拆解和反轉數字",
     hint: "用 n % 10 取個位，再用 n / 10 去掉個位。r 每輪先乘 10，再加新的一位；保留原數做比較。",
-    body: String.raw`    long n;
-    if (scanf("%ld", &n) != 1) return 1;
-    long remaining = n, reversed = 0;
+    body: String.raw`    long long n;
+    if (!(std::cin >> n)) return 1;
+    long long remaining = n, reversed = 0;
     while (remaining > 0) {
         reversed = reversed * 10 + remaining % 10;
         remaining /= 10;
     }
-    long difference = n >= reversed ? n - reversed : reversed - n;
-    printf("%ld %ld\n", reversed, difference);`
+    long long difference = n >= reversed ? n - reversed : reversed - n;
+    std::cout << reversed << ' ' << difference << '\n';`
   },
   {
     title: "輸出空心方框",
@@ -1099,13 +2962,13 @@ const courseTasks = [
     source: "iClass 第 7 週作業 · 巢狀迴圈與圖形輸出",
     hint: "外層代表列，內層代表欄。第一或最後一列、第一或最後一欄都是邊框。",
     body: String.raw`    int n;
-    if (scanf("%d", &n) != 1) return 1;
+    if (!(std::cin >> n)) return 1;
     for (int row = 0; row < n; ++row) {
         for (int col = 0; col < n; ++col) {
-            int onEdge = row == 0 || row == n - 1 || col == 0 || col == n - 1;
-            putchar(onEdge ? '#' : '.');
+            bool onEdge = row == 0 || row == n - 1 || col == 0 || col == n - 1;
+            std::cout << (onEdge ? '#' : '.');
         }
-        putchar('\n');
+        std::cout << '\n';
     }`
   },
   {
@@ -1115,12 +2978,12 @@ const courseTasks = [
     source: "iClass 11/3 實習練習 · 比較兩組資料的交集",
     hint: "對 A 組每個值，掃一次 B 組。遇到相等就增加交集計數，並用 break 結束這一輪的內層搜尋。",
     body: String.raw`    int n, m, a[20], b[20], common = 0;
-    if (scanf("%d%d", &n, &m) != 2 || n < 0 || n > 20 || m < 0 || m > 20) return 1;
+    if (!(std::cin >> n >> m) || n < 0 || n > 20 || m < 0 || m > 20) return 1;
     for (int i = 0; i < n; ++i) {
-        if (scanf("%d", &a[i]) != 1) return 1;
+        if (!(std::cin >> a[i])) return 1;
     }
     for (int j = 0; j < m; ++j) {
-        if (scanf("%d", &b[j]) != 1) return 1;
+        if (!(std::cin >> b[j])) return 1;
     }
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < m; ++j) {
@@ -1130,7 +2993,7 @@ const courseTasks = [
             }
         }
     }
-    printf("%d %d\n", common, n - common);`
+    std::cout << common << ' ' << n - common << '\n';`
   },
   {
     title: "平均到小數第一位",
@@ -1138,14 +3001,14 @@ const courseTasks = [
     input: "11 4", output: "2.7\n2.8", edge: "1 8、1 4、199 20、0 3。",
     source: "iClass 第 3 週作業、11/3 實習練習 · 小數截斷與四捨五入",
     hint: "先將分子乘 10，用整數除法求十分位的整數值。若兩倍餘數至少等於除數，就把四捨五入的十分位整數加一。",
-    body: String.raw`    long a, b;
-    if (scanf("%ld%ld", &a, &b) != 2 || b <= 0) return 1;
-    long scaled = a * 10;
-    long truncated = scaled / b;
-    long rounded = truncated;
+    body: String.raw`    long long a, b;
+    if (!(std::cin >> a >> b) || b <= 0) return 1;
+    long long scaled = a * 10;
+    long long truncated = scaled / b;
+    long long rounded = truncated;
     if (2 * (scaled % b) >= b) ++rounded;
-    printf("%ld.%ld\n", truncated / 10, truncated % 10);
-    printf("%ld.%ld\n", rounded / 10, rounded % 10);`
+    std::cout << truncated / 10 << '.' << truncated % 10 << '\n';
+    std::cout << rounded / 10 << '.' << rounded % 10 << '\n';`
   },
   {
     title: "兩個數字的各位平方和",
@@ -1153,19 +3016,369 @@ const courseTasks = [
     input: "53 144", output: "53", edge: "0 0、12 21、10 2。",
     source: "iClass 11/3 實習練習 · 拆位與整數次方",
     hint: "先把兩個原數存進長度 2 的陣列。各做一次拆位迴圈，用 digit × digit 累加，最後比較平方和。",
-    body: String.raw`    long values[2];
-    if (scanf("%ld%ld", &values[0], &values[1]) != 2) return 1;
-    long sums[2] = {0, 0};
+    body: String.raw`    long long values[2];
+    if (!(std::cin >> values[0] >> values[1])) return 1;
+    long long sums[2] = {0, 0};
     for (int i = 0; i < 2; ++i) {
-        long n = values[i];
+        long long n = values[i];
         while (n > 0) {
-            long digit = n % 10;
+            long long digit = n % 10;
             sums[i] += digit * digit;
             n /= 10;
         }
     }
-    if (sums[0] == sums[1]) puts("tie");
-    else printf("%ld\n", sums[0] > sums[1] ? values[0] : values[1]);`
+    if (sums[0] == sums[1]) std::cout << "tie\n";
+    else std::cout << (sums[0] > sums[1] ? values[0] : values[1]) << '\n';`
+  }
+];
+
+const finalTasks = [
+  {
+    title: "手寫切分並反序串接字串",
+    prompt: "輸入一個不含空白且剛好包含一個斜線 / 的字串（長度不超過 80）。禁止使用 <cstring> 或 <string> 的字串函式，請手寫把斜線左右兩段拆開，並以「右段 + '-' + 左段」存入新的字元陣列後輸出。",
+    input: "TKU/CSIE", output: "CSIE-TKU", edge: "左段或右段只有 1 個字元、左右兩段長度懸殊。",
+    source: "對應第 10 週作業、Teams 11/16 與 11/30 · 不用字串函式庫操作字元陣列",
+    hint: "先掃描找出 '/' 的索引 slash。接著從 slash + 1 複製到 '\\0' 之前，填入 '-'，再從 0 複製到 slash 之前，最後手動補上 '\\0'。",
+    code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    char raw[81], out[81];
+    if (!(std::cin >> std::setw(81) >> raw)) return 1;
+    int slash = -1;
+    for (int i = 0; raw[i] != '\0'; ++i) {
+        if (raw[i] == '/') {
+            slash = i;
+            break;
+        }
+    }
+    if (slash < 0) return 1;
+    int k = 0;
+    for (int i = slash + 1; raw[i] != '\0'; ++i) out[k++] = raw[i];
+    out[k++] = '-';
+    for (int i = 0; i < slash; ++i) out[k++] = raw[i];
+    out[k] = '\0';
+    std::cout << out << '\n';
+    return 0;
+}`
+  },
+  {
+    title: "純遞迴算區間總和與數字反轉",
+    prompt: "輸入三個正整數 a、b、n（1 ≤ a ≤ b ≤ 20，1 ≤ n ≤ 1000000000）。禁止使用任何迴圈，請以遞迴算出 a 到 b 的總和，以及 n 十進位反轉後的整數（省略前導零），以空白分隔輸出。",
+    input: "3 6 1235", output: "18 5321", edge: "a = b、n 為個位數、n 結尾為 0（如 1200 反轉為 21）。",
+    source: "對應第 11 週作業、Teams 12/15 與 12/21 #1 · 純遞迴與累加參數",
+    hint: "區間總和以 a > b 回傳 0；數字反轉帶入目前累積值 acc：n == 0 回傳 acc，否則遞迴呼叫 rev(n / 10, acc * 10 + n % 10)。",
+    code: String.raw`#include <iostream>
+
+int sum_range(int a, int b) {
+    if (a > b) return 0;
+    return a + sum_range(a + 1, b);
+}
+
+long long reverse_num(long long n, long long acc) {
+    if (n == 0) return acc;
+    return reverse_num(n / 10, acc * 10 + n % 10);
+}
+
+int main() {
+    int a, b;
+    long long n;
+    if (!(std::cin >> a >> b >> n)) return 1;
+    std::cout << sum_range(a, b) << ' ' << reverse_num(n, 0) << '\n';
+    return 0;
+}`
+  },
+  {
+    title: "遞迴乘積數列與 void 次方函式",
+    prompt: "數列定義 f(1) = 1、f(2) = 2，n ≥ 3 時 f(n) = f(n - 1) × f(n - 2)。輸入 k（1–9）、底數 x（-10–10）與非負指數 p（0–10），不用迴圈：以遞迴求 f(k)，並設計 void power_calc(long long x, int p, long long &out) 透過參考回填 x 的 p 次方，以空白分隔輸出。",
+    input: "7 3 4", output: "256 81", edge: "k = 1、k = 2、p = 0（任何數 0 次方為 1）、負底數奇偶次方。",
+    source: "對應 Teams 12/21 #2–#3 · 遞迴數列與 void 參考輸出",
+    hint: "f(k) 使用 long long 避免乘積溢位。power_calc 在 p == 0 時把 out 設為 1；否則先遞迴算 p - 1 次方，再把 out 乘以 x（也可用指標參數 long long *out）。",
+    code: String.raw`#include <iostream>
+
+long long prod_seq(int k) {
+    if (k == 1) return 1;
+    if (k == 2) return 2;
+    return prod_seq(k - 1) * prod_seq(k - 2);
+}
+
+void power_calc(long long x, int p, long long &out) {
+    if (p == 0) {
+        out = 1;
+        return;
+    }
+    power_calc(x, p - 1, out);
+    out *= x;
+}
+
+int main() {
+    int k, p;
+    long long x, ans = 1;
+    if (!(std::cin >> k >> x >> p) || k < 1 || p < 0) return 1;
+    power_calc(x, p, ans);
+    std::cout << prod_seq(k) << ' ' << ans << '\n';
+    return 0;
+}`
+  },
+  {
+    title: "純指標統計並對調最大與最小值",
+    prompt: "輸入 n（1–50）與 n 個整數。禁止全域變數，走訪陣列時不可使用中括號 arr[i]。設計 void swap(int *a, int *b) 與分析函式，找出第一個最大值與第一個最小值並呼叫 swap 對調，第一行輸出總和與極差（最大減最小），第二行輸出對調後的陣列。",
+    input: "5\n4 9 2 7 5", output: "27 7\n4 2 9 7 5", edge: "n = 1、全部元素相同、全為負數。",
+    source: "對應第 12 週作業、第 15 週作業 #1 與 Teams 12/22 · 指標走訪與多值回傳",
+    hint: "用 int *min_p = arr, *max_p = arr 記住極值位址，迴圈用 int *p = arr 走到 arr + n，更新 *sum 與極值指標，最後呼叫 swap(min_p, max_p)。",
+    code: String.raw`#include <iostream>
+
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+void analyze_and_swap(int *arr, int n, long long *sum, int *span) {
+    int *min_p = arr;
+    int *max_p = arr;
+    *sum = 0;
+    for (int *p = arr; p < arr + n; ++p) {
+        *sum += *p;
+        if (*p < *min_p) min_p = p;
+        if (*p > *max_p) max_p = p;
+    }
+    *span = *max_p - *min_p;
+    swap(min_p, max_p);
+}
+
+int main() {
+    int n, values[50];
+    if (!(std::cin >> n) || n < 1 || n > 50) return 1;
+    for (int *p = values; p < values + n; ++p) {
+        if (!(std::cin >> *p)) return 1;
+    }
+    long long sum = 0;
+    int span = 0;
+    analyze_and_swap(values, n, &sum, &span);
+    std::cout << sum << ' ' << span << '\n';
+    for (int *p = values; p < values + n; ++p) {
+        if (p > values) std::cout << ' ';
+        std::cout << *p;
+    }
+    std::cout << '\n';
+    return 0;
+}`
+  },
+  {
+    title: "malloc 動態字串依字元出現次數重排",
+    prompt: "輸入正整數 n（1–200）與長度為 n 的無空白字串。依 n + 1 以 std::malloc 配置字串空間，統計每個不同字元的出現次數，再依次數由多到少輸出不重複字元；次數相同時維持首次出現順序，結束前釋放記憶體。",
+    input: "7\nbananas", output: "anbs", edge: "6 google 輸出 gole、所有字元都不同、全為同一字元。",
+    source: "對應第 13 週 #1、第 14 週 #2、Teams 12/15 與 12/21 #6 · 超高頻必考題型",
+    hint: "定義 struct Entry { char ch; int count; } 依首次出現順序建立清單；C++ 中 std::malloc 需用 static_cast 轉型。氣泡排序只在 list[j].count < list[j + 1].count 時對調，可自然維持同次數原序。",
+    code: String.raw`#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+
+struct Entry {
+    char ch;
+    int count;
+};
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 200) return 1;
+    char *text = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    Entry *list = static_cast<Entry *>(std::malloc(static_cast<std::size_t>(n) * sizeof(Entry)));
+    if (!text || !list) {
+        std::free(text);
+        std::free(list);
+        return 1;
+    }
+    if (!(std::cin >> std::setw(n + 1) >> text)) {
+        std::free(text);
+        std::free(list);
+        return 1;
+    }
+    int unique = 0;
+    for (int i = 0; i < n && text[i] != '\0'; ++i) {
+        int found = -1;
+        for (int j = 0; j < unique; ++j) {
+            if (list[j].ch == text[i]) {
+                found = j;
+                break;
+            }
+        }
+        if (found >= 0) {
+            ++list[found].count;
+        } else {
+            list[unique].ch = text[i];
+            list[unique].count = 1;
+            ++unique;
+        }
+    }
+    for (int pass = 0; pass < unique - 1; ++pass) {
+        for (int j = 0; j < unique - 1 - pass; ++j) {
+            if (list[j].count < list[j + 1].count) {
+                Entry tmp = list[j];
+                list[j] = list[j + 1];
+                list[j + 1] = tmp;
+            }
+        }
+    }
+    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
+    std::cout << '\n';
+    std::free(list);
+    std::free(text);
+    return 0;
+}`
+  },
+  {
+    title: "用 strstr 擷取標記之間的內容",
+    prompt: "輸入不含空白的字串（長度不超過 200）。用 std::strstr 找出第一組 [st] 與它之後的第一組 [ed]，透過指標印出兩標記中間的文字。若缺少標記或中間沒有任何字元，輸出 none。",
+    input: "CS[st]2026[ed]Lab", output: "2026", edge: "[ed] 出現在 [st] 之前、[st][ed] 中間為空、完全不含標記。",
+    source: "對應 12/08 教材 strstr、Teams 12/21 老師範例 · 指標定位與區間走訪",
+    hint: "先找 p1 = std::strstr(s, \"[st]\")；若找到，從 p1 + 4 往後找 p2 = std::strstr(p1 + 4, \"[ed]\")，這樣可自動避開出現在 [st] 之前的 [ed]。",
+    code: String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    char s[201];
+    if (!(std::cin >> std::setw(201) >> s)) return 1;
+    const char *p1 = std::strstr(s, "[st]");
+    if (!p1) {
+        std::cout << "none\n";
+        return 0;
+    }
+    const char *start = p1 + 4;
+    const char *p2 = std::strstr(start, "[ed]");
+    if (!p2 || start == p2) {
+        std::cout << "none\n";
+        return 0;
+    }
+    for (const char *walk = start; walk < p2; ++walk) {
+        std::cout << *walk;
+    }
+    std::cout << '\n';
+    return 0;
+}`
+  },
+  {
+    title: "函式回傳動態加倍陣列並比較兩組總和",
+    prompt: "輸入 n（1–50）與兩組各 n 個整數。設計 int *double_copy(const int *src, int n) 以 std::malloc 建立新陣列並把每格乘 2 後回傳；再寫 int compare_sum(const int *a, const int *b, int n) 比較兩組總和（前大回傳 1、後大回傳 2、相等回傳 0）。第一行印比較結果，第二、三行印兩組加倍後陣列，最後釋放記憶體。",
+    input: "3\n1 4 2\n3 1 1", output: "1\n2 8 4\n6 2 2", edge: "兩組總和相等、含負數、n = 1。",
+    source: "對應第 13 週 #2、第 14 週 #1、Teams 12/14 與 12/21 #4 · 函式回傳動態陣列",
+    hint: "double_copy 裡用 std::malloc 配置 n 個 int 並寫入 src[i] * 2 回傳；比較函式改用 long long 累加總和防溢位，在 main 印完後對兩個回傳指標呼叫 std::free。",
+    code: String.raw`#include <cstdlib>
+#include <iostream>
+
+int *double_copy(const int *src, int n) {
+    int *dst = static_cast<int *>(std::malloc(static_cast<std::size_t>(n) * sizeof(int)));
+    if (!dst) return nullptr;
+    for (int i = 0; i < n; ++i) dst[i] = src[i] * 2;
+    return dst;
+}
+
+int compare_sum(const int *a, const int *b, int n) {
+    long long sa = 0, sb = 0;
+    for (int i = 0; i < n; ++i) {
+        sa += a[i];
+        sb += b[i];
+    }
+    if (sa > sb) return 1;
+    if (sb > sa) return 2;
+    return 0;
+}
+
+void print_array(const int *arr, int n) {
+    for (int i = 0; i < n; ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << arr[i];
+    }
+    std::cout << '\n';
+}
+
+int main() {
+    int n, a[50], b[50];
+    if (!(std::cin >> n) || n < 1 || n > 50) return 1;
+    for (int i = 0; i < n; ++i) {
+        if (!(std::cin >> a[i])) return 1;
+    }
+    for (int i = 0; i < n; ++i) {
+        if (!(std::cin >> b[i])) return 1;
+    }
+    int *da = double_copy(a, n);
+    int *db = double_copy(b, n);
+    if (!da || !db) {
+        std::free(da);
+        std::free(db);
+        return 1;
+    }
+    std::cout << compare_sum(a, b, n) << '\n';
+    print_array(da, n);
+    print_array(db, n);
+    std::free(da);
+    std::free(db);
+    return 0;
+}`
+  },
+  {
+    title: "遞迴輸出全排列或所有子集合",
+    prompt: "第一行輸入模式 mode（1 輸出全排列、2 輸出所有子集合 Power Set），第二行輸入長度 1–6 且無重複的大寫英文字母字串。務必以遞迴實作，各組以單一空白分隔；子集合的空集合輸出 NULL。",
+    input: "2\nABC", output: "ABC AB AC A BC B C NULL", edge: "mode = 1 與 XYZ、單一字元 A（子集合為 A NULL）。",
+    source: "對應第 15 週作業 #2–#3、教材 perm(1).cpp 與 Teams 12/15 · 遞迴回溯核心",
+    hint: "用 bool &first 參考參數控制輸出前的空格（第一筆不印空白，後續每筆先印空白），不靠全域變數。全排列用交換回溯，子集合對每個字元先選再不選。",
+    code: String.raw`#include <cstring>
+#include <iomanip>
+#include <iostream>
+
+void swap_char(char &a, char &b) {
+    char tmp = a;
+    a = b;
+    b = tmp;
+}
+
+void emit(const char *word, bool &first) {
+    if (!first) std::cout << ' ';
+    first = false;
+    std::cout << word;
+}
+
+void permute(char *s, int pos, int len, bool &first) {
+    if (pos == len) {
+        emit(s, first);
+        return;
+    }
+    for (int i = pos; i < len; ++i) {
+        swap_char(s[pos], s[i]);
+        permute(s, pos + 1, len, first);
+        swap_char(s[pos], s[i]);
+    }
+}
+
+void subsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
+    if (idx == len) {
+        buf[depth] = '\0';
+        emit(depth == 0 ? "NULL" : buf, first);
+        return;
+    }
+    buf[depth] = s[idx];
+    subsets(s, idx + 1, len, buf, depth + 1, first);
+    subsets(s, idx + 1, len, buf, depth, first);
+}
+
+int main() {
+    int mode;
+    char s[16], buf[16];
+    if (!(std::cin >> mode >> std::setw(16) >> s)) return 1;
+    int len = static_cast<int>(std::strlen(s));
+    bool first = true;
+    if (mode == 1) {
+        permute(s, 0, len, first);
+    } else if (mode == 2) {
+        subsets(s, 0, len, buf, 0, first);
+    } else {
+        return 1;
+    }
+    std::cout << '\n';
+    return 0;
+}`
   }
 ];
 
@@ -1196,7 +3409,7 @@ function courseLink(label, path) {
 
 function renderClassLibrary() {
   const materials = document.getElementById("material-library");
-  const materialRows = classMaterials.map(([id, title, files]) => {
+  const materialRows = classMaterials.map(([id, title, files, scope = "midterm"]) => {
     const list = element("ul", undefined, "material-list");
     for (const [filename, note] of files) {
       const item = element("li");
@@ -1208,21 +3421,36 @@ function renderClassLibrary() {
     const details = disclosure(title + " · " + files.length + " 個附件", source, list);
     details.className = "material-group";
     details.id = "material-" + id;
+    details.dataset.scope = scope;
     materials.append(details);
     return details;
   });
   const filter = document.getElementById("material-filter");
   const count = document.getElementById("material-count");
+  const scopeButtons = Array.from(document.querySelectorAll(".filter-btn[data-scope]"));
+  let activeScope = "all";
   function updateMatches() {
     const query = filter.value.trim().toLocaleLowerCase();
     let visible = 0;
     for (const details of materialRows) {
-      details.hidden = !details.textContent.toLocaleLowerCase().includes(query);
+      const scopeMatch = activeScope === "all" || details.dataset.scope === activeScope;
+      const textMatch = !query || details.textContent.toLocaleLowerCase().includes(query);
+      details.hidden = !(scopeMatch && textMatch);
       if (!details.hidden) visible++;
     }
-    count.textContent = query ? "找到 " + visible + " 筆教材" : "共 " + visible + " 筆教材";
+    const scopeLabel = activeScope === "final" ? "期末範圍" : activeScope === "midterm" ? "期中前" : "全學期";
+    count.textContent = query ? scopeLabel + "找到 " + visible + " 筆教材" : scopeLabel + "共 " + visible + " 筆教材";
   }
   filter.addEventListener("input", updateMatches);
+  for (const btn of scopeButtons) {
+    btn.addEventListener("click", () => {
+      activeScope = btn.dataset.scope;
+      for (const other of scopeButtons) {
+        other.setAttribute("aria-pressed", String(other === btn));
+      }
+      updateMatches();
+    });
+  }
   updateMatches();
 
   const examples = document.getElementById("class-example-library");
@@ -1232,6 +3460,28 @@ function renderClassLibrary() {
   }
 
   const homework = document.getElementById("homework-library");
+  const finalHwStatus = element("span", "", "badge");
+  finalHwStatus.setAttribute("role", "status");
+  const finalHwKeys = [];
+  function updateFinalHwStatus() {
+    const done = finalHwKeys.filter(k => read(k) === "true").length;
+    finalHwStatus.textContent = "已會寫 " + done + " / " + finalHwKeys.length + " 題";
+  }
+  const finalHwBar = element("div", undefined, "subhead-row first");
+  const finalHwHead = element("h3", "期中後作業 · 第 10–15 週（期末範圍）");
+  finalHwHead.id = "homework-final";
+  finalHwBar.append(finalHwHead, finalHwStatus);
+  homework.append(finalHwBar);
+  for (const group of finalHomework) {
+    homework.append(renderClassQuestions(group, "homework-" + group.id,
+      [courseLink("查看 iClass 作業原文", "learning-activity#/" + group.id)],
+      { trackKeys: finalHwKeys, onToggle: updateFinalHwStatus }));
+  }
+  updateFinalHwStatus();
+
+  const midHwHead = element("h3", "期中前作業 · 第 1–7 週與 10/19 小考", "section-subhead");
+  midHwHead.id = "homework-midterm";
+  homework.append(midHwHead);
   for (const group of classHomework) {
     const sources = [courseLink("查看 iClass 作業原文", "learning-activity#/" + group.id)];
     if (group.quiz) {
@@ -1239,23 +3489,85 @@ function renderClassLibrary() {
     }
     homework.append(renderClassQuestions(group, "homework-" + group.id, sources));
   }
+
   const exercises = document.getElementById("class-exercise-library");
+  const teamsStatus = element("span", "", "badge");
+  teamsStatus.setAttribute("role", "status");
+  const teamsKeys = [];
+  function updateTeamsStatus() {
+    const done = teamsKeys.filter(k => read(k) === "true").length;
+    teamsStatus.textContent = "已會寫 " + done + " / " + teamsKeys.length + " 題";
+  }
+  const teamsBar = element("div", undefined, "subhead-row first");
+  const teamsExHead = element("h3", "Teams 課堂與考前練習（11/16–12/22）");
+  teamsExHead.id = "teams-exercises";
+  teamsBar.append(teamsExHead, teamsStatus);
+  exercises.append(teamsBar);
+  for (const group of teamsExercises) {
+    exercises.append(renderClassQuestions(group, "class-exercises-" + group.anchor,
+      [element("span", "來源：Teams 頻道 115上 - 程式語言(一) - 資工一B - 0635", "badge")],
+      { trackKeys: teamsKeys, onToggle: updateTeamsStatus }));
+  }
+  updateTeamsStatus();
+
+  const midExHead = element("h3", "iClass 期中前練習公告（10/12、11/3）", "section-subhead");
+  midExHead.id = "midterm-exercises";
+  exercises.append(midExHead);
   for (const group of classExercises) {
     exercises.append(renderClassQuestions(group, "class-exercises-" + group.anchor,
       [courseLink("查看 iClass 公告原文", "bulletin")]));
   }
 }
 
-function renderClassQuestions(group, id, sources) {
+function renderClassQuestions(group, id, sources, options = {}) {
   const list = element("ol", undefined, "homework-list");
-  for (const [title, prompt, hint] of group.items) {
+  for (const [idx, entry] of group.items.entries()) {
+    const [title, prompt, hint, extra] = entry;
     const item = element("li");
-    item.append(element("strong", title), element("p", prompt), disclosure("顯示解題提示", element("p", hint)));
+    if (options.trackKeys) {
+      const key = "solved-" + (extra?.file || (id + "-" + (idx + 1)));
+      options.trackKeys.push(key);
+      const head = element("div", undefined, "q-head");
+      const cb = element("input");
+      cb.type = "checkbox";
+      cb.checked = read(key) === "true";
+      cb.addEventListener("change", () => {
+        save(key, String(cb.checked));
+        if (options.onToggle) options.onToggle();
+      });
+      const label = element("label", undefined, "q-check");
+      label.append(cb, document.createTextNode("已會寫"));
+      head.append(element("strong", title), label);
+      item.append(head);
+    } else {
+      item.append(element("strong", title));
+    }
+    item.append(element("p", prompt));
+    if (extra && (extra.input !== undefined || extra.output !== undefined)) {
+      const sample = element("div", undefined, "task-grid q-sample");
+      if (extra.input !== undefined) {
+        const col = element("div");
+        col.append(element("strong", "範例輸入"), codeBlock(extra.input || "（無需輸入）"));
+        sample.append(col);
+      }
+      if (extra.output !== undefined) {
+        const col = element("div");
+        col.append(element("strong", "範例輸出"), codeBlock(extra.output));
+        sample.append(col);
+      }
+      item.append(sample);
+    }
+    item.append(disclosure("顯示解題提示", element("p", hint)));
+    if (extra && extra.code) {
+      const fname = (extra.file || (id + "-" + (idx + 1))) + ".cpp";
+      item.append(disclosure("顯示 C++17 參考解法", codeBlock(extra.code),
+        button("下載 .cpp", () => fileDownload(fname, extra.code + "\n"))));
+    }
     list.append(item);
   }
   const links = element("p", undefined, "actions");
   links.append(...sources);
-  const details = disclosure(group.title + " · " + group.items.length + " 項", links, list);
+  const details = disclosure(group.title + " · " + group.items.length + " 題", links, list);
   details.id = id;
   details.className = "homework-group";
   return details;
@@ -1294,7 +3606,7 @@ function trace(lesson, number) {
   const lab = element("section", undefined, "lab");
   lab.setAttribute("aria-label", "程式執行追蹤");
   const header = element("div", undefined, "lab-title");
-  header.append(element("strong", "程式執行追蹤"), element("span", lesson.input ? "固定輸入 " + lesson.input : "main.c"));
+  header.append(element("strong", "程式執行追蹤"), element("span", lesson.input ? "固定輸入 " + lesson.input : "main.cpp"));
   const pre = element("pre", undefined, "trace-code");
   const code = element("code");
   const lines = lesson.code.split("\n").map((line, index) => {
@@ -1313,7 +3625,7 @@ function trace(lesson, number) {
   const next = button("下一步", () => { step++; render(); });
   next.classList.add("primary");
   const reset = button("重來", () => { step = 0; render(); });
-  const download = button("下載 .c", () => fileDownload("lesson-" + number + ".c", lesson.code + "\n"));
+  const download = button("下載 .cpp", () => fileDownload("lesson-" + number + ".cpp", lesson.code + "\n"));
   const count = element("span");
   controls.append(previous, next, reset, download, count);
 
@@ -1415,11 +3727,14 @@ function renderLesson(lesson, number) {
 }
 
 function solutionFor(task) {
-  return "#include <stdio.h>\n\nint main(void) {\n" + task.body + "\n    return 0;\n}\n";
+  if (task.code) return task.code + "\n";
+  return "#include <iostream>\n\nint main() {\n" + task.body + "\n    return 0;\n}\n";
 }
 
 function renderTask(task, number, group) {
   const article = element("article", undefined, "task");
+  const fileID = group + "-" + number;
+  article.id = "task-" + fileID;
   const sample = element("div", undefined, "task-grid");
   for (const [label, value] of [["範例輸入", task.input], ["範例輸出", task.output]]) {
     const column = element("div");
@@ -1427,7 +3742,6 @@ function renderTask(task, number, group) {
     sample.append(column);
   }
   const draft = element("textarea");
-  const fileID = group + "-" + number;
   draft.id = "draft-" + fileID;
   draft.rows = 5;
   draft.spellcheck = false;
@@ -1435,7 +3749,7 @@ function renderTask(task, number, group) {
   draft.addEventListener("input", () => save(draft.id, draft.value));
   const draftLabel = element("label", "我的程式草稿");
   draftLabel.htmlFor = draft.id;
-  const draftDownload = button("下載草稿 .c", () => fileDownload(fileID + ".c", draft.value));
+  const draftDownload = button("下載草稿 .cpp", () => fileDownload(fileID + ".cpp", draft.value));
   draftDownload.disabled = !draft.value.trim();
   draft.addEventListener("input", () => { draftDownload.disabled = !draft.value.trim(); });
   const actions = element("div", undefined, "actions");
@@ -1447,30 +3761,112 @@ function renderTask(task, number, group) {
     element("p", "可自測的邊界　" + task.edge, "badge"), draftLabel, draft, actions,
     disclosure("顯示提示", element("p", task.hint)),
     disclosure("顯示參考解法", codeBlock(solution),
-      button("下載參考解法 .c", () => fileDownload(fileID + "-solution.c", solution))));
+      button("下載參考解法 .cpp", () => fileDownload(fileID + "-solution.cpp", solution))));
   return article;
 }
 
 const lessonList = document.getElementById("lessons");
-const nav = document.getElementById("nav");
-const anchors = document.createDocumentFragment();
+const navMidterm = document.getElementById("nav-midterm");
+const navFinal = document.getElementById("nav-final");
+const midAnchors = document.createDocumentFragment();
+const finalAnchors = document.createDocumentFragment();
 for (const [index, lesson] of lessons.entries()) {
   const number = index + 1;
+  if (number === 8) {
+    const divider = element("section", undefined, "term-divider");
+    divider.id = "final-lessons";
+    divider.append(
+      element("p", "期中後 · 第 8–14 課", "eyebrow"),
+      element("h2", "期末考範圍課程筆記"),
+      element("p", "從函式、字串與純遞迴，一路銜接到指標、malloc 動態記憶體、結構串列與二元搜尋、回溯。")
+    );
+    lessonList.append(divider);
+  }
   lessonList.append(renderLesson(lesson, number));
   const item = element("li");
   const link = element("a");
   link.href = "#lesson-" + number;
   link.append(element("span", String(number).padStart(2, "0")), document.createTextNode(lesson.title));
   item.append(link);
-  anchors.append(item);
+  (number <= 7 ? midAnchors : finalAnchors).append(item);
 }
-nav.prepend(anchors);
-function markCurrentLocation() {
-  for (const link of sidebar.querySelectorAll("nav a")) {
-    if (link.hash === (location.hash || "#overview")) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
+navMidterm.append(midAnchors);
+navFinal.append(finalAnchors);
+const sidebar = document.getElementById("sidebar");
+const navLinks = Array.from(sidebar.querySelectorAll("nav a"));
+const navTargets = navLinks
+  .map(link => ({ link, hash: link.hash, section: document.getElementById(link.hash.slice(1)) }))
+  .filter(entry => entry.section);
+let activeHash = "";
+
+function setActiveLocation(hash, followSidebar = true) {
+  if (!hash || hash === activeHash) return;
+  activeHash = hash;
+  let activeLink = null;
+  for (const link of navLinks) {
+    const match = link.hash === hash;
+    if (match) {
+      link.setAttribute("aria-current", "location");
+      activeLink = link;
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+  if (!followSidebar || !activeLink || !sidebar.getBoundingClientRect || !sidebar.scrollTo) return;
+  if (sidebar.matches && sidebar.matches(":hover")) return;
+  const sRect = sidebar.getBoundingClientRect();
+  const lRect = activeLink.getBoundingClientRect();
+  if (sRect.height <= 0) return;
+  const pad = 48;
+  if (lRect.top < sRect.top + pad || lRect.bottom > sRect.bottom - pad) {
+    const targetTop = sidebar.scrollTop + (lRect.top - sRect.top) - (sidebar.clientHeight - lRect.height) / 2;
+    sidebar.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
   }
 }
+
+function detectScrollLocation() {
+  if (!navTargets.length || !navTargets[0].section.getBoundingClientRect) return;
+  const docEl = document.documentElement;
+  if (window.scrollY <= 16) {
+    setActiveLocation(navTargets[0].hash, true);
+    return;
+  }
+  if (window.innerHeight + window.scrollY >= docEl.scrollHeight - 4) {
+    setActiveLocation(navTargets[navTargets.length - 1].hash, true);
+    return;
+  }
+  const threshold = 128;
+  let current = navTargets[0].hash;
+  for (const entry of navTargets) {
+    if (entry.section.getBoundingClientRect().top <= threshold) {
+      current = entry.hash;
+    } else {
+      break;
+    }
+  }
+  setActiveLocation(current, true);
+}
+
+let scrollTick = false;
+function onScrollSync() {
+  if (scrollTick) return;
+  scrollTick = true;
+  const run = () => {
+    scrollTick = false;
+    detectScrollLocation();
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+  else run();
+}
+
+function markCurrentLocation() {
+  const hash = location.hash || "#overview";
+  const matched = navLinks.some(link => link.hash === hash);
+  if (matched) setActiveLocation(hash, true);
+  else detectScrollLocation();
+}
+const finalTasksList = document.getElementById("final-tasks");
+for (const [index, task] of finalTasks.entries()) finalTasksList.append(renderTask(task, index + 1, "final"));
 const tasksList = document.getElementById("tasks");
 for (const [index, task] of tasks.entries()) tasksList.append(renderTask(task, index + 1, "practice"));
 const courseTasksList = document.getElementById("course-tasks");
@@ -1481,7 +3877,6 @@ const cppDetails = document.getElementById("cpp");
 cppLink.addEventListener("click", () => { cppDetails.open = true; });
 if (location.hash === "#cpp") cppDetails.open = true;
 
-const sidebar = document.getElementById("sidebar");
 const menu = document.getElementById("menu-button");
 function setMenu(open) {
   sidebar.toggleAttribute("data-open", open);
@@ -1490,7 +3885,18 @@ function setMenu(open) {
 menu.addEventListener("click", () => {
   const open = !sidebar.hasAttribute("data-open");
   setMenu(open);
-  if (open) sidebar.querySelector(".brand").focus();
+  if (open) {
+    const current = sidebar.querySelector('nav a[aria-current="location"]');
+    if (current && sidebar.getBoundingClientRect && sidebar.scrollTo) {
+      const sRect = sidebar.getBoundingClientRect();
+      const lRect = current.getBoundingClientRect();
+      if (sRect.height > 0) {
+        const targetTop = sidebar.scrollTop + (lRect.top - sRect.top) - (sidebar.clientHeight - lRect.height) / 2;
+        sidebar.scrollTo({ top: Math.max(0, targetTop) });
+      }
+    }
+    sidebar.querySelector(".brand").focus();
+  }
 });
 sidebar.addEventListener("click", event => {
   const link = event.target.closest("a");
@@ -1520,8 +3926,19 @@ themeButton.addEventListener("click", () => {
   showThemeButton();
 });
 showThemeButton();
+for (const link of document.querySelectorAll(".lang-switch a[data-lang-link]")) {
+  link.addEventListener("click", () => {
+    const hash = activeHash || location.hash;
+    if (hash && hash !== "#overview") {
+      link.href = link.getAttribute("href").split("#")[0] + hash;
+    }
+  });
+}
 addEventListener("hashchange", markCurrentLocation);
+addEventListener("scroll", onScrollSync, { passive: true });
+addEventListener("resize", onScrollSync, { passive: true });
 markCurrentLocation();
+if (!location.hash) detectScrollLocation();
 updateProgress();
 if (location.hash) {
   const target = document.getElementById(location.hash.slice(1));
