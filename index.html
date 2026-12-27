@@ -490,7 +490,7 @@ footer { color: var(--muted); font-size: 13px; }
       </div>
       <figure class="hero-example">
         <figcaption>第 11 課 · 透過指標交換陣列頭尾</figcaption>
-        <pre class="trace-code"><code><span class="line"><span class="ln" aria-hidden="true">3</span>void swap(int *x, int *y) {</span><span class="line"><span class="ln" aria-hidden="true">4</span>    int temp = *x;</span><span class="line active"><span class="ln" aria-hidden="true">5</span>    *x = *y;</span><span class="line"><span class="ln" aria-hidden="true">6</span>    *y = temp;</span><span class="line"><span class="ln" aria-hidden="true">7</span>}</span></code></pre>
+        <pre class="trace-code"><code><span class="line"><span class="ln" aria-hidden="true">4</span>void mySwap(int *x, int *y) {</span><span class="line"><span class="ln" aria-hidden="true">5</span>    int temp = *x;</span><span class="line active"><span class="ln" aria-hidden="true">6</span>    *x = *y;</span><span class="line"><span class="ln" aria-hidden="true">7</span>    *y = temp;</span><span class="line"><span class="ln" aria-hidden="true">8</span>}</span></code></pre>
         <div class="snapshot"><span>*x = <strong>2</strong></span><span>*y = 2</span><span>temp = 4</span></div>
       </figure>
     </header>
@@ -576,7 +576,7 @@ footer { color: var(--muted); font-size: 13px; }
           <li><strong><code>#define</code> vs. <code>const</code>／<code>constexpr</code></strong>：<code>#define MAX 100</code> 在編譯前直接做文字取代，行尾絕不可加分號；C++ 自己寫常數建議用 <code>const int MAX = 100;</code> 或 <code>constexpr int MAX = 100;</code>。<code>const char *str</code> 表示只讀不改字串內容，仍可移動指標 <code>str++</code>。</li>
           <li><strong><code>void</code> vs. <code>int</code> 與 <code>return</code></strong>：<code>void</code> 函式只做事不回傳值，結束寫 <code>return;</code>，呼叫時獨立一行不可放進 <code>cout &lt;&lt;</code>；<code>int</code>／<code>long long</code> 函式必須 <code>return 數值;</code>（加法遞迴基底通常回傳 <code>0</code>，乘法遞迴基底回傳 <code>1</code>）。</li>
           <li><strong>字元陣列結尾 <code>'\0'</code> 與整數陣列長度</strong>：<code>cin &gt;&gt; s</code> 會自動補 <code>'\0'</code>，但手寫迴圈組出的字元陣列最後一定要手動補 <code>c[k] = '\0';</code>（注意是單等號 <code>=</code> 不是 <code>==</code>）。整數陣列沒有結束符號，必須靠長度 <code>n</code> 停止，且索引從 <code>0</code> 開始所以結束條件為 <code>i &gt;= n</code>。</li>
-          <li><strong><code>malloc</code> 填空公式</strong>：<code>型別 *名稱 = static_cast&lt;型別 *&gt;(std::malloc(格數 * sizeof(型別)));</code>（或簡寫 <code>(型別 *)malloc(...)</code>）。字串長度 <code>n</code> 一定要配 <code>n + 1</code> 格；借完之後 <code>a[i]</code> 用法與普通陣列完全相同，結束前呼叫 <code>std::free(名稱)</code>。</li>
+          <li><strong><code>malloc</code> 填空公式</strong>：<code>型別 *名稱 = static_cast&lt;型別 *&gt;(malloc(格數 * sizeof(型別)));</code>（或簡寫 <code>(型別 *)malloc(...)</code>）。字串長度 <code>n</code> 一定要配 <code>n + 1</code> 格；借完之後 <code>a[i]</code> 用法與普通陣列完全相同，結束前呼叫 <code>free(名稱)</code>。</li>
         </ul>
       </details>
     </section>
@@ -659,22 +659,22 @@ footer { color: var(--muted); font-size: 13px; }
       </ul>
       <p>本頁涵蓋上下半學期全部核心觀念，包含基本語法、流程控制、陣列、函式、字串、遞迴、指標與參考、動態記憶體配置、結構、基本串列與搜尋回溯。全站程式碼與三組共 22 題實作解法均為 C++17。</p>
       <details id="cpp">
-        <summary>C++ 串流（iostream）與課堂常見 C 風格寫法對照</summary>
-        <p>iClass 老師的範例檔副檔名為 <code>.cpp</code>，內容常混用 <code>printf</code>／<code>scanf</code>、<code>malloc</code>／<code>free</code> 與 C++ 參考（<code>int &amp;</code>）。本站範例統一使用 C++17 的 <code>&lt;iostream&gt;</code>、<code>nullptr</code> 與 <code>static_cast</code>；若題目要求 <code>malloc</code> 或 <code>strstr</code>，則引入 <code>&lt;cstdlib&gt;</code> 與 <code>&lt;cstring&gt;</code>，完全相容 C++ 編譯器。</p>
-        <pre><code>#include &lt;cstdio&gt;
-#include &lt;iostream&gt;
+        <summary>C++（bits/stdc++.h）與課堂常見 C 風格寫法對照</summary>
+        <p>本頁 C++17 範例統一以 <code>#include &lt;bits/stdc++.h&gt;</code> 搭配 <code>using namespace std;</code> 撰寫（對應教室 Dev-C++ / GCC 常用環境；若在 macOS Clang 編譯，換成 <code>&lt;iostream&gt;</code>、<code>&lt;cstdlib&gt;</code>、<code>&lt;cstring&gt;</code>、<code>&lt;iomanip&gt;</code> 即可）。注意開啟 <code>using namespace std;</code> 後，自訂交換函式改名 <code>mySwap</code> 可避免與標準庫 <code>std::swap</code> 衝突。</p>
+        <pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
 
 int main() {
     int n;
     // C++ 串流寫法（本站主用）
-    if (!(std::cin &gt;&gt; n)) return 1;
-    std::cout &lt;&lt; "n = " &lt;&lt; n &lt;&lt; '\n';
+    if (!(cin &gt;&gt; n)) return 1;
+    cout &lt;&lt; "n = " &lt;&lt; n &lt;&lt; '\n';
 
     // 課堂常見 cstdio 寫法（同在 .cpp 可執行）
-    std::printf("n = %d\n", n);
+    printf("n = %d\n", n);
     return 0;
 }</code></pre>
-        <p>把程式存成 <code>main.cpp</code>，使用 <code>c++ -std=c++17 -Wall -Wextra main.cpp -o main</code> 編譯。注意在 C++ 裡，<code>std::malloc</code> 回傳 <code>void *</code>，必須顯式轉型（例如 <code>static_cast&lt;int *&gt;(std::malloc(...))</code>）；一般動態配置也可用 <code>new</code>／<code>delete</code>，但作業指定 <code>malloc</code> 時請依題意使用 <code>std::malloc</code> 與 <code>std::free</code>。</p>
+        <p>把程式存成 <code>main.cpp</code>，使用 <code>g++ -std=c++17 -Wall -Wextra main.cpp -o main</code> 編譯；若要看純 C17 版本（<code>stdio.h</code> / <code>scanf</code> / <code>printf</code>），可隨時點右上角 <code>C</code> 切換。另外注意在 C++ 裡，<code>malloc</code> 回傳 <code>void *</code>，必須加上轉型（例如 <code>static_cast&lt;int *&gt;(malloc(...))</code> 或 <code>(int *)malloc(...)</code>）。</p>
       </details>
     </section>
   <footer>公開自學教材 · 課內資料與本站自編練習分區標示 · 學習進度僅保存在這個瀏覽器</footer>
@@ -771,7 +771,7 @@ const classMaterials = [
     ["castingProblem.cpp", "整數相除前把一個運算元轉成 double，才能保留小數。用 %f 輸出 double。"],
     ["isPrime.cpp", "先排除小於 2 的值，再測試能否被其他正整數整除。"],
     ["isPrimeSqrt.cpp", "因數成對出現，檢查到平方根就夠。上界要包含平方根，否則會漏掉完全平方數。"],
-    ["sqrt.cpp", "sqrt 求非負實數的平方根。C 以 math.h 宣告，C++ 可用 <cmath> 的 std::sqrt。"]
+    ["sqrt.cpp", "sqrt 求非負實數的平方根。C 以 math.h 宣告，C++ 可用 <cmath> 的 sqrt。"]
   ]],
   ["2050970", "20261013 · 跳轉、次方與取整", [
     ["goto.cpp", "讀到 goto 時，找出同一函式中的標籤，接著從該標籤往下追蹤。"],
@@ -889,17 +889,17 @@ const finalHomework = [
         file: "hw10-1-concat",
         input: "TKU\nCSIE",
         output: "TKUCSIE",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char a[51], b[51], c[101];
-    if (!(std::cin >> std::setw(51) >> a >> std::setw(51) >> b)) return 1;
+    if (!(cin >> setw(51) >> a >> setw(51) >> b)) return 1;
     int k = 0;
     for (int i = 0; a[i] != '\0'; ++i) c[k++] = a[i];
     for (int i = 0; b[i] != '\0'; ++i) c[k++] = b[i];
     c[k] = '\0';
-    std::cout << c << '\n';
+    cout << c << '\n';
     return 0;
 }`
       }],
@@ -907,17 +907,17 @@ int main() {
         file: "hw10-2-split",
         input: "Hi,TKU,CSIE",
         output: "Hi\nTKU\nCSIE",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char s[201];
-    if (!(std::cin >> std::setw(201) >> s)) return 1;
+    if (!(cin >> setw(201) >> s)) return 1;
     for (int i = 0; s[i] != '\0'; ++i) {
-        if (s[i] == ',') std::cout << '\n';
-        else std::cout << s[i];
+        if (s[i] == ',') cout << '\n';
+        else cout << s[i];
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }]
@@ -930,20 +930,21 @@ int main() {
         file: "hw11-1-print1n",
         input: "5",
         output: "1 2 3 4 5",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void print_range(int cur, int n) {
     if (cur > n) return;
-    if (cur > 1) std::cout << ' ';
-    std::cout << cur;
+    if (cur > 1) cout << ' ';
+    cout << cur;
     print_range(cur + 1, n);
 }
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     print_range(1, n);
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }],
@@ -951,7 +952,8 @@ int main() {
         file: "hw11-2-sum1n",
         input: "10",
         output: "55",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int sum_to_n(int n) {
     if (n <= 0) return 0;
@@ -960,8 +962,8 @@ int sum_to_n(int n) {
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
-    std::cout << sum_to_n(n) << '\n';
+    if (!(cin >> n)) return 1;
+    cout << sum_to_n(n) << '\n';
     return 0;
 }`
       }],
@@ -969,7 +971,8 @@ int main() {
         file: "hw11-3-fact",
         input: "4",
         output: "24",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 long long factorial(int n) {
     if (n <= 1) return 1;
@@ -978,8 +981,8 @@ long long factorial(int n) {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 0) return 1;
-    std::cout << factorial(n) << '\n';
+    if (!(cin >> n) || n < 0) return 1;
+    cout << factorial(n) << '\n';
     return 0;
 }`
       }],
@@ -987,11 +990,12 @@ int main() {
         file: "hw11-4-search",
         input: "5\n2 5 8 11 14\n11",
         output: "4",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void read_arr(int arr[], int i, int n) {
     if (i >= n) return;
-    std::cin >> arr[i];
+    cin >> arr[i];
     read_arr(arr, i + 1, n);
 }
 
@@ -1005,10 +1009,10 @@ int find_pos(const int arr[], int target, int lo, int hi) {
 
 int main() {
     int n, m, arr[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
     read_arr(arr, 0, n);
-    if (!(std::cin >> m)) return 1;
-    std::cout << find_pos(arr, m, 0, n - 1) << '\n';
+    if (!(cin >> m)) return 1;
+    cout << find_pos(arr, m, 0, n - 1) << '\n';
     return 0;
 }`
       }]
@@ -1021,7 +1025,8 @@ int main() {
         file: "hw12-1-mystrlen",
         input: "",
         output: "5",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int myStrlen(const char *str) {
     int len = 0;
@@ -1034,7 +1039,7 @@ int myStrlen(const char *str) {
 
 int main() {
     char text[] = "Hello";
-    std::cout << myStrlen(text) << '\n';
+    cout << myStrlen(text) << '\n';
     return 0;
 }`
       }],
@@ -1042,7 +1047,8 @@ int main() {
         file: "hw12-2-ptrsum",
         input: "",
         output: "30",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int arr[5] = {2, 4, 6, 8, 10};
@@ -1050,7 +1056,7 @@ int main() {
     for (int *p = arr; p < arr + 5; ++p) {
         sum += *p;
     }
-    std::cout << sum << '\n';
+    cout << sum << '\n';
     return 0;
 }`
       }],
@@ -1058,7 +1064,8 @@ int main() {
         file: "hw12-3-swap",
         input: "",
         output: "a = 20, b = 10",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void swap_int(int *x, int *y) {
     int temp = *x;
@@ -1069,7 +1076,7 @@ void swap_int(int *x, int *y) {
 int main() {
     int a = 10, b = 20;
     swap_int(&a, &b);
-    std::cout << "a = " << a << ", b = " << b << '\n';
+    cout << "a = " << a << ", b = " << b << '\n';
     return 0;
 }`
       }]
@@ -1082,9 +1089,8 @@ int main() {
         file: "hw13-1-freqsort",
         input: "6\ngoogle",
         output: "gole",
-        code: String.raw`#include <cstdlib>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct Item {
     char ch;
@@ -1093,11 +1099,11 @@ struct Item {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!(cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
     if (!s) return 1;
-    if (!(std::cin >> std::setw(n + 1) >> s)) {
-        std::free(s);
+    if (!(cin >> setw(n + 1) >> s)) {
+        free(s);
         return 1;
     }
     Item list[256];
@@ -1122,9 +1128,9 @@ int main() {
             }
         }
     }
-    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
-    std::cout << '\n';
-    std::free(s);
+    for (int i = 0; i < unique; ++i) cout << list[i].ch;
+    cout << '\n';
+    free(s);
     return 0;
 }`
       }],
@@ -1132,7 +1138,8 @@ int main() {
         file: "hw13-2-comp",
         input: "3\n1 5 2\n2 2 1",
         output: "1",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int comp(const int *a, const int *b, int n) {
     long long sa = 0, sb = 0;
@@ -1145,10 +1152,10 @@ int comp(const int *a, const int *b, int n) {
 
 int main() {
     int n, a[100], b[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) std::cin >> a[i];
-    for (int i = 0; i < n; ++i) std::cin >> b[i];
-    std::cout << comp(a, b, n) << '\n';
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) cin >> a[i];
+    for (int i = 0; i < n; ++i) cin >> b[i];
+    cout << comp(a, b, n) << '\n';
     return 0;
 }`
       }]
@@ -1157,15 +1164,15 @@ int main() {
   {
     title: "第 14 週 · 函式回傳陣列與字元頻率重排（再練習）", id: "2078320",
     items: [
-      ["函式將陣列元素乘二並回傳 main", "設計函式接收陣列與大小，將每個元素乘以 2 後回傳，在 main 接收並顯示（例：1 2 3 4 輸出 2 4 6 8）。", "切勿回傳區域陣列位址。可在函式內用 std::malloc 配置新陣列寫入乘二結果後回傳，在 main 印完再 std::free。", {
+      ["函式將陣列元素乘二並回傳 main", "設計函式接收陣列與大小，將每個元素乘以 2 後回傳，在 main 接收並顯示（例：1 2 3 4 輸出 2 4 6 8）。", "切勿回傳區域陣列位址。可在函式內用 malloc 配置新陣列寫入乘二結果後回傳，在 main 印完再 free。", {
         file: "hw14-1-double",
         input: "4\n1 2 3 4",
         output: "2 4 6 8",
-        code: String.raw`#include <cstdlib>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int *times_two(const int arr[], int n) {
-    int *res = static_cast<int *>(std::malloc(static_cast<std::size_t>(n) * sizeof(int)));
+    int *res = static_cast<int *>(malloc(static_cast<size_t>(n) * sizeof(int)));
     if (!res) return nullptr;
     for (int i = 0; i < n; ++i) res[i] = arr[i] * 2;
     return res;
@@ -1173,16 +1180,16 @@ int *times_two(const int arr[], int n) {
 
 int main() {
     int n, arr[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) std::cin >> arr[i];
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) cin >> arr[i];
     int *out = times_two(arr, n);
     if (!out) return 1;
     for (int i = 0; i < n; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << out[i];
+        if (i > 0) cout << ' ';
+        cout << out[i];
     }
-    std::cout << '\n';
-    std::free(out);
+    cout << '\n';
+    free(out);
     return 0;
 }`
       }],
@@ -1190,9 +1197,8 @@ int main() {
         file: "hw14-2-freqsort",
         input: "7\nbananas",
         output: "anbs",
-        code: String.raw`#include <cstdlib>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct Item {
     char ch;
@@ -1201,11 +1207,11 @@ struct Item {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!(cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
     if (!s) return 1;
-    if (!(std::cin >> std::setw(n + 1) >> s)) {
-        std::free(s);
+    if (!(cin >> setw(n + 1) >> s)) {
+        free(s);
         return 1;
     }
     Item list[256];
@@ -1230,9 +1236,9 @@ int main() {
             }
         }
     }
-    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
-    std::cout << '\n';
-    std::free(s);
+    for (int i = 0; i < unique; ++i) cout << list[i].ch;
+    cout << '\n';
+    free(s);
     return 0;
 }`
       }]
@@ -1245,7 +1251,8 @@ int main() {
         file: "hw15-1-swap",
         input: "10 20",
         output: "20 10",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void my_swap(int *a, int *b) {
     int temp = *a;
@@ -1255,9 +1262,9 @@ void my_swap(int *a, int *b) {
 
 int main() {
     int x, y;
-    if (!(std::cin >> x >> y)) return 1;
+    if (!(cin >> x >> y)) return 1;
     my_swap(&x, &y);
-    std::cout << x << ' ' << y << '\n';
+    cout << x << ' ' << y << '\n';
     return 0;
 }`
       }],
@@ -1265,9 +1272,8 @@ int main() {
         file: "hw15-2-permute",
         input: "XYZ",
         output: "XYZ XZY YXZ YZX ZYX ZXY",
-        code: String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void swap_ch(char &a, char &b) {
     char t = a;
@@ -1277,9 +1283,9 @@ void swap_ch(char &a, char &b) {
 
 void permute(char *s, int pos, int len, bool &first) {
     if (pos == len) {
-        if (!first) std::cout << ' ';
+        if (!first) cout << ' ';
         first = false;
-        std::cout << s;
+        cout << s;
         return;
     }
     for (int i = pos; i < len; ++i) {
@@ -1291,10 +1297,10 @@ void permute(char *s, int pos, int len, bool &first) {
 
 int main() {
     char s[32];
-    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    if (!(cin >> setw(32) >> s)) return 1;
     bool first = true;
-    permute(s, 0, static_cast<int>(std::strlen(s)), first);
-    std::cout << '\n';
+    permute(s, 0, static_cast<int>(strlen(s)), first);
+    cout << '\n';
     return 0;
 }`
       }],
@@ -1302,16 +1308,15 @@ int main() {
         file: "hw15-3-powerset",
         input: "XYZ",
         output: "XYZ XY XZ X YZ Y Z NULL",
-        code: String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void subsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
     if (idx == len) {
         buf[depth] = '\0';
-        if (!first) std::cout << ' ';
+        if (!first) cout << ' ';
         first = false;
-        std::cout << (depth == 0 ? "NULL" : buf);
+        cout << (depth == 0 ? "NULL" : buf);
         return;
     }
     buf[depth] = s[idx];
@@ -1321,10 +1326,10 @@ void subsets(const char *s, int idx, int len, char *buf, int depth, bool &first)
 
 int main() {
     char s[32], buf[32];
-    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    if (!(cin >> setw(32) >> s)) return 1;
     bool first = true;
-    subsets(s, 0, static_cast<int>(std::strlen(s)), buf, 0, first);
-    std::cout << '\n';
+    subsets(s, 0, static_cast<int>(strlen(s)), buf, 0, first);
+    cout << '\n';
     return 0;
 }`
       }]
@@ -1340,10 +1345,11 @@ const classHomework = [
         file: "hw01-1-hello",
         input: "",
         output: "Hello, World!",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
-    std::cout << "Hello, World!\n";
+    cout << "Hello, World!\n";
     return 0;
 }`
       }]
@@ -1356,20 +1362,19 @@ int main() {
         file: "hw02-1-guess",
         input: "（依亂數反覆輸入 0–99）",
         output: "too small / too big / correct",
-        code: String.raw`#include <cstdlib>
-#include <ctime>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
-    std::srand(static_cast<unsigned>(std::time(nullptr)));
-    const int answer = std::rand() % 100;
+    srand(static_cast<unsigned>(time(nullptr)));
+    const int answer = rand() % 100;
     int guess;
-    while (std::cin >> guess) {
+    while (cin >> guess) {
         if (guess == answer) {
-            std::cout << "correct\n";
+            cout << "correct\n";
             return 0;
         }
-        std::cout << (guess < answer ? "too small\n" : "too big\n");
+        cout << (guess < answer ? "too small\n" : "too big\n");
     }
     return 0;
 }`
@@ -1383,14 +1388,15 @@ int main() {
         file: "hw03-1-1to100",
         input: "",
         output: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     for (int i = 1; i <= 100; ++i) {
-        if (i > 1) std::cout << ' ';
-        std::cout << i;
+        if (i > 1) cout << ' ';
+        cout << i;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }],
@@ -1398,31 +1404,32 @@ int main() {
         file: "hw03-2-skip3",
         input: "",
         output: "1 2 4 5 7 8 10 11 13 14 16 17 19 20 22 23 25 26 28 29 31 32 34 35 37 38 40 41 43 44 46 47 49 50 52 53 55 56 58 59 61 62 64 65 67 68 70 71 73 74 76 77 79 80 82 83 85 86 88 89 91 92 94 95 97 98 100",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     bool first = true;
     for (int i = 1; i <= 100; ++i) {
         if (i % 3 == 0) continue;
-        if (!first) std::cout << ' ';
+        if (!first) cout << ' ';
         first = false;
-        std::cout << i;
+        cout << i;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }],
-      ["除法四捨五入到兩位", "讀入 a、b，顯示 a ÷ b 至小數點後第二位。", "選能保留小數的運算，確認 b 不為零，再以 std::fixed 與 std::setprecision(2) 輸出兩位。", {
+      ["除法四捨五入到兩位", "讀入 a、b，顯示 a ÷ b 至小數點後第二位。", "選能保留小數的運算，確認 b 不為零，再以 fixed 與 setprecision(2) 輸出兩位。", {
         file: "hw03-3-div2",
         input: "7 3",
         output: "2.33",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     double a, b;
-    if (!(std::cin >> a >> b) || b == 0.0) return 1;
-    std::cout << std::fixed << std::setprecision(2) << (a / b) << '\n';
+    if (!(cin >> a >> b) || b == 0.0) return 1;
+    cout << fixed << setprecision(2) << (a / b) << '\n';
     return 0;
 }`
       }],
@@ -1430,16 +1437,17 @@ int main() {
         file: "hw03-4-vending",
         input: "15",
         output: "Black Tea",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int money;
-    if (!(std::cin >> money)) return 1;
+    if (!(cin >> money)) return 1;
     int tier = money <= 5 ? 0 : money <= 14 ? 1 : money <= 25 ? 2 : 3;
     switch (tier) {
-        case 1: std::cout << "Yogert\n"; break;
-        case 2: std::cout << "Black Tea\n"; break;
-        case 3: std::cout << "All\n"; break;
+        case 1: cout << "Yogert\n"; break;
+        case 2: cout << "Black Tea\n"; break;
+        case 3: cout << "All\n"; break;
         default: break;
     }
     return 0;
@@ -1454,24 +1462,25 @@ int main() {
         file: "hw04-1-6b",
         input: "",
         output: "6000000001",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     long long big = 6000000001LL;
-    std::cout << big << '\n';
+    cout << big << '\n';
     return 0;
 }`
       }],
-      ["顯示很小的小數", "示範能印出小數第六位以後仍有意義的數值。", "用 double 搭配 std::fixed 與 std::setprecision(10) 指定小數位數。", {
+      ["顯示很小的小數", "示範能印出小數第六位以後仍有意義的數值。", "用 double 搭配 fixed 與 setprecision(10) 指定小數位數。", {
         file: "hw04-2-small",
         input: "",
         output: "0.0000001234",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     double tiny = 1.234e-7;
-    std::cout << std::fixed << std::setprecision(10) << tiny << '\n';
+    cout << fixed << setprecision(10) << tiny << '\n';
     return 0;
 }`
       }],
@@ -1479,15 +1488,16 @@ int main() {
         file: "hw04-3-mul99",
         input: "",
         output: "1x1=1 1x2=2 1x3=3 1x4=4 1x5=5 1x6=6 1x7=7 1x8=8 1x9=9\n2x1=2 2x2=4 2x3=6 2x4=8 2x5=10 2x6=12 2x7=14 2x8=16 2x9=18\n3x1=3 3x2=6 3x3=9 3x4=12 3x5=15 3x6=18 3x7=21 3x8=24 3x9=27\n4x1=4 4x2=8 4x3=12 4x4=16 4x5=20 4x6=24 4x7=28 4x8=32 4x9=36\n5x1=5 5x2=10 5x3=15 5x4=20 5x5=25 5x6=30 5x7=35 5x8=40 5x9=45\n6x1=6 6x2=12 6x3=18 6x4=24 6x5=30 6x6=36 6x7=42 6x8=48 6x9=54\n7x1=7 7x2=14 7x3=21 7x4=28 7x5=35 7x6=42 7x7=49 7x8=56 7x9=63\n8x1=8 8x2=16 8x3=24 8x4=32 8x5=40 8x6=48 8x7=56 8x8=64 8x9=72\n9x1=9 9x2=18 9x3=27 9x4=36 9x5=45 9x6=54 9x7=63 9x8=72 9x9=81",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     for (int i = 1; i <= 9; ++i) {
         for (int j = 1; j <= 9; ++j) {
-            if (j > 1) std::cout << ' ';
-            std::cout << i << 'x' << j << '=' << i * j;
+            if (j > 1) cout << ' ';
+            cout << i << 'x' << j << '=' << i * j;
         }
-        std::cout << '\n';
+        cout << '\n';
     }
     return 0;
 }`
@@ -1501,16 +1511,17 @@ int main() {
         file: "hw05-1-prime",
         input: "29",
         output: "Yes",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     bool prime = n >= 2;
     for (int d = 2; prime && d <= n / d; ++d) {
         if (n % d == 0) prime = false;
     }
-    std::cout << (prime ? "Yes\n" : "No\n");
+    cout << (prime ? "Yes\n" : "No\n");
     return 0;
 }`
       }],
@@ -1518,25 +1529,26 @@ int main() {
         file: "hw05-2-factor",
         input: "360",
         output: "2 * 2 * 2 * 3 * 3 * 5",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 2) return 1;
+    if (!(cin >> n) || n < 2) return 1;
     bool first = true;
     for (int d = 2; d <= n / d; ++d) {
         while (n % d == 0) {
-            if (!first) std::cout << " * ";
+            if (!first) cout << " * ";
             first = false;
-            std::cout << d;
+            cout << d;
             n /= d;
         }
     }
     if (n > 1) {
-        if (!first) std::cout << " * ";
-        std::cout << n;
+        if (!first) cout << " * ";
+        cout << n;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }],
@@ -1544,12 +1556,13 @@ int main() {
         file: "hw05-3-div",
         input: "1 2",
         output: "0.5",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int a, b;
-    if (!(std::cin >> a >> b) || b == 0) return 1;
-    std::cout << static_cast<double>(a) / b << '\n';
+    if (!(cin >> a >> b) || b == 0) return 1;
+    cout << static_cast<double>(a) / b << '\n';
     return 0;
 }`
       }],
@@ -1557,11 +1570,12 @@ int main() {
         file: "hw05-4-gcdlcm",
         input: "12 18",
         output: "6 36",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     long long a, b;
-    if (!(std::cin >> a >> b) || a <= 0 || b <= 0) return 1;
+    if (!(cin >> a >> b) || a <= 0 || b <= 0) return 1;
     long long x = a, y = b;
     while (y != 0) {
         long long r = x % y;
@@ -1570,7 +1584,7 @@ int main() {
     }
     long long gcd = x;
     long long lcm = (a / gcd) * b;
-    std::cout << gcd << ' ' << lcm << '\n';
+    cout << gcd << ' ' << lcm << '\n';
     return 0;
 }`
       }]
@@ -1583,14 +1597,14 @@ int main() {
         file: "hw06-1-circle",
         input: "10",
         output: "314.16",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     constexpr double PI = 3.14159265358979323846;
     double r;
-    if (!(std::cin >> r) || r < 0.0) return 1;
-    std::cout << std::fixed << std::setprecision(2) << (PI * r * r) << '\n';
+    if (!(cin >> r) || r < 0.0) return 1;
+    cout << fixed << setprecision(2) << (PI * r * r) << '\n';
     return 0;
 }`
       }],
@@ -1598,17 +1612,18 @@ int main() {
         file: "hw06-2-pal5",
         input: "12321",
         output: "Yes",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     int orig = n, rev = 0;
     while (n > 0) {
         rev = rev * 10 + n % 10;
         n /= 10;
     }
-    std::cout << (orig == rev ? "Yes\n" : "No\n");
+    cout << (orig == rev ? "Yes\n" : "No\n");
     return 0;
 }`
       }],
@@ -1616,31 +1631,32 @@ int main() {
         file: "hw06-3-factor1000",
         input: "60",
         output: "60 = 2 * 2 * 3 * 5",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int orig;
-    if (!(std::cin >> orig) || orig < 1 || orig > 1000) return 1;
+    if (!(cin >> orig) || orig < 1 || orig > 1000) return 1;
     if (orig == 1) {
-        std::cout << "1\n";
+        cout << "1\n";
         return 0;
     }
-    std::cout << orig << " = ";
+    cout << orig << " = ";
     int n = orig;
     bool first = true;
     for (int d = 2; d <= n / d; ++d) {
         while (n % d == 0) {
-            if (!first) std::cout << " * ";
+            if (!first) cout << " * ";
             first = false;
-            std::cout << d;
+            cout << d;
             n /= d;
         }
     }
     if (n > 1) {
-        if (!first) std::cout << " * ";
-        std::cout << n;
+        if (!first) cout << " * ";
+        cout << n;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }],
@@ -1648,17 +1664,18 @@ int main() {
         file: "hw06-4-rev",
         input: "12040",
         output: "4021",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     long long n;
-    if (!(std::cin >> n) || n < 0) return 1;
+    if (!(cin >> n) || n < 0) return 1;
     long long rev = 0;
     while (n > 0) {
         rev = rev * 10 + n % 10;
         n /= 10;
     }
-    std::cout << rev << '\n';
+    cout << rev << '\n';
     return 0;
 }`
       }],
@@ -1666,17 +1683,18 @@ int main() {
         file: "hw06-5-factsum",
         input: "5",
         output: "153",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 10) return 1;
+    if (!(cin >> n) || n < 1 || n > 10) return 1;
     long long fact = 1, sum = 0;
     for (int i = 1; i <= n; ++i) {
         fact *= i;
         sum += fact;
     }
-    std::cout << sum << '\n';
+    cout << sum << '\n';
     return 0;
 }`
       }]
@@ -1689,31 +1707,32 @@ int main() {
         file: "hw07-1-tri4",
         input: "3",
         output: "*\n**\n***\n\n***\n**\n*\n\n  *\n **\n***\n\n***\n **\n  *",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 10) return 1;
+    if (!(cin >> n) || n < 1 || n > 10) return 1;
     for (int r = 1; r <= n; ++r) {
-        for (int c = 0; c < r; ++c) std::cout << '*';
-        std::cout << '\n';
+        for (int c = 0; c < r; ++c) cout << '*';
+        cout << '\n';
     }
-    std::cout << '\n';
+    cout << '\n';
     for (int r = n; r >= 1; --r) {
-        for (int c = 0; c < r; ++c) std::cout << '*';
-        std::cout << '\n';
+        for (int c = 0; c < r; ++c) cout << '*';
+        cout << '\n';
     }
-    std::cout << '\n';
+    cout << '\n';
     for (int r = 1; r <= n; ++r) {
-        for (int s = 0; s < n - r; ++s) std::cout << ' ';
-        for (int c = 0; c < r; ++c) std::cout << '*';
-        std::cout << '\n';
+        for (int s = 0; s < n - r; ++s) cout << ' ';
+        for (int c = 0; c < r; ++c) cout << '*';
+        cout << '\n';
     }
-    std::cout << '\n';
+    cout << '\n';
     for (int r = n; r >= 1; --r) {
-        for (int s = 0; s < n - r; ++s) std::cout << ' ';
-        for (int c = 0; c < r; ++c) std::cout << '*';
-        std::cout << '\n';
+        for (int s = 0; s < n - r; ++s) cout << ' ';
+        for (int c = 0; c < r; ++c) cout << '*';
+        cout << '\n';
     }
     return 0;
 }`
@@ -1722,17 +1741,18 @@ int main() {
         file: "hw07-2-diamond",
         input: "5",
         output: "  *\n ***\n*****\n ***\n  *",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n % 2 == 0) return 1;
+    if (!(cin >> n) || n < 1 || n % 2 == 0) return 1;
     int mid = n / 2;
     for (int r = 0; r < n; ++r) {
         int d = r >= mid ? r - mid : mid - r;
-        for (int s = 0; s < d; ++s) std::cout << ' ';
-        for (int c = 0; c < n - 2 * d; ++c) std::cout << '*';
-        std::cout << '\n';
+        for (int s = 0; s < d; ++s) cout << ' ';
+        for (int c = 0; c < n - 2 * d; ++c) cout << '*';
+        cout << '\n';
     }
     return 0;
 }`
@@ -1749,17 +1769,17 @@ const teamsExercises = [
         file: "tm-1116-concat",
         input: "TKU\nCSIE",
         output: "TKUCSIE",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char a[101], b[101], out[201];
-    if (!(std::cin >> std::setw(101) >> a >> std::setw(101) >> b)) return 1;
+    if (!(cin >> setw(101) >> a >> setw(101) >> b)) return 1;
     int k = 0;
     for (int i = 0; a[i] != '\0'; ++i) out[k++] = a[i];
     for (int i = 0; b[i] != '\0'; ++i) out[k++] = b[i];
     out[k] = '\0';
-    std::cout << out << '\n';
+    cout << out << '\n';
     return 0;
 }`
       }],
@@ -1767,10 +1787,10 @@ int main() {
         file: "tm-1116-cmp-sub",
         input: "hello\nell",
         output: "different\nyes",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
-bool is_same(const char *a, const char *b) {
+bool same_str(const char *a, const char *b) {
     int i = 0;
     while (a[i] != '\0' && b[i] != '\0') {
         if (a[i] != b[i]) return false;
@@ -1791,9 +1811,9 @@ bool has_sub(const char *a, const char *b) {
 
 int main() {
     char a[101], b[101];
-    if (!(std::cin >> std::setw(101) >> a >> std::setw(101) >> b)) return 1;
-    std::cout << (is_same(a, b) ? "same" : "different") << '\n';
-    std::cout << (has_sub(a, b) ? "yes" : "no") << '\n';
+    if (!(cin >> setw(101) >> a >> setw(101) >> b)) return 1;
+    cout << (same_str(a, b) ? "same" : "different") << '\n';
+    cout << (has_sub(a, b) ? "yes" : "no") << '\n';
     return 0;
 }`
       }],
@@ -1801,14 +1821,15 @@ int main() {
         file: "tm-1117-nest",
         input: "",
         output: "13",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int add2(int a, int b) {
     return a + b;
 }
 
 int main() {
-    std::cout << add2(add2(3, 4), 6) << '\n';
+    cout << add2(add2(3, 4), 6) << '\n';
     return 0;
 }`
       }],
@@ -1816,12 +1837,13 @@ int main() {
         file: "tm-1123-rec-basic",
         input: "5",
         output: "1 2 3 4 5 6 7 8 9 10\n15",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void print_1_to_10(int cur) {
     if (cur > 10) return;
-    if (cur > 1) std::cout << ' ';
-    std::cout << cur;
+    if (cur > 1) cout << ' ';
+    cout << cur;
     print_1_to_10(cur + 1);
 }
 
@@ -1832,9 +1854,9 @@ int sum_to_n(int n) {
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     print_1_to_10(1);
-    std::cout << '\n' << sum_to_n(n) << '\n';
+    cout << '\n' << sum_to_n(n) << '\n';
     return 0;
 }`
       }],
@@ -1842,7 +1864,8 @@ int main() {
         file: "tm-1123-fib",
         input: "7",
         output: "13",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 long long fib(int n) {
     if (n <= 2) return 1;
@@ -1851,8 +1874,8 @@ long long fib(int n) {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1) return 1;
-    std::cout << fib(n) << '\n';
+    if (!(cin >> n) || n < 1) return 1;
+    cout << fib(n) << '\n';
     return 0;
 }`
       }],
@@ -1860,16 +1883,17 @@ int main() {
         file: "tm-1124-mul99",
         input: "",
         output: "1x1=1 1x2=2 1x3=3 1x4=4 1x5=5 1x6=6 1x7=7 1x8=8 1x9=9\n2x1=2 2x2=4 2x3=6 2x4=8 2x5=10 2x6=12 2x7=14 2x8=16 2x9=18\n3x1=3 3x2=6 3x3=9 3x4=12 3x5=15 3x6=18 3x7=21 3x8=24 3x9=27\n4x1=4 4x2=8 4x3=12 4x4=16 4x5=20 4x6=24 4x7=28 4x8=32 4x9=36\n5x1=5 5x2=10 5x3=15 5x4=20 5x5=25 5x6=30 5x7=35 5x8=40 5x9=45\n6x1=6 6x2=12 6x3=18 6x4=24 6x5=30 6x6=36 6x7=42 6x8=48 6x9=54\n7x1=7 7x2=14 7x3=21 7x4=28 7x5=35 7x6=42 7x7=49 7x8=56 7x9=63\n8x1=8 8x2=16 8x3=24 8x4=32 8x5=40 8x6=48 8x7=56 8x8=64 8x9=72\n9x1=9 9x2=18 9x3=27 9x4=36 9x5=45 9x6=54 9x7=63 9x8=72 9x9=81",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void mul99(int a, int b) {
     if (a > 9) return;
-    if (b > 1) std::cout << ' ';
-    std::cout << a << 'x' << b << '=' << a * b;
+    if (b > 1) cout << ' ';
+    cout << a << 'x' << b << '=' << a * b;
     if (b < 9) {
         mul99(a, b + 1);
     } else {
-        std::cout << '\n';
+        cout << '\n';
         mul99(a + 1, 1);
     }
 }
@@ -1883,13 +1907,13 @@ int main() {
         file: "tm-1130-swapstr",
         input: "Hello\nTKUCSIE",
         output: "TKUCSIE\nHello",
-        code: String.raw`#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     constexpr int MAX = 101;
     char a[MAX], b[MAX];
-    if (!(std::cin >> std::setw(MAX) >> a >> std::setw(MAX) >> b)) return 1;
+    if (!(cin >> setw(MAX) >> a >> setw(MAX) >> b)) return 1;
     bool end_a = false, end_b = false;
     for (int i = 0; i < MAX && !(end_a && end_b); ++i) {
         if (a[i] == '\0') end_a = true;
@@ -1898,7 +1922,7 @@ int main() {
         a[i] = b[i];
         b[i] = tmp;
     }
-    std::cout << a << '\n' << b << '\n';
+    cout << a << '\n' << b << '\n';
     return 0;
 }`
       }]
@@ -1911,7 +1935,8 @@ int main() {
         file: "tm-1201-ptr",
         input: "",
         output: "2 3 4 5\n5",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void array_add_one(int *arr, int size) {
     for (int *p = arr; p < arr + size; ++p) ++(*p);
@@ -1930,32 +1955,32 @@ int main() {
     int nums[4] = {1, 2, 3, 4};
     array_add_one(nums, 4);
     for (int i = 0; i < 4; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << nums[i];
+        if (i > 0) cout << ' ';
+        cout << nums[i];
     }
-    std::cout << '\n' << myStrlen("Hello") << '\n';
+    cout << '\n' << myStrlen("Hello") << '\n';
     return 0;
 }`
       }],
-      ["依輸入 N 動態建陣列填 1～N（12/07 老師貼文）", "使用者輸入大小 N 後，用 malloc 動態宣告該大小陣列，依序填入 1 到 N 後印出並釋放。", "使用 static_cast<int *>(std::malloc(n * sizeof(int)))，確認指標非 nullptr 後填值，最後呼叫 std::free。", {
+      ["依輸入 N 動態建陣列填 1～N（12/07 老師貼文）", "使用者輸入大小 N 後，用 malloc 動態宣告該大小陣列，依序填入 1 到 N 後印出並釋放。", "使用 static_cast<int *>(malloc(n * sizeof(int)))，確認指標非 nullptr 後填值，最後呼叫 free。", {
         file: "tm-1207-malloc1n",
         input: "5",
         output: "1 2 3 4 5",
-        code: String.raw`#include <cstdlib>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1) return 1;
-    int *arr = static_cast<int *>(std::malloc(static_cast<std::size_t>(n) * sizeof(int)));
+    if (!(cin >> n) || n < 1) return 1;
+    int *arr = static_cast<int *>(malloc(static_cast<size_t>(n) * sizeof(int)));
     if (!arr) return 1;
     for (int i = 0; i < n; ++i) arr[i] = i + 1;
     for (int i = 0; i < n; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << arr[i];
+        if (i > 0) cout << ' ';
+        cout << arr[i];
     }
-    std::cout << '\n';
-    std::free(arr);
+    cout << '\n';
+    free(arr);
     return 0;
 }`
       }],
@@ -1963,7 +1988,8 @@ int main() {
         file: "tm-1214-addone",
         input: "4\n10 20 30 40",
         output: "11 21 31 41",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int *add_one(int arr[], int size) {
     for (int i = 0; i < size; ++i) ++arr[i];
@@ -1972,29 +1998,29 @@ int *add_one(int arr[], int size) {
 
 int main() {
     int n, arr[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) std::cin >> arr[i];
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) cin >> arr[i];
     int *out = add_one(arr, n);
     for (int i = 0; i < n; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << out[i];
+        if (i > 0) cout << ' ';
+        cout << out[i];
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }],
-      ["矩陣轉置 Transpose（12/14 會議）", "讀入 2×3 整數矩陣，寫函式用 malloc 配置 3×2 的動態二維陣列（int**）完成轉置後回傳並印出，最後釋放記憶體。", "原矩陣第 r 列第 c 欄放到轉置後的 dst[c][r]；釋放時先逐列 std::free 再釋放外層指標。", {
+      ["矩陣轉置 Transpose（12/14 會議）", "讀入 2×3 整數矩陣，寫函式用 malloc 配置 3×2 的動態二維陣列（int**）完成轉置後回傳並印出，最後釋放記憶體。", "原矩陣第 r 列第 c 欄放到轉置後的 dst[c][r]；釋放時先逐列 free 再釋放外層指標。", {
         file: "tm-1214-transpose",
         input: "1 2 3\n4 5 6",
         output: "1 4\n2 5\n3 6",
-        code: String.raw`#include <cstdlib>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int **transpose(const int src[2][3]) {
-    int **dst = static_cast<int **>(std::malloc(3 * sizeof(int *)));
+    int **dst = static_cast<int **>(malloc(3 * sizeof(int *)));
     if (!dst) return nullptr;
     for (int r = 0; r < 3; ++r) {
-        dst[r] = static_cast<int *>(std::malloc(2 * sizeof(int)));
+        dst[r] = static_cast<int *>(malloc(2 * sizeof(int)));
         for (int c = 0; c < 2; ++c) dst[r][c] = src[c][r];
     }
     return dst;
@@ -2003,27 +2029,27 @@ int **transpose(const int src[2][3]) {
 int main() {
     int src[2][3];
     for (int r = 0; r < 2; ++r) {
-        for (int c = 0; c < 3; ++c) std::cin >> src[r][c];
+        for (int c = 0; c < 3; ++c) cin >> src[r][c];
     }
     int **t = transpose(src);
     if (!t) return 1;
     for (int r = 0; r < 3; ++r) {
-        std::cout << t[r][0] << ' ' << t[r][1] << '\n';
-        std::free(t[r]);
+        cout << t[r][0] << ' ' << t[r][1] << '\n';
+        free(t[r]);
     }
-    std::free(t);
+    free(t);
     return 0;
 }`
       }],
-      ["向量內積 InnerProduct（12/14 會議）", "讀入長度 n 的兩組整數向量，在函式內用 malloc 配置一個 int 空間存內積結果並回傳指標，由 main 印出並釋放。", "內積為各位置 a[i] * b[i] 的總和；用 std::malloc(sizeof(int)) 存結果後回傳指標。", {
+      ["向量內積 InnerProduct（12/14 會議）", "讀入長度 n 的兩組整數向量，在函式內用 malloc 配置一個 int 空間存內積結果並回傳指標，由 main 印出並釋放。", "內積為各位置 a[i] * b[i] 的總和；用 malloc(sizeof(int)) 存結果後回傳指標。", {
         file: "tm-1214-dot",
         input: "3\n1 2 3\n4 5 6",
         output: "32",
-        code: String.raw`#include <cstdlib>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int *inner_product(const int *a, const int *b, int n) {
-    int *ans = static_cast<int *>(std::malloc(sizeof(int)));
+    int *ans = static_cast<int *>(malloc(sizeof(int)));
     if (!ans) return nullptr;
     *ans = 0;
     for (int i = 0; i < n; ++i) *ans += a[i] * b[i];
@@ -2032,13 +2058,13 @@ int *inner_product(const int *a, const int *b, int n) {
 
 int main() {
     int n, a[100], b[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) std::cin >> a[i];
-    for (int i = 0; i < n; ++i) std::cin >> b[i];
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) cin >> a[i];
+    for (int i = 0; i < n; ++i) cin >> b[i];
     int *res = inner_product(a, b, n);
     if (!res) return 1;
-    std::cout << *res << '\n';
-    std::free(res);
+    cout << *res << '\n';
+    free(res);
     return 0;
 }`
       }],
@@ -2046,9 +2072,8 @@ int main() {
         file: "tm-1214-charcount",
         input: "6\ngoogle",
         output: "g=2 o=2 l=1 e=1",
-        code: String.raw`#include <cstdlib>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct Counter {
     char ch;
@@ -2057,11 +2082,11 @@ struct Counter {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!(cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
     if (!s) return 1;
-    if (!(std::cin >> std::setw(n + 1) >> s)) {
-        std::free(s);
+    if (!(cin >> setw(n + 1) >> s)) {
+        free(s);
         return 1;
     }
     Counter list[256];
@@ -2075,11 +2100,11 @@ int main() {
         else list[unique++] = {s[i], 1};
     }
     for (int i = 0; i < unique; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << list[i].ch << '=' << list[i].count;
+        if (i > 0) cout << ' ';
+        cout << list[i].ch << '=' << list[i].count;
     }
-    std::cout << '\n';
-    std::free(s);
+    cout << '\n';
+    free(s);
     return 0;
 }`
       }]
@@ -2092,7 +2117,8 @@ int main() {
         file: "tm-1215-rev",
         input: "1235",
         output: "5321",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 long long reverse_rec(long long n, long long acc) {
     if (n == 0) return acc;
@@ -2101,19 +2127,18 @@ long long reverse_rec(long long n, long long acc) {
 
 int main() {
     long long n;
-    if (!(std::cin >> n)) return 1;
-    if (n == 0) std::cout << 0 << '\n';
-    else std::cout << reverse_rec(n, 0) << '\n';
+    if (!(cin >> n)) return 1;
+    if (n == 0) cout << 0 << '\n';
+    else cout << reverse_rec(n, 0) << '\n';
     return 0;
 }`
       }],
-      ["struct 搭配 malloc 統計字元頻率（12/15 老師解法）", "定義 struct counter { char name; int count; }，以 malloc 動態配置字串與結構陣列，統計各字元出現次數並印出。", "結構把字元與出現次數綁在一起，最後兩個 malloc 指標都要呼叫 std::free。", {
+      ["struct 搭配 malloc 統計字元頻率（12/15 老師解法）", "定義 struct counter { char name; int count; }，以 malloc 動態配置字串與結構陣列，統計各字元出現次數並印出。", "結構把字元與出現次數綁在一起，最後兩個 malloc 指標都要呼叫 free。", {
         file: "tm-1215-struct",
         input: "6\ngoogle",
         output: "g=2 o=2 l=1 e=1",
-        code: String.raw`#include <cstdlib>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct counter {
     char name;
@@ -2122,17 +2147,17 @@ struct counter {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
-    char *text = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
-    counter *table = static_cast<counter *>(std::malloc(static_cast<std::size_t>(n) * sizeof(counter)));
+    if (!(cin >> n) || n < 1 || n > 1000) return 1;
+    char *text = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
+    counter *table = static_cast<counter *>(malloc(static_cast<size_t>(n) * sizeof(counter)));
     if (!text || !table) {
-        std::free(text);
-        std::free(table);
+        free(text);
+        free(table);
         return 1;
     }
-    if (!(std::cin >> std::setw(n + 1) >> text)) {
-        std::free(text);
-        std::free(table);
+    if (!(cin >> setw(n + 1) >> text)) {
+        free(text);
+        free(table);
         return 1;
     }
     int unique = 0;
@@ -2145,12 +2170,12 @@ int main() {
         else table[unique++] = {text[i], 1};
     }
     for (int i = 0; i < unique; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << table[i].name << '=' << table[i].count;
+        if (i > 0) cout << ' ';
+        cout << table[i].name << '=' << table[i].count;
     }
-    std::cout << '\n';
-    std::free(table);
-    std::free(text);
+    cout << '\n';
+    free(table);
+    free(text);
     return 0;
 }`
       }],
@@ -2158,9 +2183,8 @@ int main() {
         file: "tm-1215-perm",
         input: "ABC",
         output: "ABC ACB BAC BCA CBA CAB",
-        code: String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void swap_ch(char &a, char &b) {
     char tmp = a;
@@ -2170,9 +2194,9 @@ void swap_ch(char &a, char &b) {
 
 void permute(char *s, int pos, int len, bool &first) {
     if (pos == len) {
-        if (!first) std::cout << ' ';
+        if (!first) cout << ' ';
         first = false;
-        std::cout << s;
+        cout << s;
         return;
     }
     for (int i = pos; i < len; ++i) {
@@ -2184,10 +2208,10 @@ void permute(char *s, int pos, int len, bool &first) {
 
 int main() {
     char s[32];
-    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    if (!(cin >> setw(32) >> s)) return 1;
     bool first = true;
-    permute(s, 0, static_cast<int>(std::strlen(s)), first);
-    std::cout << '\n';
+    permute(s, 0, static_cast<int>(strlen(s)), first);
+    cout << '\n';
     return 0;
 }`
       }],
@@ -2195,16 +2219,15 @@ int main() {
         file: "tm-1215-subset",
         input: "AB",
         output: "AB A B NULL",
-        code: String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void findSubsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
     if (idx == len) {
         buf[depth] = '\0';
-        if (!first) std::cout << ' ';
+        if (!first) cout << ' ';
         first = false;
-        std::cout << (depth == 0 ? "NULL" : buf);
+        cout << (depth == 0 ? "NULL" : buf);
         return;
     }
     buf[depth] = s[idx];
@@ -2214,10 +2237,10 @@ void findSubsets(const char *s, int idx, int len, char *buf, int depth, bool &fi
 
 int main() {
     char s[32], buf[32];
-    if (!(std::cin >> std::setw(32) >> s)) return 1;
+    if (!(cin >> setw(32) >> s)) return 1;
     bool first = true;
-    findSubsets(s, 0, static_cast<int>(std::strlen(s)), buf, 0, first);
-    std::cout << '\n';
+    findSubsets(s, 0, static_cast<int>(strlen(s)), buf, 0, first);
+    cout << '\n';
     return 0;
 }`
       }]
@@ -2230,7 +2253,8 @@ int main() {
         file: "tm-1221-sumrange",
         input: "3 6",
         output: "18",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int sum_range(int a, int b) {
     if (a > b) return 0;
@@ -2239,8 +2263,8 @@ int sum_range(int a, int b) {
 
 int main() {
     int a, b;
-    if (!(std::cin >> a >> b)) return 1;
-    std::cout << sum_range(a, b) << '\n';
+    if (!(cin >> a >> b)) return 1;
+    cout << sum_range(a, b) << '\n';
     return 0;
 }`
       }],
@@ -2248,7 +2272,8 @@ int main() {
         file: "tm-1221-prodseq",
         input: "7",
         output: "256",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 long long prod_seq(int n) {
     if (n == 1) return 1;
@@ -2258,8 +2283,8 @@ long long prod_seq(int n) {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1) return 1;
-    std::cout << prod_seq(n) << '\n';
+    if (!(cin >> n) || n < 1) return 1;
+    cout << prod_seq(n) << '\n';
     return 0;
 }`
       }],
@@ -2267,7 +2292,8 @@ int main() {
         file: "tm-1221-power",
         input: "2 10",
         output: "1024",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void PowerCalc(long long x, int n, long long *ans) {
     if (n == 0) {
@@ -2281,9 +2307,9 @@ void PowerCalc(long long x, int n, long long *ans) {
 int main() {
     long long x, ans = 1;
     int n;
-    if (!(std::cin >> x >> n) || n < 0) return 1;
+    if (!(cin >> x >> n) || n < 0) return 1;
     PowerCalc(x, n, &ans);
-    std::cout << ans << '\n';
+    cout << ans << '\n';
     return 0;
 }`
       }],
@@ -2291,7 +2317,8 @@ int main() {
         file: "tm-1221-compare",
         input: "4 5 6 1 2 3",
         output: "1",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int compare(const int *a, const int *b) {
     int sa = 0, sb = 0;
@@ -2304,31 +2331,30 @@ int compare(const int *a, const int *b) {
 
 int main() {
     int a[3], b[3];
-    for (int i = 0; i < 3; ++i) std::cin >> a[i];
-    for (int i = 0; i < 3; ++i) std::cin >> b[i];
-    std::cout << compare(a, b) << '\n';
+    for (int i = 0; i < 3; ++i) cin >> a[i];
+    for (int i = 0; i < 3; ++i) cin >> b[i];
+    cout << compare(a, b) << '\n';
     return 0;
 }`
       }],
-      ["用 strstr 與指標擷取 [st] 到 [ed] 之間文字", "定位主字串裡的 [st] 與 [ed]，從第一個標記尾端走到第二個標記起點逐字印出（老師於會議貼參考範例）。", "p1 = std::strstr(s, \"[st]\")、p2 = std::strstr(p1 + 4, \"[ed]\")，確認皆非 nullptr 後用指標 walk 從 p1 + 4 走到 p2 之前。", {
+      ["用 strstr 與指標擷取 [st] 到 [ed] 之間文字", "定位主字串裡的 [st] 與 [ed]，從第一個標記尾端走到第二個標記起點逐字印出（老師於會議貼參考範例）。", "p1 = strstr(s, \"[st]\")、p2 = strstr(p1 + 4, \"[ed]\")，確認皆非 nullptr 後用指標 walk 從 p1 + 4 走到 p2 之前。", {
         file: "tm-1221-strstr",
         input: "De[st]part[ed]ment",
         output: "part",
-        code: String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char s[201];
-    if (!(std::cin >> std::setw(201) >> s)) return 1;
-    const char *p1 = std::strstr(s, "[st]");
+    if (!(cin >> setw(201) >> s)) return 1;
+    const char *p1 = strstr(s, "[st]");
     if (!p1) return 1;
-    const char *p2 = std::strstr(p1 + 4, "[ed]");
+    const char *p2 = strstr(p1 + 4, "[ed]");
     if (!p2) return 1;
     for (const char *walk = p1 + 4; walk < p2; ++walk) {
-        std::cout << *walk;
+        cout << *walk;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }],
@@ -2336,9 +2362,8 @@ int main() {
         file: "tm-1221-freqsort",
         input: "6\ngoogle",
         output: "gole",
-        code: String.raw`#include <cstdlib>
-#include <iomanip>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct Item {
     char ch;
@@ -2347,11 +2372,11 @@ struct Item {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
+    if (!(cin >> n) || n < 1 || n > 1000) return 1;
+    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
     if (!s) return 1;
-    if (!(std::cin >> std::setw(n + 1) >> s)) {
-        std::free(s);
+    if (!(cin >> setw(n + 1) >> s)) {
+        free(s);
         return 1;
     }
     Item list[256];
@@ -2373,9 +2398,9 @@ int main() {
             }
         }
     }
-    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
-    std::cout << '\n';
-    std::free(s);
+    for (int i = 0; i < unique; ++i) cout << list[i].ch;
+    cout << '\n';
+    free(s);
     return 0;
 }`
       }]
@@ -2388,23 +2413,24 @@ int main() {
         file: "tm-1222-mulab",
         input: "2 3",
         output: "2x2=4 2x3=6\n3x2=6 3x3=9",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void mul_table(int x, int y, int a, int b) {
     if (x > b) return;
-    if (y > a) std::cout << ' ';
-    std::cout << x << 'x' << y << '=' << x * y;
+    if (y > a) cout << ' ';
+    cout << x << 'x' << y << '=' << x * y;
     if (y + 1 <= b) {
         mul_table(x, y + 1, a, b);
     } else {
-        std::cout << '\n';
+        cout << '\n';
         mul_table(x + 1, a, a, b);
     }
 }
 
 int main() {
     int a, b;
-    if (!(std::cin >> a >> b)) return 1;
+    if (!(cin >> a >> b)) return 1;
     mul_table(a, a, a, b);
     return 0;
 }`
@@ -2413,7 +2439,8 @@ int main() {
         file: "tm-1222-prime",
         input: "29",
         output: "Yes",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 bool is_prime(int n, int d) {
     if (n < 2) return false;
@@ -2424,8 +2451,8 @@ bool is_prime(int n, int d) {
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
-    std::cout << (is_prime(n, 2) ? "Yes" : "No") << '\n';
+    if (!(cin >> n)) return 1;
+    cout << (is_prime(n, 2) ? "Yes" : "No") << '\n';
     return 0;
 }`
       }],
@@ -2433,7 +2460,8 @@ int main() {
         file: "tm-1222-rect",
         input: "5 8",
         output: "40 26",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void calc(int w, int h, int *area, int *peri) {
     *area = w * h;
@@ -2442,9 +2470,9 @@ void calc(int w, int h, int *area, int *peri) {
 
 int main() {
     int w, h, area = 0, peri = 0;
-    if (!(std::cin >> w >> h)) return 1;
+    if (!(cin >> w >> h)) return 1;
     calc(w, h, &area, &peri);
-    std::cout << area << ' ' << peri << '\n';
+    cout << area << ' ' << peri << '\n';
     return 0;
 }`
       }],
@@ -2452,7 +2480,8 @@ int main() {
         file: "tm-1222-swaparr",
         input: "3\n1 2 3\n7 8 9",
         output: "7 8 9\n1 2 3",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void swap_array(int *a, int *b, int n) {
     for (int i = 0; i < n; ++i) {
@@ -2464,17 +2493,17 @@ void swap_array(int *a, int *b, int n) {
 
 void show(const int *arr, int n) {
     for (int i = 0; i < n; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << arr[i];
+        if (i > 0) cout << ' ';
+        cout << arr[i];
     }
-    std::cout << '\n';
+    cout << '\n';
 }
 
 int main() {
     int n, a[100], b[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) std::cin >> a[i];
-    for (int i = 0; i < n; ++i) std::cin >> b[i];
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) cin >> a[i];
+    for (int i = 0; i < n; ++i) cin >> b[i];
     swap_array(a, b, n);
     show(a, n);
     show(b, n);
@@ -2493,16 +2522,17 @@ const classExercises = [
         file: "ex-1012-prime1",
         input: "11",
         output: "Yes",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     bool prime = n >= 2;
     for (int d = 2; prime && d < n; ++d) {
         if (n % d == 0) prime = false;
     }
-    std::cout << (prime ? "Yes\n" : "No\n");
+    cout << (prime ? "Yes\n" : "No\n");
     return 0;
 }`
       }],
@@ -2510,18 +2540,18 @@ int main() {
         file: "ex-1012-prime2",
         input: "49",
         output: "No",
-        code: String.raw`#include <cmath>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     bool prime = n >= 2;
-    int limit = n >= 2 ? static_cast<int>(std::sqrt(static_cast<double>(n))) : 0;
+    int limit = n >= 2 ? static_cast<int>(sqrt(static_cast<double>(n))) : 0;
     for (int d = 2; prime && d <= limit; ++d) {
         if (n % d == 0) prime = false;
     }
-    std::cout << (prime ? "Yes\n" : "No\n");
+    cout << (prime ? "Yes\n" : "No\n");
     return 0;
 }`
       }]
@@ -2534,11 +2564,12 @@ int main() {
         file: "ex-1103-armstrong",
         input: "153",
         output: "Yes",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     long long n;
-    if (!(std::cin >> n) || n <= 0) return 1;
+    if (!(cin >> n) || n <= 0) return 1;
     int digits = 0;
     for (long long t = n; t > 0; t /= 10) ++digits;
     long long sum = 0;
@@ -2547,7 +2578,7 @@ int main() {
         for (int i = 0; i < digits; ++i) p *= d;
         sum += p;
     }
-    std::cout << (sum == n ? "Yes\n" : "No\n");
+    cout << (sum == n ? "Yes\n" : "No\n");
     return 0;
 }`
       }],
@@ -2555,19 +2586,20 @@ int main() {
         file: "ex-1103-triangle",
         input: "3 4 5",
         output: "直角三角形",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     long long a, b, c;
-    if (!(std::cin >> a >> b >> c)) return 1;
+    if (!(cin >> a >> b >> c)) return 1;
     if (a + b <= c) {
-        std::cout << "無法構成三角形\n";
+        cout << "無法構成三角形\n";
     } else if (a * a + b * b < c * c) {
-        std::cout << "鈍角三角形\n";
+        cout << "鈍角三角形\n";
     } else if (a * a + b * b == c * c) {
-        std::cout << "直角三角形\n";
+        cout << "直角三角形\n";
     } else {
-        std::cout << "銳角三角形\n";
+        cout << "銳角三角形\n";
     }
     return 0;
 }`
@@ -2576,12 +2608,13 @@ int main() {
         file: "ex-1103-lottery",
         input: "1 2 3 4 5 6\n1 3 5 11 13 6",
         output: "2000",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int pick[6], draw[6];
-    for (int i = 0; i < 6; ++i) std::cin >> pick[i];
-    for (int i = 0; i < 6; ++i) std::cin >> draw[i];
+    for (int i = 0; i < 6; ++i) cin >> pick[i];
+    for (int i = 0; i < 6; ++i) cin >> draw[i];
     int match = 0;
     for (int i = 0; i < 6; ++i) {
         for (int j = 0; j < 6; ++j) {
@@ -2589,7 +2622,7 @@ int main() {
         }
     }
     int prize[7] = {0, 0, 0, 400, 2000, 50000, 1000000};
-    std::cout << prize[match] << '\n';
+    cout << prize[match] << '\n';
     return 0;
 }`
       }],
@@ -2597,33 +2630,34 @@ int main() {
         file: "ex-1103-bmi",
         input: "155 52",
         output: "BMI = 21.6",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     double cm, kg;
-    if (!(std::cin >> cm >> kg) || cm <= 0.0) return 1;
+    if (!(cin >> cm >> kg) || cm <= 0.0) return 1;
     double m = cm / 100.0;
     double bmi = kg / (m * m);
     long long scaled = static_cast<long long>(bmi * 10.0 + 1e-9);
-    std::cout << "BMI = " << (scaled / 10) << '.' << (scaled % 10) << '\n';
+    cout << "BMI = " << (scaled / 10) << '.' << (scaled % 10) << '\n';
     return 0;
 }`
       }],
-      ["階梯折扣與總價", "輸入單價 p、冊數 n、折扣 r 與起折冊次 d。前 d - 1 本原價，第 d 本起打折，總價四捨五入取整數。", "原價冊數最多為實際購買量，折扣冊數不可為負；最後以 std::llround 四捨五入。", {
+      ["階梯折扣與總價", "輸入單價 p、冊數 n、折扣 r 與起折冊次 d。前 d - 1 本原價，第 d 本起打折，總價四捨五入取整數。", "原價冊數最多為實際購買量，折扣冊數不可為負；最後以 llround 四捨五入。", {
         file: "ex-1103-discount",
         input: "100 10 0.2 8",
         output: "940",
-        code: String.raw`#include <cmath>
-#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     long long p, n, d;
     double r;
-    if (!(std::cin >> p >> n >> r >> d)) return 1;
+    if (!(cin >> p >> n >> r >> d)) return 1;
     long long full_cnt = d - 1 < n ? (d > 1 ? d - 1 : 0) : n;
     long long disc_cnt = n - full_cnt;
     double total = static_cast<double>(full_cnt * p) + static_cast<double>(disc_cnt * p) * (1.0 - r);
-    std::cout << std::llround(total) << '\n';
+    cout << llround(total) << '\n';
     return 0;
 }`
       }],
@@ -2631,15 +2665,16 @@ int main() {
         file: "ex-1103-doorbell",
         input: "2\n1 3\n2 4",
         output: "1:1 2:2 3:2 4:1",
-        code: String.raw`#include <iostream>
+        code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int kids;
-    if (!(std::cin >> kids) || kids < 0) return 1;
+    if (!(cin >> kids) || kids < 0) return 1;
     int rings[101] = {};
     for (int i = 0; i < kids; ++i) {
         int lo, hi;
-        if (!(std::cin >> lo >> hi)) return 1;
+        if (!(cin >> lo >> hi)) return 1;
         if (lo < 0) lo = 0;
         if (hi > 100) hi = 100;
         for (int h = lo; h <= hi; ++h) ++rings[h];
@@ -2647,12 +2682,12 @@ int main() {
     bool first = true;
     for (int h = 0; h <= 100; ++h) {
         if (rings[h] > 0) {
-            if (!first) std::cout << ' ';
+            if (!first) cout << ' ';
             first = false;
-            std::cout << h << ':' << rings[h];
+            cout << h << ':' << rings[h];
         }
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
       }]
@@ -2661,40 +2696,40 @@ int main() {
 ];
 
 const classReadingExamples = [
-  ["format-output", "輸出格式與跳脫字元", "09/29 教材 · 用 <iomanip> 的 std::left、std::right 與 std::setw 控制左右對齊與欄寬，對照課堂範例的 %-8s、%4d 與跳脫字元。", String.raw`#include <iomanip>
-#include <iostream>
+  ["format-output", "輸出格式與跳脫字元", "09/29 教材 · 用 <iomanip> 的 left、right 與 setw 控制左右對齊與欄寬，對照課堂範例的 %-8s、%4d 與跳脫字元。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
-    std::cout << std::left << std::setw(8) << "Item" << ' ' << std::right << std::setw(4) << "Qty" << '\n';
-    std::cout << std::left << std::setw(8) << "pen" << ' ' << std::right << std::setw(4) << 7 << '\n';
-    std::cout << std::left << std::setw(8) << "paper" << ' ' << std::right << std::setw(4) << 24 << '\n';
-    std::cout << "Quoted: \"Qty\"\n";
+    cout << left << setw(8) << "Item" << ' ' << right << setw(4) << "Qty" << '\n';
+    cout << left << setw(8) << "pen" << ' ' << right << setw(4) << 7 << '\n';
+    cout << left << setw(8) << "paper" << ' ' << right << setw(4) << 24 << '\n';
+    cout << "Quoted: \"Qty\"\n";
 }`],
-  ["random-guess", "猜數字的迴圈", "第 2 週主題 · 這支示例使用 0 到 9。啟動時取一次答案，猜錯再讀。輸入結束時也會離開迴圈。", String.raw`#include <cstdlib>
-#include <ctime>
-#include <iostream>
+  ["random-guess", "猜數字的迴圈", "第 2 週主題 · 這支示例使用 0 到 9。啟動時取一次答案，猜錯再讀。輸入結束時也會離開迴圈。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
-    std::srand(static_cast<unsigned>(std::time(nullptr)));
-    const int answer = std::rand() % 10;
+    srand(static_cast<unsigned>(time(nullptr)));
+    const int answer = rand() % 10;
     int guess;
-    while (std::cin >> guess) {
+    while (cin >> guess) {
         if (guess == answer) {
-            std::cout << "correct\n";
+            cout << "correct\n";
             return 0;
         }
-        std::cout << "try again\n";
+        cout << "try again\n";
     }
 }`],
-  ["math-functions", "平方根、次方與取整", "10/12、10/13 教材 · 用 -2.5 比較 round、floor、ceil，觀察小於零時三種方向。", String.raw`#include <cmath>
-#include <iostream>
+  ["math-functions", "平方根、次方與取整", "10/12、10/13 教材 · 用 -2.5 比較 round、floor、ceil，觀察小於零時三種方向。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
-    std::cout << std::sqrt(36.0) << ' ' << std::pow(3.0, 2.0) << '\n';
+    cout << sqrt(36.0) << ' ' << pow(3.0, 2.0) << '\n';
     const double x = -2.5;
-    std::cout << std::round(x) << ' ' << std::floor(x) << ' ' << std::ceil(x) << '\n';
+    cout << round(x) << ' ' << floor(x) << ' ' << ceil(x) << '\n';
 }`],
-  ["array-grid", "二維陣列與線性索引", "10/20 教材 · 共 2 列 3 欄，用 k / 3 和 k % 3 找到每個位置，再按列輸出。", String.raw`#include <iostream>
+  ["array-grid", "二維陣列與線性索引", "10/20 教材 · 共 2 列 3 欄，用 k / 3 和 k % 3 找到每個位置，再按列輸出。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     constexpr int rows = 2;
@@ -2705,50 +2740,52 @@ int main() {
     }
     for (const auto& row : values) {
         for (int col = 0; col < cols; ++col) {
-            if (col > 0) std::cout << ' ';
-            std::cout << row[col];
+            if (col > 0) cout << ' ';
+            cout << row[col];
         }
-        std::cout << '\n';
+        cout << '\n';
     }
 }`],
-  ["known-input-count", "已知資料筆數時逐組讀取", "11/3 教材 · 先讀 n，再讀 n 組數字。每輪要成功讀到兩個值才輸出。範例輸入 2 3 4 8 9 時，逐行輸出 7、17。", String.raw`#include <iostream>
+  ["known-input-count", "已知資料筆數時逐組讀取", "11/3 教材 · 先讀 n，再讀 n 組數字。每輪要成功讀到兩個值才輸出。範例輸入 2 3 4 8 9 時，逐行輸出 7、17。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 0) return 1;
+    if (!(cin >> n) || n < 0) return 1;
     for (int i = 0; i < n; ++i) {
         int left, right;
-        if (!(std::cin >> left >> right)) return 1;
-        std::cout << static_cast<long long>(left) + right << '\n';
+        if (!(cin >> left >> right)) return 1;
+        cout << static_cast<long long>(left) + right << '\n';
     }
 }`],
-  ["until-eof", "讀到輸入結束", "11/3 教材 · 用 while (std::cin >> value) 持續讀取每筆整數，遇到輸入結束（EOF）或非整數時自然離開迴圈。", String.raw`#include <iostream>
+  ["until-eof", "讀到輸入結束", "11/3 教材 · 用 while (cin >> value) 持續讀取每筆整數，遇到輸入結束（EOF）或非整數時自然離開迴圈。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int value;
-    while (std::cin >> value) {
-        std::cout << '[' << value << "]\n";
+    while (cin >> value) {
+        cout << '[' << value << "]\n";
     }
 }`],
-  ["string-count", "字串長度與英文字母計數", "11/3 教材 · 用 std::setw 限制讀入最多 15 字元到字元陣列，再以 std::strlen 統計小寫 a 的次數。輸入 banana 輸出 6 3。", String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+  ["string-count", "字串長度與英文字母計數", "11/3 教材 · 用 setw 限制讀入最多 15 字元到字元陣列，再以 strlen 統計小寫 a 的次數。輸入 banana 輸出 6 3。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char word[16];
-    if (!(std::cin >> std::setw(16) >> word)) return 1;
-    const std::size_t length = std::strlen(word);
-    std::size_t occurrences = 0;
-    for (std::size_t i = 0; i < length; ++i) {
+    if (!(cin >> setw(16) >> word)) return 1;
+    const size_t length = strlen(word);
+    size_t occurrences = 0;
+    for (size_t i = 0; i < length; ++i) {
         if (word[i] == 'a') ++occurrences;
     }
-    std::cout << length << ' ' << occurrences << '\n';
+    cout << length << ' ' << occurrences << '\n';
 }`],
-  ["pass-modes", "值傳遞、指標傳遞與 C++ 參考對照", "12/07 教材 · 同一個整數依序經過傳值（只改複本）、傳指標（加 10）與 C++ 參考（加 100），對照三種寫法的差異。", String.raw`#include <iostream>
+  ["pass-modes", "值傳遞、指標傳遞與 C++ 參考對照", "12/07 教材 · 同一個整數依序經過傳值（只改複本）、傳指標（加 10）與 C++ 參考（加 100），對照三種寫法的差異。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void by_value(int v) {
     v += 1;
-    std::cout << "inside by_value: " << v << '\n';
+    cout << "inside by_value: " << v << '\n';
 }
 void by_pointer(int *p) { *p += 10; }
 void by_reference(int &r) { r += 100; }
@@ -2756,50 +2793,50 @@ void by_reference(int &r) { r += 100; }
 int main() {
     int x = 5;
     by_value(x);
-    std::cout << "after by_value: " << x << '\n';
+    cout << "after by_value: " << x << '\n';
     by_pointer(&x);
     by_reference(x);
-    std::cout << "after pointer & ref: " << x << '\n';
+    cout << "after pointer & ref: " << x << '\n';
 }`],
-  ["strstr-token", "用 strstr 擷取標記區間與 strtok 分割", "12/08 教材、Teams 12/21 · 先用 std::strstr 找出 [st] 與 [ed] 之間的子字串，再複製緩衝區以 std::strtok 切分逗號欄位。", String.raw`#include <cstring>
-#include <iostream>
+  ["strstr-token", "用 strstr 擷取標記區間與 strtok 分割", "12/08 教材、Teams 12/21 · 先用 strstr 找出 [st] 與 [ed] 之間的子字串，再複製緩衝區以 strtok 切分逗號欄位。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     const char *raw = "id=[st]alpha,beta,gamma[ed];";
-    const char *p1 = std::strstr(raw, "[st]");
-    const char *p2 = p1 ? std::strstr(p1 + 4, "[ed]") : nullptr;
+    const char *p1 = strstr(raw, "[st]");
+    const char *p2 = p1 ? strstr(p1 + 4, "[ed]") : nullptr;
     if (!p1 || !p2) return 1;
     char buf[64];
-    std::size_t len = static_cast<std::size_t>(p2 - (p1 + 4));
+    size_t len = static_cast<size_t>(p2 - (p1 + 4));
     if (len >= sizeof(buf)) return 1;
-    std::memcpy(buf, p1 + 4, len);
+    memcpy(buf, p1 + 4, len);
     buf[len] = '\0';
-    for (char *tok = std::strtok(buf, ","); tok != nullptr; tok = std::strtok(nullptr, ",")) {
-        std::cout << tok << '\n';
+    for (char *tok = strtok(buf, ","); tok != nullptr; tok = strtok(nullptr, ",")) {
+        cout << tok << '\n';
     }
 }`],
-  ["dynamic-2d", "兩種動態二維陣列配置對照", "12/07、12/08 教材 · 上半部用一塊連續記憶體搭配 r * cols + c，下半部用 int** 逐列配置，兩者都在結尾完整釋放。", String.raw`#include <cstdlib>
-#include <iostream>
+  ["dynamic-2d", "兩種動態二維陣列配置對照", "12/07、12/08 教材 · 上半部用一塊連續記憶體搭配 r * cols + c，下半部用 int** 逐列配置，兩者都在結尾完整釋放。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int rows = 2, cols = 3;
-    int *flat = static_cast<int *>(std::malloc(rows * cols * sizeof(int)));
-    int **grid = static_cast<int **>(std::malloc(rows * sizeof(int *)));
+    int *flat = static_cast<int *>(malloc(rows * cols * sizeof(int)));
+    int **grid = static_cast<int **>(malloc(rows * sizeof(int *)));
     if (!flat || !grid) return 1;
     for (int r = 0; r < rows; ++r) {
-        grid[r] = static_cast<int *>(std::malloc(cols * sizeof(int)));
+        grid[r] = static_cast<int *>(malloc(cols * sizeof(int)));
         for (int c = 0; c < cols; ++c) {
             flat[r * cols + c] = r * cols + c + 1;
             grid[r][c] = flat[r * cols + c] * 10;
         }
     }
-    std::cout << flat[1 * cols + 2] << ' ' << grid[1][2] << '\n';
-    for (int r = 0; r < rows; ++r) std::free(grid[r]);
-    std::free(grid);
-    std::free(flat);
+    cout << flat[1 * cols + 2] << ' ' << grid[1][2] << '\n';
+    for (int r = 0; r < rows; ++r) free(grid[r]);
+    free(grid);
+    free(flat);
 }`],
-  ["struct-linked-list", "動態節點建立、串接與釋放", "12/08、12/14 教材 · 用 std::malloc 配置兩個 Node，透過 -> 設值並串接，走訪完後依序釋放避免外洩。", String.raw`#include <cstdlib>
-#include <iostream>
+  ["struct-linked-list", "動態節點建立、串接與釋放", "12/08、12/14 教材 · 用 malloc 配置兩個 Node，透過 -> 設值並串接，走訪完後依序釋放避免外洩。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct Node {
     int value;
@@ -2807,21 +2844,21 @@ struct Node {
 };
 
 int main() {
-    Node *head = static_cast<Node *>(std::malloc(sizeof(Node)));
-    Node *tail = static_cast<Node *>(std::malloc(sizeof(Node)));
+    Node *head = static_cast<Node *>(malloc(sizeof(Node)));
+    Node *tail = static_cast<Node *>(malloc(sizeof(Node)));
     if (!head || !tail) return 1;
     head->value = 12;
     head->next = tail;
     tail->value = 25;
     tail->next = nullptr;
     for (Node *walk = head; walk != nullptr; walk = walk->next) {
-        std::cout << walk->value << '\n';
+        cout << walk->value << '\n';
     }
-    std::free(tail);
-    std::free(head);
+    free(tail);
+    free(head);
 }`],
-  ["recursive-perm", "遞迴全排列（交換回溯版）", "12/14、12/15 教材、第 15 週作業 · 固定目前索引 pos，將每個候選字元換過來遞迴，返回後再換回原位。", String.raw`#include <cstring>
-#include <iostream>
+  ["recursive-perm", "遞迴全排列（交換回溯版）", "12/14、12/15 教材、第 15 週作業 · 固定目前索引 pos，將每個候選字元換過來遞迴，返回後再換回原位。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void swap_char(char &a, char &b) {
     char tmp = a;
@@ -2831,7 +2868,7 @@ void swap_char(char &a, char &b) {
 
 void permute(char *s, int pos, int len) {
     if (pos == len) {
-        std::cout << s << '\n';
+        cout << s << '\n';
         return;
     }
     for (int i = pos; i < len; ++i) {
@@ -2843,15 +2880,15 @@ void permute(char *s, int pos, int len) {
 
 int main() {
     char word[] = "XYZ";
-    permute(word, 0, static_cast<int>(std::strlen(word)));
+    permute(word, 0, static_cast<int>(strlen(word)));
 }`],
-  ["recursive-powerset", "遞迴列出所有子集合（Power Set）", "Teams 12/15、第 15 週作業 · 對每個字元先走「選取」、再走「略過」，走到結尾時若為空集合印出 NULL。", String.raw`#include <cstring>
-#include <iostream>
+  ["recursive-powerset", "遞迴列出所有子集合（Power Set）", "Teams 12/15、第 15 週作業 · 對每個字元先走「選取」、再走「略過」，走到結尾時若為空集合印出 NULL。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void subsets(const char *s, int idx, int len, char *picked, int depth) {
     if (idx == len) {
         picked[depth] = '\0';
-        std::cout << (depth == 0 ? "NULL" : picked) << '\n';
+        cout << (depth == 0 ? "NULL" : picked) << '\n';
         return;
     }
     picked[depth] = s[idx];
@@ -2862,9 +2899,10 @@ void subsets(const char *s, int idx, int len, char *picked, int depth) {
 int main() {
     const char *word = "AB";
     char picked[8];
-    subsets(word, 0, static_cast<int>(std::strlen(word)), picked, 0);
+    subsets(word, 0, static_cast<int>(strlen(word)), picked, 0);
 }`],
-  ["maze-backtrack", "遞迴老鼠走迷宮（標記與回溯還原）", "實際案例 mouse_maze.c 同主題 · 0 為通路、1 為牆壁、2 為路徑，依右下左上試探，死路回溯時把 2 還原成 0。", String.raw`#include <iostream>
+  ["maze-backtrack", "遞迴老鼠走迷宮（標記與回溯還原）", "實際案例 mouse_maze.c 同主題 · 0 為通路、1 為牆壁、2 為路徑，依右下左上試探，死路回溯時把 2 還原成 0。", String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 constexpr int N = 4;
 int maze[N][N] = {
@@ -2886,8 +2924,8 @@ bool solve(int r, int c) {
 int main() {
     if (!solve(0, 0)) return 1;
     for (int r = 0; r < N; ++r) {
-        for (int c = 0; c < N; ++c) std::cout << maze[r][c] << ' ';
-        std::cout << '\n';
+        for (int c = 0; c < N; ++c) cout << maze[r][c] << ' ';
+        cout << '\n';
     }
 }`]
 ];
@@ -2896,49 +2934,51 @@ const lessons = [
   {
     title: "第一支 C++ 程式",
     tag: "第 1 週 · 基本結構與輸出",
-    topics: ["從 main 開始", "用 std::cout 輸出", "讀懂程式結構"],
+    topics: ["從 main 開始", "用 cout 輸出", "讀懂程式結構"],
     goal: "認得 main、標頭檔與串流輸出，分清楚原始碼和執行結果。",
     notes: [
-      "程式從 main 開始。<iostream> 提供 std::cout 與 std::cin 等標準輸出輸入串流。",
-      "std::cout 搭配 << 依序把文字、變數與換行 '\\n' 送往螢幕，會自動依型別格式化。",
+      "程式從 main 開始。<bits/stdc++.h> 一次引入常用標準函式庫，搭配 using namespace std; 就能直接寫 cout 與 cin。",
+      "cout 搭配 << 依序把文字、變數與換行 '\\n' 送往螢幕，會自動依型別格式化。",
       "return 0 結束 main，表示程式正常結束。大括號包住區塊，多數敘述以分號結束。"
     ],
-    pitfall: "字串要用雙引號。std::cout << \"n\" 輸出字母 n，std::cout << n 才輸出 n 的數值。",
-    code: String.raw`#include <iostream>
+    pitfall: "字串要用雙引號。cout << \"n\" 輸出字母 n，cout << n 才輸出 n 的數值。",
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int n = 6;
-    std::cout << "n = " << n << '\n';
+    cout << "n = " << n << '\n';
     return 0;
 }`,
-    steps: [[3,"從 main 開始執行。","—",""],[4,"宣告 n，給它初始值 6。","n = 6",""],[5,"依序輸出前綴文字、n 的值與換行。","n = 6","n = 6"],[6,"正常結束。","n = 6","n = 6"]],
-    question: "如果把第 4 行改成 int n = 12;，會印出哪一行？",
+    steps: [[4,"從 main 開始執行。","—",""],[5,"宣告 n，給它初始值 6。","n = 6",""],[6,"依序輸出前綴文字、n 的值與換行。","n = 6","n = 6"],[7,"正常結束。","n = 6","n = 6"]],
+    question: "如果把第 5 行改成 int n = 12;，會印出哪一行？",
     answer: "n = 12",
-    why: "輸出前綴 n = 固定不變，變數 n 改成 12 後，std::cout 就會印出 n = 12。"
+    why: "輸出前綴 n = 固定不變，變數 n 改成 12 後，cout 就會印出 n = 12。"
   },
   {
     title: "型別、運算式與輸入",
-    tag: "第 2 週 · int、double、std::cin",
-    topics: ["整數除法", "求餘數", "用 std::cin 讀取"],
+    tag: "第 2 週 · int、double、cin",
+    topics: ["整數除法", "求餘數", "用 cin 讀取"],
     goal: "預測整數除法和餘數，並用串流安全讀取數字。",
     notes: [
       "int / int 的結果仍是整數，小數部分向零截去。要保留小數，可先用 static_cast<double>(a) / b 轉型。",
       "% 是整數餘數。以正整數為例，17 / 5 得 3，17 % 5 得 2。",
-      "std::cin >> n 會依變數型別自動讀入 int 或 double；放在 if (!(std::cin >> n)) 裡可檢查是否讀取失敗。"
+      "cin >> n 會依變數型別自動讀入 int 或 double；放在 if (!(cin >> n)) 裡可檢查是否讀取失敗。"
     ],
     pitfall: "double x = 17 / 5; 會先算出整數 3，再轉成 3.0。先轉型才能保留 3.4。除數也必須有非零保證。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int total;
-    if (!(std::cin >> total)) return 1;
+    if (!(cin >> total)) return 1;
     int groups = total / 5;
     int left = total % 5;
-    std::cout << groups << ' ' << left << '\n';
+    cout << groups << ' ' << left << '\n';
     return 0;
 }`,
     input: "17",
-    steps: [[4,"宣告 total，先不讀取它的值。","total 尚未寫入",""],[5,"讀到 17，串流狀態為真，所以繼續。","total = 17",""],[6,"整數除法只留下商。","total = 17；groups = 3",""],[7,"17 除以 5 餘 2。","groups = 3；left = 2",""],[8,"以一個空白分隔商和餘數。","groups = 3；left = 2","3 2"]],
+    steps: [[5,"宣告 total，先不讀取它的值。","total 尚未寫入",""],[6,"讀到 17，串流狀態為真，所以繼續。","total = 17",""],[7,"整數除法只留下商。","total = 17；groups = 3",""],[8,"17 除以 5 餘 2。","groups = 3；left = 2",""],[9,"以一個空白分隔商和餘數。","groups = 3；left = 2","3 2"]],
     question: "改輸入 24，最後一行是什麼？",
     answer: "4 4",
     why: "24 = 5 × 4 + 4。第一個數字是商，第二個是餘數。"
@@ -2954,20 +2994,21 @@ int main() {
       "門檻題先寫出區間，再測每個門檻的前一個值、門檻本身和後一個值。"
     ],
     pitfall: "若先判斷 score >= 60，90 分也會被第一個分支接走。需要不同標籤時，把較嚴格的條件放前面。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int score = 79;
     if (score >= 80) {
-        std::cout << "high\n";
+        cout << "high\n";
     } else if (score >= 60) {
-        std::cout << "pass\n";
+        cout << "pass\n";
     } else {
-        std::cout << "retry\n";
+        cout << "retry\n";
     }
     return 0;
 }`,
-    steps: [[4,"初始化分數。","score = 79",""],[5,"79 >= 80 為假，略過第一段。","score = 79",""],[7,"79 >= 60 為真，執行第二段。","score = 79",""],[8,"輸出 pass 並換行，後面的 else 略過。","score = 79","pass"]],
+    steps: [[5,"初始化分數。","score = 79",""],[6,"79 >= 80 為假，略過第一段。","score = 79",""],[8,"79 >= 60 為真，執行第二段。","score = 79",""],[9,"輸出 pass 並換行，後面的 else 略過。","score = 79","pass"]],
     question: "改成 score = 80，輸出是什麼？",
     answer: "high",
     why: ">= 包含等於。第一個分支成立後，第二個分支不會再執行。"
@@ -2983,19 +3024,20 @@ int main() {
       "default 可接住未列出的值。連續寫 case 2: 和 case 3: 可以讓兩個值共用同一段。"
     ],
     pitfall: "用 case 處理固定選項，用 if 處理區間。寫完選單時，記得測未列出的選項。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int mode = 2;
     switch (mode) {
-        case 1: std::cout << "add\n"; break;
-        case 2: std::cout << "list\n"; break;
-        default: std::cout << "unknown\n"; break;
+        case 1: cout << "add\n"; break;
+        case 2: cout << "list\n"; break;
+        default: cout << "unknown\n"; break;
     }
     return 0;
 }`,
-    steps: [[4,"設定選項 2。","mode = 2",""],[5,"switch 比對 mode 的值。","mode = 2",""],[7,"命中 case 2，輸出 list，再以 break 跳出。","mode = 2","list"],[10,"程式正常結束。","mode = 2","list"]],
-    question: "維持 mode = 2，刪掉第 7 行的 break;，依序輸出哪兩行？",
+    steps: [[5,"設定選項 2。","mode = 2",""],[6,"switch 比對 mode 的值。","mode = 2",""],[8,"命中 case 2，輸出 list，再以 break 跳出。","mode = 2","list"],[11,"程式正常結束。","mode = 2","list"]],
+    question: "維持 mode = 2，刪掉第 8 行的 break;，依序輸出哪兩行？",
     answer: "list\nunknown",
     why: "先執行 case 2，接著落入下一段 default。default 的 break 才跳出 switch。"
   },
@@ -3010,7 +3052,8 @@ int main() {
       "累加通常有三件事：初始化總和、加入當前值、更新迴圈變數。"
     ],
     pitfall: "漏掉 ++i 可能讓條件一直成立。若要包含上限 3，使用 i <= 3。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int i = 1, sum = 0;
@@ -3018,10 +3061,10 @@ int main() {
         sum += i;
         ++i;
     }
-    std::cout << sum << '\n';
+    cout << sum << '\n';
     return 0;
 }`,
-    steps: [[4,"從 i = 1、sum = 0 開始。","i = 1；sum = 0",""],[5,"1 <= 3，進入本體。","i = 1；sum = 0",""],[6,"加入第一個值。","i = 1；sum = 1",""],[7,"更新 i，回到條件檢查。","i = 2；sum = 1",""],[5,"2 <= 3，進入第二輪。","i = 2；sum = 1",""],[6,"加入 2。","i = 2；sum = 3",""],[7,"更新 i。","i = 3；sum = 3",""],[5,"3 <= 3，進入第三輪。","i = 3；sum = 3",""],[6,"加入 3。","i = 3；sum = 6",""],[7,"更新 i。","i = 4；sum = 6",""],[5,"4 <= 3 為假，離開迴圈。","i = 4；sum = 6",""],[9,"印出最後的 sum。","i = 4；sum = 6","6"]],
+    steps: [[5,"從 i = 1、sum = 0 開始。","i = 1；sum = 0",""],[6,"1 <= 3，進入本體。","i = 1；sum = 0",""],[7,"加入第一個值。","i = 1；sum = 1",""],[8,"更新 i，回到條件檢查。","i = 2；sum = 1",""],[6,"2 <= 3，進入第二輪。","i = 2；sum = 1",""],[7,"加入 2。","i = 2；sum = 3",""],[8,"更新 i。","i = 3；sum = 3",""],[6,"3 <= 3，進入第三輪。","i = 3；sum = 3",""],[7,"加入 3。","i = 3；sum = 6",""],[8,"更新 i。","i = 4；sum = 6",""],[6,"4 <= 3 為假，離開迴圈。","i = 4；sum = 6",""],[10,"印出最後的 sum。","i = 4；sum = 6","6"]],
     question: "只把條件改成 i < 3，會輸出多少？",
     answer: "3",
     why: "本體只在 i = 1 和 i = 2 時執行，總和是 3。"
@@ -3037,7 +3080,8 @@ int main() {
       "goto 標籤; 會跳到同一函式中的 標籤:。例如 goto done; 可跳到 done: 下方的收尾敘述。讀到 goto 時，先找到目標再接著追蹤。"
     ],
     pitfall: "在 while 裡，如果 continue 之前沒有更新控制變數，同一個值可能一再觸發 continue。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int i = 0;
@@ -3045,11 +3089,11 @@ int main() {
         ++i;
         if (i == 2) continue;
         if (i == 4) break;
-        std::cout << i << '\n';
+        cout << i << '\n';
     }
     return 0;
 }`,
-    steps: [[4,"初始化 i。","i = 0",""],[6,"第一輪把 i 更新為 1。","i = 1",""],[7,"1 不等於 2，繼續往下。","i = 1",""],[8,"1 不等於 4，不跳出。","i = 1",""],[9,"輸出 1。","i = 1","1"],[6,"回到迴圈條件，再把 i 更新為 2。","i = 2","1"],[7,"continue 跳過輸出，回到 while 條件。","i = 2","1"],[6,"條件成立，把 i 更新為 3。","i = 3","1"],[9,"兩個 if 條件都不成立，輸出 3。","i = 3","1\n3"],[6,"回到迴圈條件，再把 i 更新為 4。","i = 4","1\n3"],[8,"break 跳出迴圈，4 沒有被印出。","i = 4","1\n3"]],
+    steps: [[5,"初始化 i。","i = 0",""],[7,"第一輪把 i 更新為 1。","i = 1",""],[8,"1 不等於 2，繼續往下。","i = 1",""],[9,"1 不等於 4，不跳出。","i = 1",""],[10,"輸出 1。","i = 1","1"],[7,"回到迴圈條件，再把 i 更新為 2。","i = 2","1"],[8,"continue 跳過輸出，回到 while 條件。","i = 2","1"],[7,"條件成立，把 i 更新為 3。","i = 3","1"],[10,"兩個 if 條件都不成立，輸出 3。","i = 3","1\n3"],[7,"回到迴圈條件，再把 i 更新為 4。","i = 4","1\n3"],[9,"break 跳出迴圈，4 沒有被印出。","i = 4","1\n3"]],
     question: "只把 break 的門檻從 4 改成 5，依序輸出哪些行？",
     answer: "1\n3\n4",
     why: "2 仍被 continue 跳過。i 到 5 才 break，因此會多印 4。"
@@ -3065,7 +3109,8 @@ int main() {
       "用 while (i < 長度) 可掃描陣列。for (int i = 0; i < 長度; ++i) 把初始化、條件和更新集中在同一行。"
     ],
     pitfall: "若 n 表示實際讀入的筆數，必須確認 0 <= n <= 容量。用第一筆當初值之前，還要保證 n 至少為 1。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     int values[4] = {-4, -7, -2, -9};
@@ -3075,10 +3120,10 @@ int main() {
         if (values[i] > best) best = values[i];
         ++i;
     }
-    std::cout << best << '\n';
+    cout << best << '\n';
     return 0;
 }`,
-    steps: [[4,"建立四格陣列。","values = [-4, -7, -2, -9]",""],[5,"先把第一個值當成目前最大。","best = -4",""],[6,"第一格已處理，從索引 1 開始。","i = 1；best = -4",""],[8,"-7 > -4 為假，保留 best。","i = 1；best = -4",""],[9,"移到索引 2。","i = 2；best = -4",""],[8,"-2 > -4 為真，更新 best。","i = 2；best = -2",""],[9,"移到索引 3。","i = 3；best = -2",""],[8,"-9 > -2 為假。","i = 3；best = -2",""],[9,"i 更新為 4，下一次檢查時離開迴圈。","i = 4；best = -2",""],[11,"輸出目前最大值。","i = 4；best = -2","-2"]],
+    steps: [[5,"建立四格陣列。","values = [-4, -7, -2, -9]",""],[6,"先把第一個值當成目前最大。","best = -4",""],[7,"第一格已處理，從索引 1 開始。","i = 1；best = -4",""],[9,"-7 > -4 為假，保留 best。","i = 1；best = -4",""],[10,"移到索引 2。","i = 2；best = -4",""],[9,"-2 > -4 為真，更新 best。","i = 2；best = -2",""],[10,"移到索引 3。","i = 3；best = -2",""],[9,"-9 > -2 為假。","i = 3；best = -2",""],[10,"i 更新為 4，下一次檢查時離開迴圈。","i = 4；best = -2",""],[12,"輸出目前最大值。","i = 4；best = -2","-2"]],
     question: "把陣列改成 {-12, -15, -18, -21}，輸出是多少？",
     answer: "-12",
     why: "第一個值就是最大值。後續每個值都更小，best 從頭到尾保持 -12。"
@@ -3094,7 +3139,8 @@ int main() {
       "一般變數傳入函式時是值傳遞：函式拿到的是複本，修改參數不會動到呼叫端的原變數。同名區域變數也會遮蔽全域變數。"
     ],
     pitfall: "誤以為在函式裡寫 x += BONUS 就會改變 main 裡的 base。要改動呼叫端原值，必須回傳新值再接住，或改用指標與 C++ 參考（&）。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 constexpr int BONUS = 5;
 
@@ -3106,11 +3152,11 @@ int bump(int x) {
 int main() {
     int base = 10;
     int next = bump(base);
-    std::cout << base << ' ' << next << '\n';
+    cout << base << ' ' << next << '\n';
     return 0;
 }`,
-    steps: [[10,"從 main 開始執行。","—",""],[11,"宣告區域變數 base，初值為 10。","base = 10",""],[12,"呼叫 bump(base)，把 10 複製給參數 x。","base = 10；進入 bump(x = 10)",""],[6,"把複本 x 加上 BONUS (5)，原變數 base 不受影響。","base = 10；x = 15",""],[7,"回傳 15 給呼叫端並結束 bump。","回傳 15",""],[12,"把回傳值存進 next。","base = 10；next = 15",""],[13,"依序印出 base 與 next。","base = 10；next = 15","10 15"],[14,"程式正常結束。","base = 10；next = 15","10 15"]],
-    question: "如果把第 12 行改成 int next = bump(bump(base));，會印出什麼？",
+    steps: [[11,"從 main 開始執行。","—",""],[12,"宣告區域變數 base，初值為 10。","base = 10",""],[13,"呼叫 bump(base)，把 10 複製給參數 x。","base = 10；進入 bump(x = 10)",""],[7,"把複本 x 加上 BONUS (5)，原變數 base 不受影響。","base = 10；x = 15",""],[8,"回傳 15 給呼叫端並結束 bump。","回傳 15",""],[13,"把回傳值存進 next。","base = 10；next = 15",""],[14,"依序印出 base 與 next。","base = 10；next = 15","10 15"],[15,"程式正常結束。","base = 10；next = 15","10 15"]],
+    question: "如果把第 13 行改成 int next = bump(bump(base));，會印出什麼？",
     answer: "10 20",
     why: "內層 bump(10) 回傳 15，外層 bump(15) 回傳 20；全程值傳遞，所以 base 維持 10。"
   },
@@ -3122,26 +3168,27 @@ int main() {
     notes: [
       "C 風格字串在 C++ 中以字元陣列加結尾 '\\0' 表示。長度 4 的 \"A,BC\" 占 5 格，手寫串接或複製完一定要補上 '\\0'。",
       "題目限制不得使用字串函式庫時，可用 while (text[i] != '\\0') 逐字計算長度、複製、串接或遇逗號換行。",
-      "允許 <cstring> 時：std::strcmp 回傳 0 代表相等；std::strstr 回傳子字串指標（找不到為 nullptr）；std::strtok 會改寫原字串切出欄位。"
+      "允許 <cstring> 時：strcmp 回傳 0 代表相等；strstr 回傳子字串指標（找不到為 nullptr）；strtok 會改寫原字串切出欄位。"
     ],
-    pitfall: "手寫字串串接或擷取子字串後忘記寫入 '\\0'，std::cout << text 會繼續往後印出記憶體垃圾值。",
-    code: String.raw`#include <iostream>
+    pitfall: "手寫字串串接或擷取子字串後忘記寫入 '\\0'，cout << text 會繼續往後印出記憶體垃圾值。",
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char text[] = "A,BC";
     int i = 0;
     while (text[i] != '\0') {
         if (text[i] == ',') {
-            std::cout << '\n';
+            cout << '\n';
         } else {
-            std::cout << text[i];
+            cout << text[i];
         }
         ++i;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`,
-    steps: [[4,"建立 5 格陣列 {'A', ',', 'B', 'C', '\\0'}。","text = \"A,BC\"",""],[5,"從索引 0 開始掃描。","i = 0",""],[6,"text[0] 是 'A'，不等於 '\\0'，進入迴圈。","i = 0；text[0] = 'A'",""],[10,"不是逗號，直接輸出 'A'。","i = 0","A"],[12,"索引推進到 1。","i = 1","A"],[7,"text[1] 是 ','，命中逗號分支。","i = 1；text[1] = ','","A"],[8,"遇逗號輸出換行。","i = 1","A\n"],[12,"索引推進到 2。","i = 2","A\n"],[10,"text[2] 是 'B'，輸出 'B'。","i = 2","A\nB"],[12,"索引推進到 3。","i = 3","A\nB"],[10,"text[3] 是 'C'，輸出 'C'。","i = 3","A\nBC"],[12,"索引推進到 4。","i = 4","A\nBC"],[6,"text[4] 是 '\\0'，結束迴圈。","i = 4；text[4] = '\\0'","A\nBC"],[14,"補上最後一個換行後結束。","i = 4","A\nBC"]],
+    steps: [[5,"建立 5 格陣列 {'A', ',', 'B', 'C', '\\0'}。","text = \"A,BC\"",""],[6,"從索引 0 開始掃描。","i = 0",""],[7,"text[0] 是 'A'，不等於 '\\0'，進入迴圈。","i = 0；text[0] = 'A'",""],[11,"不是逗號，直接輸出 'A'。","i = 0","A"],[13,"索引推進到 1。","i = 1","A"],[8,"text[1] 是 ','，命中逗號分支。","i = 1；text[1] = ','","A"],[9,"遇逗號輸出換行。","i = 1","A\n"],[13,"索引推進到 2。","i = 2","A\n"],[11,"text[2] 是 'B'，輸出 'B'。","i = 2","A\nB"],[13,"索引推進到 3。","i = 3","A\nB"],[11,"text[3] 是 'C'，輸出 'C'。","i = 3","A\nBC"],[13,"索引推進到 4。","i = 4","A\nBC"],[7,"text[4] 是 '\\0'，結束迴圈。","i = 4；text[4] = '\\0'","A\nBC"],[15,"補上最後一個換行後結束。","i = 4","A\nBC"]],
     question: "把字串改成 \"HI,C,9\"，會依序印出哪三行？",
     answer: "HI\nC\n9",
     why: "每次讀到逗號就換行，其餘字元依序印出，直到 '\\0' 結束。"
@@ -3157,7 +3204,8 @@ int main() {
       "除了回傳值遞迴，也可把累積值或目前座標當參數往下傳（例如反轉整數、遞迴乘法表、遞迴質數判斷）。"
     ],
     pitfall: "寫完遞迴式卻沒讓參數逼近基底（例如誤寫成 sum_range(a, b)），或忘記檢查邊界 a > b。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int sum_range(int a, int b) {
     if (a > b) return 0;
@@ -3166,10 +3214,10 @@ int sum_range(int a, int b) {
 
 int main() {
     int total = sum_range(3, 5);
-    std::cout << total << '\n';
+    cout << total << '\n';
     return 0;
 }`,
-    steps: [[8,"從 main 開始執行。","—",""],[9,"呼叫 sum_range(3, 5)。","堆疊：sum(3, 5)",""],[4,"3 > 5 為假，進入遞迴式。","a = 3, b = 5",""],[5,"暫存 3 + ?，往下呼叫 sum_range(4, 5)。","堆疊：sum(3,5) → sum(4,5)",""],[5,"4 > 5 為假，再呼叫 sum_range(5, 5)。","堆疊：3 + (4 + sum(5,5))",""],[5,"5 > 5 為假，再呼叫 sum_range(6, 5)。","堆疊：3 + (4 + (5 + sum(6,5)))",""],[4,"6 > 5 命中基底條件，回傳 0。","sum(6, 5) = 0",""],[5,"依序收合：5 + 0 = 5 → 4 + 5 = 9 → 3 + 9 = 12。","回傳 12",""],[9,"將回傳結果 12 寫入 total。","total = 12",""],[10,"輸出總和 12。","total = 12","12"]],
+    steps: [[9,"從 main 開始執行。","—",""],[10,"呼叫 sum_range(3, 5)。","堆疊：sum(3, 5)",""],[5,"3 > 5 為假，進入遞迴式。","a = 3, b = 5",""],[6,"暫存 3 + ?，往下呼叫 sum_range(4, 5)。","堆疊：sum(3,5) → sum(4,5)",""],[6,"4 > 5 為假，再呼叫 sum_range(5, 5)。","堆疊：3 + (4 + sum(5,5))",""],[6,"5 > 5 為假，再呼叫 sum_range(6, 5)。","堆疊：3 + (4 + (5 + sum(6,5)))",""],[5,"6 > 5 命中基底條件，回傳 0。","sum(6, 5) = 0",""],[6,"依序收合：5 + 0 = 5 → 4 + 5 = 9 → 3 + 9 = 12。","回傳 12",""],[10,"將回傳結果 12 寫入 total。","total = 12",""],[11,"輸出總和 12。","total = 12","12"]],
     question: "呼叫 sum_range(4, 2) 時，最後印出的數字是多少？",
     answer: "0",
     why: "進入函式後 4 > 2 立刻命中基底條件並回傳 0，不會再往下遞迴。"
@@ -3185,9 +3233,10 @@ int main() {
       "陣列名稱在運算與傳參時會退化成指向第 0 格的指標，p + 1 會前進一個元素大小；函式內 sizeof(arr) 只會得到指標大小，因此要另傳長度。"
     ],
     pitfall: "在函式裡用 sizeof(arr) / sizeof(arr[0]) 求陣列長度會算出錯誤數值；或宣告未初始化的野指標就直接解參考 *p。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
-void swap(int *x, int *y) {
+void mySwap(int *x, int *y) {
     int temp = *x;
     *x = *y;
     *y = temp;
@@ -3195,16 +3244,16 @@ void swap(int *x, int *y) {
 
 int main() {
     int data[3] = {4, 9, 2};
-    swap(&data[0], &data[2]);
+    mySwap(&data[0], &data[2]);
     int sum = 0;
     for (int *p = data; p < data + 3; ++p) {
         sum += *p;
     }
-    std::cout << data[0] << ' ' << data[2] << ' ' << sum << '\n';
+    cout << data[0] << ' ' << data[2] << ' ' << sum << '\n';
     return 0;
 }`,
-    steps: [[10,"建立三格陣列。","data = [4, 9, 2]",""],[11,"把 data[0] 與 data[2] 的位址傳給 swap。","x = &data[0]；y = &data[2]",""],[4,"讀取 *x 的值 4 放進 temp。","temp = 4；data = [4, 9, 2]",""],[5,"把 *y (2) 寫回 *x 指向的 data[0]。","temp = 4；data = [2, 9, 2]",""],[6,"把 temp (4) 寫回 *y 指向的 data[2]。","data = [2, 9, 4]",""],[12,"swap 結束，初始化 sum = 0。","data = [2, 9, 4]；sum = 0",""],[13,"p 指向 data[0]，開始用指標走訪三格。","*p = 2；sum = 0",""],[14,"第 1 輪累加 *p (2)，接著 ++p 移到 data[1]。","*p = 9；sum = 2",""],[14,"第 2 輪累加 9，接著 ++p 移到 data[2]。","*p = 4；sum = 11",""],[14,"第 3 輪累加 4，接著 ++p 等於 data + 3 離開迴圈。","sum = 15",""],[16,"印出交換後的頭尾與總和。","data = [2, 9, 4]；sum = 15","2 4 15"]],
-    question: "若把第 11 行改成 swap(&data[1], &data[2]);，最後印出哪三個數字？",
+    steps: [[11,"建立三格陣列。","data = [4, 9, 2]",""],[12,"把 data[0] 與 data[2] 的位址傳給 mySwap。","x = &data[0]；y = &data[2]",""],[5,"讀取 *x 的值 4 放進 temp。","temp = 4；data = [4, 9, 2]",""],[6,"把 *y (2) 寫回 *x 指向的 data[0]。","temp = 4；data = [2, 9, 2]",""],[7,"把 temp (4) 寫回 *y 指向的 data[2]。","data = [2, 9, 4]",""],[13,"mySwap 結束，初始化 sum = 0。","data = [2, 9, 4]；sum = 0",""],[14,"p 指向 data[0]，開始用指標走訪三格。","*p = 2；sum = 0",""],[15,"第 1 輪累加 *p (2)，接著 ++p 移到 data[1]。","*p = 9；sum = 2",""],[15,"第 2 輪累加 9，接著 ++p 移到 data[2]。","*p = 4；sum = 11",""],[15,"第 3 輪累加 4，接著 ++p 等於 data + 3 離開迴圈。","sum = 15",""],[17,"印出交換後的頭尾與總和。","data = [2, 9, 4]；sum = 15","2 4 15"]],
+    question: "若把第 12 行改成 mySwap(&data[1], &data[2]);，最後印出哪三個數字？",
     answer: "4 9 15",
     why: "陣列變成 {4, 2, 9}，因此 data[0] 維持 4、data[2] 變成 9，三個元素總和仍是 15。"
   },
@@ -3214,31 +3263,31 @@ int main() {
     topics: ["執行期決定空間大小", "C++ 中使用 malloc 與 new 的差別", "檢查 nullptr 與釋放記憶體"],
     goal: "依輸入大小在堆積區配置一維或二維空間，安全擴充並在結束前釋放。",
     notes: [
-      "在 C++ 中呼叫 <cstdlib> 的 std::malloc / std::calloc / std::realloc 時，回傳型別是 void *，必須加上 static_cast<T *> 轉型；配置字串長度 n 時要多留 1 格給 '\\0'。",
-      "調整大小改用 std::realloc，且先用暫存指標接回傳值確認非 nullptr，避免配置失敗時覆蓋原指標造成外洩。一般 C++ 也可用 new[] / delete[]，但作業指定 malloc 時應配對 std::free。",
-      "動態二維陣列常見兩種寫法：單塊連續記憶體配 r * cols + c，或 int** 先配列指標再逐列配置；釋放 int** 時要先逐列 std::free 再釋放外層。"
+      "在 C++ 中呼叫 malloc / calloc / realloc 時，回傳型別是 void *，必須加上 static_cast<T *> 轉型；配置字串長度 n 時要多留 1 格給 '\\0'。",
+      "調整大小改用 realloc，且先用暫存指標接回傳值確認非 nullptr，避免配置失敗時覆蓋原指標造成外洩。一般 C++ 也可用 new[] / delete[]，但作業指定 malloc 時應配對 free。",
+      "動態二維陣列常見兩種寫法：單塊連續記憶體配 r * cols + c，或 int** 先配列指標再逐列配置；釋放 int** 時要先逐列 free 再釋放外層。"
     ],
-    pitfall: "直接寫 nums = static_cast<int *>(std::malloc(...)) 覆蓋舊指標來擴充空間，會遺失原有資料並讓舊區塊外洩；忘記檢查 nullptr 或混用 malloc 與 delete 也是常見錯誤。",
-    code: String.raw`#include <cstdlib>
-#include <iostream>
+    pitfall: "直接寫 nums = static_cast<int *>(malloc(...)) 覆蓋舊指標來擴充空間，會遺失原有資料並讓舊區塊外洩；忘記檢查 nullptr 或混用 malloc 與 delete 也是常見錯誤。",
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
-    int *nums = static_cast<int *>(std::malloc(2 * sizeof(int)));
+    int *nums = static_cast<int *>(malloc(2 * sizeof(int)));
     if (!nums) return 1;
     nums[0] = 10;
     nums[1] = 20;
-    int *grown = static_cast<int *>(std::realloc(nums, 3 * sizeof(int)));
+    int *grown = static_cast<int *>(realloc(nums, 3 * sizeof(int)));
     if (!grown) {
-        std::free(nums);
+        free(nums);
         return 1;
     }
     nums = grown;
     nums[2] = 30;
-    std::cout << nums[0] << ' ' << nums[2] << '\n';
-    std::free(nums);
+    cout << nums[0] << ' ' << nums[2] << '\n';
+    free(nums);
     return 0;
 }`,
-    steps: [[5,"在堆積區配置 2 個 int，並以 static_cast 轉成 int*。","nums 指向 2 格未初始化空間",""],[6,"確認配置成功，不是 nullptr。","nums != nullptr",""],[7,"寫入第 0 格為 10。","nums = [10, ?]",""],[8,"寫入第 1 格為 20。","nums = [10, 20]",""],[9,"用 std::realloc 擴充到 3 格並先由 grown 接住，舊資料 10、20 會保留。","grown = [10, 20, ?]",""],[10,"確認 grown 非 nullptr，避免外洩原空間。","grown != nullptr",""],[14,"確認安全後把 nums 更新為新位址。","nums = [10, 20, ?]",""],[15,"填入新擴充的第 2 格。","nums = [10, 20, 30]",""],[16,"印出保留的第 0 格與新增的第 2 格。","nums = [10, 20, 30]","10 30"],[17,"使用完畢呼叫 std::free 歸還記憶體。","記憶體已釋放","10 30"]],
+    steps: [[5,"在堆積區配置 2 個 int，並以 static_cast 轉成 int*。","nums 指向 2 格未初始化空間",""],[6,"確認配置成功，不是 nullptr。","nums != nullptr",""],[7,"寫入第 0 格為 10。","nums = [10, ?]",""],[8,"寫入第 1 格為 20。","nums = [10, 20]",""],[9,"用 realloc 擴充到 3 格並先由 grown 接住，舊資料 10、20 會保留。","grown = [10, 20, ?]",""],[10,"確認 grown 非 nullptr，避免外洩原空間。","grown != nullptr",""],[14,"確認安全後把 nums 更新為新位址。","nums = [10, 20, ?]",""],[15,"填入新擴充的第 2 格。","nums = [10, 20, 30]",""],[16,"印出保留的第 0 格與新增的第 2 格。","nums = [10, 20, 30]","10 30"],[17,"使用完畢呼叫 free 歸還記憶體。","記憶體已釋放","10 30"]],
     question: "如果把第 15 行改成 nums[2] = nums[0] + nums[1];，最後會印出什麼？",
     answer: "10 30",
     why: "realloc 保留原本前兩格的 10 和 20，所以 nums[0] + nums[1] 剛好也是 30。"
@@ -3254,7 +3303,8 @@ int main() {
       "單向串列的節點內含指向同型別的 next 指標，尾端設為 nullptr，走訪迴圈以 walk != nullptr 控制終點。"
     ],
     pitfall: "最後一個節點漏設 next = nullptr，走訪時會一路讀到非法位址；或忘記把指標推進 walk = walk->next 造成無窮迴圈。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct Node {
     int value;
@@ -3268,10 +3318,10 @@ int main() {
     for (Node *walk = &a; walk != nullptr; walk = walk->next) {
         sum += walk->value;
     }
-    std::cout << sum << '\n';
+    cout << sum << '\n';
     return 0;
 }`,
-    steps: [[9,"建立尾端節點 b，值為 7、next 為 nullptr。","b = {7, nullptr}",""],[10,"建立頭節點 a，值為 3、next 指向 b。","a = {3, &b} → b = {7, nullptr}",""],[11,"初始化總和 sum = 0。","sum = 0",""],[12,"走訪指標 walk 指向節點 a，非 nullptr 進入迴圈。","walk = &a；walk->value = 3",""],[13,"加上 a 的值 3。","sum = 3",""],[12,"透過 walk = walk->next 移到節點 b。","walk = &b；walk->value = 7",""],[13,"加上 b 的值 7。","sum = 10",""],[12,"walk = walk->next 變成 nullptr，離開迴圈。","walk = nullptr；sum = 10",""],[15,"印出串列總和。","sum = 10","10"]],
+    steps: [[10,"建立尾端節點 b，值為 7、next 為 nullptr。","b = {7, nullptr}",""],[11,"建立頭節點 a，值為 3、next 指向 b。","a = {3, &b} → b = {7, nullptr}",""],[12,"初始化總和 sum = 0。","sum = 0",""],[13,"走訪指標 walk 指向節點 a，非 nullptr 進入迴圈。","walk = &a；walk->value = 3",""],[14,"加上 a 的值 3。","sum = 3",""],[13,"透過 walk = walk->next 移到節點 b。","walk = &b；walk->value = 7",""],[14,"加上 b 的值 7。","sum = 10",""],[13,"walk = walk->next 變成 nullptr，離開迴圈。","walk = nullptr；sum = 10",""],[16,"印出串列總和。","sum = 10","10"]],
     question: "若在 b 後面再接一個節點 c = {5, nullptr}，並令 b.next = &c;，輸出會變成多少？",
     answer: "15",
     why: "walk 會依序經過 a (3)、b (7)、c (5)，最後在 c.next 遇到 nullptr 結束，總和為 15。"
@@ -3287,7 +3337,8 @@ int main() {
       "老鼠走迷宮屬同類回溯：走進格子標記已走（2），依右下左上遞迴試探，若四個方向都是死路就把標記還原（0）後回傳 false。"
     ],
     pitfall: "二元搜尋忘了遞迴參數要縮小成 mid - 1 或 mid + 1（寫成 mid 可能無限遞迴）；回溯題忘了在遞迴返回後還原狀態。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int bsearch_rec(const int arr[], int target, int lo, int hi) {
     if (lo > hi) return -1;
@@ -3300,11 +3351,11 @@ int bsearch_rec(const int arr[], int target, int lo, int hi) {
 int main() {
     int arr[5] = {2, 5, 8, 11, 14};
     int pos = bsearch_rec(arr, 11, 0, 4);
-    std::cout << pos << '\n';
+    cout << pos << '\n';
     return 0;
 }`,
-    steps: [[12,"準備遞增排序的五格陣列。","arr = [2, 5, 8, 11, 14]",""],[13,"搜尋目標 11，初始區間 [0, 4]。","lo = 0, hi = 4",""],[5,"計算中點 mid = 0 + (4 - 0) / 2 = 2。","mid = 2；arr[2] = 8",""],[8,"8 < 11，捨棄左半，遞迴搜尋右半區間 [3, 4]。","lo = 3, hi = 4",""],[5,"計算新中點 mid = 3 + (4 - 3) / 2 = 3。","mid = 3；arr[3] = 11",""],[6,"arr[3] 剛好等於 11，直接回傳索引 3。","回傳 3",""],[13,"把回傳結果 3 存進 pos。","pos = 3",""],[14,"輸出索引 3（若題目要從 1 起算則為 4）。","pos = 3","3"]],
-    question: "若把第 13 行的目標 11 改成 6，函式最終會印出什麼？",
+    steps: [[13,"準備遞增排序的五格陣列。","arr = [2, 5, 8, 11, 14]",""],[14,"搜尋目標 11，初始區間 [0, 4]。","lo = 0, hi = 4",""],[6,"計算中點 mid = 0 + (4 - 0) / 2 = 2。","mid = 2；arr[2] = 8",""],[9,"8 < 11，捨棄左半，遞迴搜尋右半區間 [3, 4]。","lo = 3, hi = 4",""],[6,"計算新中點 mid = 3 + (4 - 3) / 2 = 3。","mid = 3；arr[3] = 11",""],[7,"arr[3] 剛好等於 11，直接回傳索引 3。","回傳 3",""],[14,"把回傳結果 3 存進 pos。","pos = 3",""],[15,"輸出索引 3（若題目要從 1 起算則為 4）。","pos = 3","3"]],
+    question: "若把第 14 行的目標 11 改成 6，函式最終會印出什麼？",
     answer: "-1",
     why: "先看 mid = 2 (8 > 6) 往左找 [0, 1]；再看 mid = 0 (2 < 6) 往右找 [1, 1]；最後 mid = 1 (5 < 6) 進入 [2, 1]，因 lo > hi 回傳 -1。"
   }
@@ -3316,8 +3367,8 @@ const tasks = [
     input: "125", output: "2 5", edge: "t = 0、59、60。",
     hint: "用 60 同時求商和餘數。",
     body: String.raw`    int t;
-    if (!(std::cin >> t)) return 1;
-    std::cout << t / 60 << ' ' << t % 60 << '\n';`
+    if (!(cin >> t)) return 1;
+    cout << t / 60 << ' ' << t % 60 << '\n';`
   },
   {
     title: "根據重量計算運費",
@@ -3325,10 +3376,10 @@ const tasks = [
     input: "6", output: "90", edge: "w = 5、10、11。",
     hint: "先用 <= 5 接住第一段，進到下一個分支時已知 w > 5。",
     body: String.raw`    int w;
-    if (!(std::cin >> w)) return 1;
-    if (w <= 5) std::cout << "60\n";
-    else if (w <= 10) std::cout << "90\n";
-    else std::cout << "140\n";`
+    if (!(cin >> w)) return 1;
+    if (w <= 5) cout << "60\n";
+    else if (w <= 10) cout << "90\n";
+    else cout << "140\n";`
   },
   {
     title: "解析操作代號",
@@ -3336,13 +3387,13 @@ const tasks = [
     input: "3", output: "pause", edge: "代號 0、2、-1。",
     hint: "把 case 2: 和 case 3: 排在同一段輸出之前。",
     body: String.raw`    int op;
-    if (!(std::cin >> op)) return 1;
+    if (!(cin >> op)) return 1;
     switch (op) {
-        case 1: std::cout << "start\n"; break;
+        case 1: cout << "start\n"; break;
         case 2:
-        case 3: std::cout << "pause\n"; break;
-        case 0: std::cout << "stop\n"; break;
-        default: std::cout << "invalid\n"; break;
+        case 3: cout << "pause\n"; break;
+        case 0: cout << "stop\n"; break;
+        default: cout << "invalid\n"; break;
     }`
   },
   {
@@ -3351,13 +3402,13 @@ const tasks = [
     input: "9", output: "20", edge: "n = 0、1、2。",
     hint: "從 2 開始，每次加 2，條件是 i <= n。",
     body: String.raw`    int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     int i = 2, sum = 0;
     while (i <= n) {
         sum += i;
         i += 2;
     }
-    std::cout << sum << '\n';`
+    cout << sum << '\n';`
   },
   {
     title: "數出十進位位數",
@@ -3365,26 +3416,26 @@ const tasks = [
     input: "8040", output: "4", edge: "n = 0、9、10。",
     hint: "每輪把 n 整數除以 10，刪去最後一位。至少執行一輪。",
     body: String.raw`    int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     int digits = 0;
     do {
         ++digits;
         n /= 10;
     } while (n != 0);
-    std::cout << digits << '\n';`
+    cout << digits << '\n';`
   },
   {
     title: "累加到停止訊號",
     prompt: "依序輸入至多 100 個整數（-1–1000）。遇 0 略過，遇 -1 停止；沒有 -1 時讀到輸入結束。輸出停止前的總和。",
     input: "3 0 7 -1 99", output: "10", edge: "第一個數是 -1，或所有數都為 0。",
-    hint: "每輪在條件裡用 std::cin >> n 讀下一個數。用 break 跳出，用 continue 略過本輪。",
+    hint: "每輪在條件裡用 cin >> n 讀下一個數。用 break 跳出，用 continue 略過本輪。",
     body: String.raw`    int n, sum = 0;
-    while (std::cin >> n) {
+    while (cin >> n) {
         if (n == -1) break;
         if (n == 0) continue;
         sum += n;
     }
-    std::cout << sum << '\n';`
+    cout << sum << '\n';`
   },
   {
     title: "找最大值第一次出現的位置",
@@ -3392,15 +3443,15 @@ const tasks = [
     input: "5\n-5 -2 -9 -2 -8", output: "-2 1", edge: "只有一筆、全部相同、全部負數。",
     hint: "從索引 0 起手，只有遇到更大的值時才更新索引。",
     body: String.raw`    int n, values[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
     for (int i = 0; i < n; ++i) {
-        if (!(std::cin >> values[i])) return 1;
+        if (!(cin >> values[i])) return 1;
     }
     int best = 0;
     for (int i = 1; i < n; ++i) {
         if (values[i] > values[best]) best = i;
     }
-    std::cout << values[best] << ' ' << best << '\n';`
+    cout << values[best] << ' ' << best << '\n';`
   },
   {
     title: "計算有幾筆高於平均",
@@ -3408,17 +3459,17 @@ const tasks = [
     input: "4\n1 2 2 4", output: "1", edge: "所有值相同、平均值有小數、資料全為負數。",
     hint: "先算 sum，再掃一次。因為 n 為正數，可以比較 values[i] × n 和 sum。",
     body: String.raw`    int n, values[100];
-    if (!(std::cin >> n) || n < 1 || n > 100) return 1;
+    if (!(cin >> n) || n < 1 || n > 100) return 1;
     long long sum = 0;
     for (int i = 0; i < n; ++i) {
-        if (!(std::cin >> values[i])) return 1;
+        if (!(cin >> values[i])) return 1;
         sum += values[i];
     }
     int count = 0;
     for (int i = 0; i < n; ++i) {
         if (static_cast<long long>(values[i]) * n > sum) ++count;
     }
-    std::cout << count << '\n';`
+    cout << count << '\n';`
   }
 ];
 
@@ -3430,7 +3481,7 @@ const courseTasks = [
     source: "iClass 10/12 課堂練習 · 質數與檢查因數的上限",
     hint: "小於 2 都不是質數。因數總是成對出現，若 x 可分解，至少一個因數 ≤ √x。可用 d <= x / d 避免直接乘 d × d。",
     body: String.raw`    int lo, hi;
-    if (!(std::cin >> lo >> hi)) return 1;
+    if (!(cin >> lo >> hi)) return 1;
     for (int x = lo; x <= hi; ++x) {
         if (x < 2) continue;
         bool prime = true;
@@ -3441,11 +3492,11 @@ const courseTasks = [
             }
         }
         if (prime) {
-            std::cout << x << '\n';
+            cout << x << '\n';
             return 0;
         }
     }
-    std::cout << "none\n";`
+    cout << "none\n";`
   },
   {
     title: "對調每一位後比較大小",
@@ -3454,14 +3505,14 @@ const courseTasks = [
     source: "iClass 第 6 週作業 · 用 while 拆解和反轉數字",
     hint: "用 n % 10 取個位，再用 n / 10 去掉個位。r 每輪先乘 10，再加新的一位；保留原數做比較。",
     body: String.raw`    long long n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     long long remaining = n, reversed = 0;
     while (remaining > 0) {
         reversed = reversed * 10 + remaining % 10;
         remaining /= 10;
     }
     long long difference = n >= reversed ? n - reversed : reversed - n;
-    std::cout << reversed << ' ' << difference << '\n';`
+    cout << reversed << ' ' << difference << '\n';`
   },
   {
     title: "輸出空心方框",
@@ -3470,13 +3521,13 @@ const courseTasks = [
     source: "iClass 第 7 週作業 · 巢狀迴圈與圖形輸出",
     hint: "外層代表列，內層代表欄。第一或最後一列、第一或最後一欄都是邊框。",
     body: String.raw`    int n;
-    if (!(std::cin >> n)) return 1;
+    if (!(cin >> n)) return 1;
     for (int row = 0; row < n; ++row) {
         for (int col = 0; col < n; ++col) {
             bool onEdge = row == 0 || row == n - 1 || col == 0 || col == n - 1;
-            std::cout << (onEdge ? '#' : '.');
+            cout << (onEdge ? '#' : '.');
         }
-        std::cout << '\n';
+        cout << '\n';
     }`
   },
   {
@@ -3486,12 +3537,12 @@ const courseTasks = [
     source: "iClass 11/3 實習練習 · 比較兩組資料的交集",
     hint: "對 A 組每個值，掃一次 B 組。遇到相等就增加交集計數，並用 break 結束這一輪的內層搜尋。",
     body: String.raw`    int n, m, a[20], b[20], common = 0;
-    if (!(std::cin >> n >> m) || n < 0 || n > 20 || m < 0 || m > 20) return 1;
+    if (!(cin >> n >> m) || n < 0 || n > 20 || m < 0 || m > 20) return 1;
     for (int i = 0; i < n; ++i) {
-        if (!(std::cin >> a[i])) return 1;
+        if (!(cin >> a[i])) return 1;
     }
     for (int j = 0; j < m; ++j) {
-        if (!(std::cin >> b[j])) return 1;
+        if (!(cin >> b[j])) return 1;
     }
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < m; ++j) {
@@ -3501,7 +3552,7 @@ const courseTasks = [
             }
         }
     }
-    std::cout << common << ' ' << n - common << '\n';`
+    cout << common << ' ' << n - common << '\n';`
   },
   {
     title: "平均到小數第一位",
@@ -3510,13 +3561,13 @@ const courseTasks = [
     source: "iClass 第 3 週作業、11/3 實習練習 · 小數截斷與四捨五入",
     hint: "先將分子乘 10，用整數除法求十分位的整數值。若兩倍餘數至少等於除數，就把四捨五入的十分位整數加一。",
     body: String.raw`    long long a, b;
-    if (!(std::cin >> a >> b) || b <= 0) return 1;
+    if (!(cin >> a >> b) || b <= 0) return 1;
     long long scaled = a * 10;
     long long truncated = scaled / b;
     long long rounded = truncated;
     if (2 * (scaled % b) >= b) ++rounded;
-    std::cout << truncated / 10 << '.' << truncated % 10 << '\n';
-    std::cout << rounded / 10 << '.' << rounded % 10 << '\n';`
+    cout << truncated / 10 << '.' << truncated % 10 << '\n';
+    cout << rounded / 10 << '.' << rounded % 10 << '\n';`
   },
   {
     title: "兩個數字的各位平方和",
@@ -3525,7 +3576,7 @@ const courseTasks = [
     source: "iClass 11/3 實習練習 · 拆位與整數次方",
     hint: "先把兩個原數存進長度 2 的陣列。各做一次拆位迴圈，用 digit × digit 累加，最後比較平方和。",
     body: String.raw`    long long values[2];
-    if (!(std::cin >> values[0] >> values[1])) return 1;
+    if (!(cin >> values[0] >> values[1])) return 1;
     long long sums[2] = {0, 0};
     for (int i = 0; i < 2; ++i) {
         long long n = values[i];
@@ -3535,8 +3586,8 @@ const courseTasks = [
             n /= 10;
         }
     }
-    if (sums[0] == sums[1]) std::cout << "tie\n";
-    else std::cout << (sums[0] > sums[1] ? values[0] : values[1]) << '\n';`
+    if (sums[0] == sums[1]) cout << "tie\n";
+    else cout << (sums[0] > sums[1] ? values[0] : values[1]) << '\n';`
   }
 ];
 
@@ -3547,12 +3598,12 @@ const finalTasks = [
     input: "TKU/CSIE", output: "CSIE-TKU", edge: "左段或右段只有 1 個字元、左右兩段長度懸殊。",
     source: "對應第 10 週作業、Teams 11/16 與 11/30 · 不用字串函式庫操作字元陣列",
     hint: "先掃描找出 '/' 的索引 slash。接著從 slash + 1 複製到 '\\0' 之前，填入 '-'，再從 0 複製到 slash 之前，最後手動補上 '\\0'。",
-    code: String.raw`#include <iomanip>
-#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char raw[81], out[81];
-    if (!(std::cin >> std::setw(81) >> raw)) return 1;
+    if (!(cin >> setw(81) >> raw)) return 1;
     int slash = -1;
     for (int i = 0; raw[i] != '\0'; ++i) {
         if (raw[i] == '/') {
@@ -3566,7 +3617,7 @@ int main() {
     out[k++] = '-';
     for (int i = 0; i < slash; ++i) out[k++] = raw[i];
     out[k] = '\0';
-    std::cout << out << '\n';
+    cout << out << '\n';
     return 0;
 }`
   },
@@ -3576,7 +3627,8 @@ int main() {
     input: "3 6 1235", output: "18 5321", edge: "a = b、n 為個位數、n 結尾為 0（如 1200 反轉為 21）。",
     source: "對應第 11 週作業、Teams 12/15 與 12/21 #1 · 純遞迴與累加參數",
     hint: "區間總和以 a > b 回傳 0；數字反轉帶入目前累積值 acc：n == 0 回傳 acc，否則遞迴呼叫 rev(n / 10, acc * 10 + n % 10)。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int sum_range(int a, int b) {
     if (a > b) return 0;
@@ -3591,8 +3643,8 @@ long long reverse_num(long long n, long long acc) {
 int main() {
     int a, b;
     long long n;
-    if (!(std::cin >> a >> b >> n)) return 1;
-    std::cout << sum_range(a, b) << ' ' << reverse_num(n, 0) << '\n';
+    if (!(cin >> a >> b >> n)) return 1;
+    cout << sum_range(a, b) << ' ' << reverse_num(n, 0) << '\n';
     return 0;
 }`
   },
@@ -3602,7 +3654,8 @@ int main() {
     input: "7 3 4", output: "256 81", edge: "k = 1、k = 2、p = 0（任何數 0 次方為 1）、負底數奇偶次方。",
     source: "對應 Teams 12/21 #2–#3 · 遞迴數列與 void 參考輸出",
     hint: "f(k) 使用 long long 避免乘積溢位。power_calc 在 p == 0 時把 out 設為 1；否則先遞迴算 p - 1 次方，再把 out 乘以 x（也可用指標參數 long long *out）。",
-    code: String.raw`#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 long long prod_seq(int k) {
     if (k == 1) return 1;
@@ -3622,21 +3675,22 @@ void power_calc(long long x, int p, long long &out) {
 int main() {
     int k, p;
     long long x, ans = 1;
-    if (!(std::cin >> k >> x >> p) || k < 1 || p < 0) return 1;
+    if (!(cin >> k >> x >> p) || k < 1 || p < 0) return 1;
     power_calc(x, p, ans);
-    std::cout << prod_seq(k) << ' ' << ans << '\n';
+    cout << prod_seq(k) << ' ' << ans << '\n';
     return 0;
 }`
   },
   {
     title: "純指標統計並對調最大與最小值",
-    prompt: "輸入 n（1–50）與 n 個整數。禁止全域變數，走訪陣列時不可使用中括號 arr[i]。設計 void swap(int *a, int *b) 與分析函式，找出第一個最大值與第一個最小值並呼叫 swap 對調，第一行輸出總和與極差（最大減最小），第二行輸出對調後的陣列。",
+    prompt: "輸入 n（1–50）與 n 個整數。禁止全域變數，走訪陣列時不可使用中括號 arr[i]。設計 void mySwap(int *a, int *b) 與分析函式（避開與 std::swap 撞名），找出第一個最大值與第一個最小值並呼叫 mySwap 對調，第一行輸出總和與極差（最大減最小），第二行輸出對調後的陣列。",
     input: "5\n4 9 2 7 5", output: "27 7\n4 2 9 7 5", edge: "n = 1、全部元素相同、全為負數。",
     source: "對應第 12 週作業、第 15 週作業 #1 與 Teams 12/22 · 指標走訪與多值回傳",
-    hint: "用 int *min_p = arr, *max_p = arr 記住極值位址，迴圈用 int *p = arr 走到 arr + n，更新 *sum 與極值指標，最後呼叫 swap(min_p, max_p)。",
-    code: String.raw`#include <iostream>
+    hint: "用 int *min_p = arr, *max_p = arr 記住極值位址，迴圈用 int *p = arr 走到 arr + n，更新 *sum 與極值指標，最後呼叫 mySwap(min_p, max_p)。",
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
-void swap(int *a, int *b) {
+void mySwap(int *a, int *b) {
     int temp = *a;
     *a = *b;
     *b = temp;
@@ -3652,36 +3706,35 @@ void analyze_and_swap(int *arr, int n, long long *sum, int *span) {
         if (*p > *max_p) max_p = p;
     }
     *span = *max_p - *min_p;
-    swap(min_p, max_p);
+    mySwap(min_p, max_p);
 }
 
 int main() {
     int n, values[50];
-    if (!(std::cin >> n) || n < 1 || n > 50) return 1;
+    if (!(cin >> n) || n < 1 || n > 50) return 1;
     for (int *p = values; p < values + n; ++p) {
-        if (!(std::cin >> *p)) return 1;
+        if (!(cin >> *p)) return 1;
     }
     long long sum = 0;
     int span = 0;
     analyze_and_swap(values, n, &sum, &span);
-    std::cout << sum << ' ' << span << '\n';
+    cout << sum << ' ' << span << '\n';
     for (int *p = values; p < values + n; ++p) {
-        if (p > values) std::cout << ' ';
-        std::cout << *p;
+        if (p > values) cout << ' ';
+        cout << *p;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
   },
   {
     title: "malloc 動態字串依字元出現次數重排",
-    prompt: "輸入正整數 n（1–200）與長度為 n 的無空白字串。依 n + 1 以 std::malloc 配置字串空間，統計每個不同字元的出現次數，再依次數由多到少輸出不重複字元；次數相同時維持首次出現順序，結束前釋放記憶體。",
+    prompt: "輸入正整數 n（1–200）與長度為 n 的無空白字串。依 n + 1 以 malloc 配置字串空間，統計每個不同字元的出現次數，再依次數由多到少輸出不重複字元；次數相同時維持首次出現順序，結束前釋放記憶體。",
     input: "7\nbananas", output: "anbs", edge: "6 google 輸出 gole、所有字元都不同、全為同一字元。",
     source: "對應第 13 週 #1、第 14 週 #2、Teams 12/15 與 12/21 #6 · 超高頻必考題型",
-    hint: "定義 struct Entry { char ch; int count; } 依首次出現順序建立清單；C++ 中 std::malloc 需用 static_cast 轉型。氣泡排序只在 list[j].count < list[j + 1].count 時對調，可自然維持同次數原序。",
-    code: String.raw`#include <cstdlib>
-#include <iomanip>
-#include <iostream>
+    hint: "定義 struct Entry { char ch; int count; } 依首次出現順序建立清單；C++ 中 malloc 需用 static_cast 轉型。氣泡排序只在 list[j].count < list[j + 1].count 時對調，可自然維持同次數原序。",
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 struct Entry {
     char ch;
@@ -3690,17 +3743,17 @@ struct Entry {
 
 int main() {
     int n;
-    if (!(std::cin >> n) || n < 1 || n > 200) return 1;
-    char *text = static_cast<char *>(std::malloc(static_cast<std::size_t>(n + 1)));
-    Entry *list = static_cast<Entry *>(std::malloc(static_cast<std::size_t>(n) * sizeof(Entry)));
+    if (!(cin >> n) || n < 1 || n > 200) return 1;
+    char *text = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
+    Entry *list = static_cast<Entry *>(malloc(static_cast<size_t>(n) * sizeof(Entry)));
     if (!text || !list) {
-        std::free(text);
-        std::free(list);
+        free(text);
+        free(list);
         return 1;
     }
-    if (!(std::cin >> std::setw(n + 1) >> text)) {
-        std::free(text);
-        std::free(list);
+    if (!(cin >> setw(n + 1) >> text)) {
+        free(text);
+        free(list);
         return 1;
     }
     int unique = 0;
@@ -3729,55 +3782,54 @@ int main() {
             }
         }
     }
-    for (int i = 0; i < unique; ++i) std::cout << list[i].ch;
-    std::cout << '\n';
-    std::free(list);
-    std::free(text);
+    for (int i = 0; i < unique; ++i) cout << list[i].ch;
+    cout << '\n';
+    free(list);
+    free(text);
     return 0;
 }`
   },
   {
     title: "用 strstr 擷取標記之間的內容",
-    prompt: "輸入不含空白的字串（長度不超過 200）。用 std::strstr 找出第一組 [st] 與它之後的第一組 [ed]，透過指標印出兩標記中間的文字。若缺少標記或中間沒有任何字元，輸出 none。",
+    prompt: "輸入不含空白的字串（長度不超過 200）。用 strstr 找出第一組 [st] 與它之後的第一組 [ed]，透過指標印出兩標記中間的文字。若缺少標記或中間沒有任何字元，輸出 none。",
     input: "CS[st]2026[ed]Lab", output: "2026", edge: "[ed] 出現在 [st] 之前、[st][ed] 中間為空、完全不含標記。",
     source: "對應 12/08 教材 strstr、Teams 12/21 老師範例 · 指標定位與區間走訪",
-    hint: "先找 p1 = std::strstr(s, \"[st]\")；若找到，從 p1 + 4 往後找 p2 = std::strstr(p1 + 4, \"[ed]\")，這樣可自動避開出現在 [st] 之前的 [ed]。",
-    code: String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+    hint: "先找 p1 = strstr(s, \"[st]\")；若找到，從 p1 + 4 往後找 p2 = strstr(p1 + 4, \"[ed]\")，這樣可自動避開出現在 [st] 之前的 [ed]。",
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int main() {
     char s[201];
-    if (!(std::cin >> std::setw(201) >> s)) return 1;
-    const char *p1 = std::strstr(s, "[st]");
+    if (!(cin >> setw(201) >> s)) return 1;
+    const char *p1 = strstr(s, "[st]");
     if (!p1) {
-        std::cout << "none\n";
+        cout << "none\n";
         return 0;
     }
     const char *start = p1 + 4;
-    const char *p2 = std::strstr(start, "[ed]");
+    const char *p2 = strstr(start, "[ed]");
     if (!p2 || start == p2) {
-        std::cout << "none\n";
+        cout << "none\n";
         return 0;
     }
     for (const char *walk = start; walk < p2; ++walk) {
-        std::cout << *walk;
+        cout << *walk;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
   },
   {
     title: "函式回傳動態加倍陣列並比較兩組總和",
-    prompt: "輸入 n（1–50）與兩組各 n 個整數。設計 int *double_copy(const int *src, int n) 以 std::malloc 建立新陣列並把每格乘 2 後回傳；再寫 int compare_sum(const int *a, const int *b, int n) 比較兩組總和（前大回傳 1、後大回傳 2、相等回傳 0）。第一行印比較結果，第二、三行印兩組加倍後陣列，最後釋放記憶體。",
+    prompt: "輸入 n（1–50）與兩組各 n 個整數。設計 int *double_copy(const int *src, int n) 以 malloc 建立新陣列並把每格乘 2 後回傳；再寫 int compare_sum(const int *a, const int *b, int n) 比較兩組總和（前大回傳 1、後大回傳 2、相等回傳 0）。第一行印比較結果，第二、三行印兩組加倍後陣列，最後釋放記憶體。",
     input: "3\n1 4 2\n3 1 1", output: "1\n2 8 4\n6 2 2", edge: "兩組總和相等、含負數、n = 1。",
     source: "對應第 13 週 #2、第 14 週 #1、Teams 12/14 與 12/21 #4 · 函式回傳動態陣列",
-    hint: "double_copy 裡用 std::malloc 配置 n 個 int 並寫入 src[i] * 2 回傳；比較函式改用 long long 累加總和防溢位，在 main 印完後對兩個回傳指標呼叫 std::free。",
-    code: String.raw`#include <cstdlib>
-#include <iostream>
+    hint: "double_copy 裡用 malloc 配置 n 個 int 並寫入 src[i] * 2 回傳；比較函式改用 long long 累加總和防溢位，在 main 印完後對兩個回傳指標呼叫 free。",
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 int *double_copy(const int *src, int n) {
-    int *dst = static_cast<int *>(std::malloc(static_cast<std::size_t>(n) * sizeof(int)));
+    int *dst = static_cast<int *>(malloc(static_cast<size_t>(n) * sizeof(int)));
     if (!dst) return nullptr;
     for (int i = 0; i < n; ++i) dst[i] = src[i] * 2;
     return dst;
@@ -3796,33 +3848,33 @@ int compare_sum(const int *a, const int *b, int n) {
 
 void print_array(const int *arr, int n) {
     for (int i = 0; i < n; ++i) {
-        if (i > 0) std::cout << ' ';
-        std::cout << arr[i];
+        if (i > 0) cout << ' ';
+        cout << arr[i];
     }
-    std::cout << '\n';
+    cout << '\n';
 }
 
 int main() {
     int n, a[50], b[50];
-    if (!(std::cin >> n) || n < 1 || n > 50) return 1;
+    if (!(cin >> n) || n < 1 || n > 50) return 1;
     for (int i = 0; i < n; ++i) {
-        if (!(std::cin >> a[i])) return 1;
+        if (!(cin >> a[i])) return 1;
     }
     for (int i = 0; i < n; ++i) {
-        if (!(std::cin >> b[i])) return 1;
+        if (!(cin >> b[i])) return 1;
     }
     int *da = double_copy(a, n);
     int *db = double_copy(b, n);
     if (!da || !db) {
-        std::free(da);
-        std::free(db);
+        free(da);
+        free(db);
         return 1;
     }
-    std::cout << compare_sum(a, b, n) << '\n';
+    cout << compare_sum(a, b, n) << '\n';
     print_array(da, n);
     print_array(db, n);
-    std::free(da);
-    std::free(db);
+    free(da);
+    free(db);
     return 0;
 }`
   },
@@ -3832,9 +3884,8 @@ int main() {
     input: "2\nABC", output: "ABC AB AC A BC B C NULL", edge: "mode = 1 與 XYZ、單一字元 A（子集合為 A NULL）。",
     source: "對應第 15 週作業 #2–#3、教材 perm(1).cpp 與 Teams 12/15 · 遞迴回溯核心",
     hint: "用 bool &first 參考參數控制輸出前的空格（第一筆不印空白，後續每筆先印空白），不靠全域變數。全排列用交換回溯，子集合對每個字元先選再不選。",
-    code: String.raw`#include <cstring>
-#include <iomanip>
-#include <iostream>
+    code: String.raw`#include <bits/stdc++.h>
+using namespace std;
 
 void swap_char(char &a, char &b) {
     char tmp = a;
@@ -3843,9 +3894,9 @@ void swap_char(char &a, char &b) {
 }
 
 void emit(const char *word, bool &first) {
-    if (!first) std::cout << ' ';
+    if (!first) cout << ' ';
     first = false;
-    std::cout << word;
+    cout << word;
 }
 
 void permute(char *s, int pos, int len, bool &first) {
@@ -3874,8 +3925,8 @@ void subsets(const char *s, int idx, int len, char *buf, int depth, bool &first)
 int main() {
     int mode;
     char s[16], buf[16];
-    if (!(std::cin >> mode >> std::setw(16) >> s)) return 1;
-    int len = static_cast<int>(std::strlen(s));
+    if (!(cin >> mode >> setw(16) >> s)) return 1;
+    int len = static_cast<int>(strlen(s));
     bool first = true;
     if (mode == 1) {
         permute(s, 0, len, first);
@@ -3884,7 +3935,7 @@ int main() {
     } else {
         return 1;
     }
-    std::cout << '\n';
+    cout << '\n';
     return 0;
 }`
   }
@@ -4133,6 +4184,7 @@ function fileDownload(filename, contents) {
 function explainWalkthroughLine(t, lines, idx) {
   const prev = idx > 0 ? lines[idx - 1].trim() : "";
 
+  if (t === "using namespace std;") return "使用 std 命名空間，後續可直接寫 cin、cout 而不必每次加 std::。";
   if (/^#define\s+(\w+)\s+(.+)/.test(t)) {
     const [, name, val] = t.match(/^#define\s+(\w+)\s+(.+)/);
     return "定義前置處理巨集 " + name + " = " + val + "，編譯前會把程式中的 " + name + " 直接替換為 " + val + "。";
@@ -4178,7 +4230,7 @@ function explainWalkthroughLine(t, lines, idx) {
     if (/inner_product/.test(name)) return "定義向量內積函式 " + name + "：用 malloc 配置整數空間存內積總和並回傳位址。";
     if (/comp/.test(name)) return "定義比較函式 " + name + "：分別累加兩組陣列總和，回傳總和較大的編號。";
     if (/analyze_and_swap/.test(name)) return "定義分析與對調函式 " + name + "：純指標走訪求總和與極差，並呼叫 swap 對調最大與最小值。";
-    if (/is_same/.test(name)) return "定義手寫字串相等比對函式 " + name + "：逐字比對並確認兩邊同時抵達 '\\0'。";
+    if (/is_same|same_str/.test(name)) return "定義手寫字串相等比對函式 " + name + "：逐字比對並確認兩邊同時抵達 '\\0'。";
     if (/has_sub/.test(name)) return "定義手寫子字串搜尋函式 " + name + "：枚舉起點逐字比對是否完整符合子字串。";
     if (/by_value|by_pointer|by_reference/.test(name)) return "定義傳參示範函式 " + name + "(" + params + ")，對照修改參數對呼叫端的影響。";
     if (/add2/.test(name)) return "定義簡單加法函式 " + name + "，回傳兩數之和供巢狀呼叫練習。";
@@ -4284,14 +4336,14 @@ function explainWalkthroughLine(t, lines, idx) {
   if (/walk->value|walk = walk->next/.test(t)) return "沿著單向串列的 next 指標走訪每個節點，直到尾端空指標結束。";
   if (/head->|tail->/.test(t)) return "透過結構指標箭頭運算子 -> 設定節點數值或串接下一節點位址。";
 
-  if (/^if\s*\((!\(std::cin|scanf\()/.test(t)) return "讀取輸入並檢查是否成功與符合範圍，異常時提前結束回傳 1。";
-  if (/^std::cin >> /.test(t) || /^scanf\(/.test(t)) return "從標準輸入讀取數值或字串存進變數。";
-  if (/^while\s*\((std::cin >>|scanf\()/.test(t)) return "持續讀取每一筆輸入，直到輸入結束（EOF）或遇見停止條件。";
+  if (/^if\s*\((!\((std::)?cin|scanf\()/.test(t)) return "讀取輸入並檢查是否成功與符合範圍，異常時提前結束回傳 1。";
+  if (/^(std::)?cin >> /.test(t) || /^scanf\(/.test(t)) return "從標準輸入讀取數值或字串存進變數。";
+  if (/^while\s*\(((std::)?cin >>|scanf\()/.test(t)) return "持續讀取每一筆輸入，直到輸入結束（EOF）或遇見停止條件。";
 
-  if (/^if\s*\((!first|!\*first|i > 0|j > 1|b > 1|y > a|cur > 1|p > values|col > 0|c > 0)\)\s*(std::cout << ' '|putchar\(' '\));$/.test(t)) return "控制輸出格式：第一筆前不印空白，從第二筆起補一個空白分隔。";
-  if (/^if\s*\(!first\)\s*(std::cout|printf)\(" \* "\);$/.test(t)) return '從第二個質因數起在前方印出 " * " 分隔。';
-  if (/^std::cout << '\\n';$/.test(t) || /^putchar\('\\n'\);$/.test(t)) return "輸出換行字元，結束這一列。";
-  if (/^(std::cout <<|printf\(|puts\(|putchar\(|std::printf\(|std::puts\(|std::putchar\()/.test(t)) return "將計算或處理結果輸出到螢幕。";
+  if (/^if\s*\((!first|!\*first|i > 0|j > 1|b > 1|y > a|cur > 1|p > values|col > 0|c > 0)\)\s*((std::)?cout << ' '|putchar\(' '\));$/.test(t)) return "控制輸出格式：第一筆前不印空白，從第二筆起補一個空白分隔。";
+  if (/^if\s*\(!first\)\s*(cout|printf)\(" \* "\);$/.test(t)) return '從第二個質因數起在前方印出 " * " 分隔。';
+  if (/^(std::)?cout << '\\n';$/.test(t) || /^putchar\('\\n'\);$/.test(t)) return "輸出換行字元，結束這一列。";
+  if (/^((std::)?cout <<|printf\(|puts\(|putchar\()/.test(t)) return "將計算或處理結果輸出到螢幕。";
 
   if (/for\s*\([^;]+;[^;]*!= '\\0';/.test(t)) return "逐格掃描字元陣列直到遇見結尾 '\\0' 停止。";
   if (/for\s*\(int (i|pass) = 0; (i|pass) < unique - 1;/.test(t)) return "氣泡排序外圈：控制比較輪數，每輪把一筆較小次數往右沉到底。";
@@ -4354,6 +4406,7 @@ function buildWalkthroughSteps(source) {
           j++;
         }
         const notes = headers.map(h => {
+          if (h === "bits/stdc++.h") return "bits/stdc++.h（一次包含常用輸入輸出、字串、數學與動態記憶體函式）";
           if (h === "iostream" || h === "stdio.h") return h + "（輸入輸出）";
           if (h === "iomanip") return h + "（格式與寬度控制）";
           if (h === "cstdlib" || h === "stdlib.h") return h + "（malloc/free、亂數）";
@@ -4565,7 +4618,7 @@ function renderLesson(lesson, number) {
 
 function solutionFor(task) {
   if (task.code) return task.code + "\n";
-  return "#include <iostream>\n\nint main() {\n" + task.body + "\n    return 0;\n}\n";
+  return "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n" + task.body + "\n    return 0;\n}\n";
 }
 
 function renderTask(task, number, group) {
