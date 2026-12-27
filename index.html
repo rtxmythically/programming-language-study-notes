@@ -609,13 +609,13 @@ footer { color: var(--muted); font-size: 13px; }
     <section class="source" id="class-homework">
       <p class="eyebrow">iClass · 全學期作業</p>
       <h2>十三週作業與 10/19 小考</h2>
-      <p>逐題重述老師布置的要求與限制。期中後第 10–15 週全部 16 題皆附範例測資、可展開提示、通過 C++17 驗證的完整參考解法（可下載 <code>.cpp</code>），以及「已會寫」勾選進度（保存在目前瀏覽器）。第 8、9 週無作業；原始題面可點連結回 iClass 查看。</p>
+      <p>逐題重述老師布置的要求與限制。全學期第 1–7 週與 10/19 小考（20 題）及第 10–15 週（16 題），共 36 題全數附範例測資、可展開提示、通過 C++17 驗證的完整參考解法（可下載 <code>.cpp</code>），以及「已會寫」勾選進度（保存在目前瀏覽器）。第 8、9 週無作業；原始題面可點連結回 iClass 查看。</p>
       <div id="homework-library"></div>
     </section>
     <section class="source" id="class-exercises">
       <p class="eyebrow">Teams 與 iClass · 課堂練習</p>
       <h2>Teams 考前練習與課堂公告</h2>
-      <p>完整收錄 Microsoft Teams「115上 - 程式語言(一) - 資工一B - 0635」頻道 11/16–12/22 全部 27 道老師課堂與考前練習題（多數未張貼在 iClass），每題均附範例測資、可展開提示、完整 C++17 參考解法與「已會寫」勾選進度；下方另留期中前 10/12、11/3 練習整理。</p>
+      <p>完整收錄 Microsoft Teams「115上 - 程式語言(一) - 資工一B - 0635」頻道 11/16–12/22 全部 27 道老師課堂與考前練習題（多數未張貼在 iClass），每題均附範例測資、可展開提示、完整 C++17 參考解法與「已會寫」勾選進度；下方期中前 10/12、11/3 全部 8 題同樣附完整 C++17 參考解法與勾選進度。</p>
       <div id="class-exercise-library"></div>
       <details class="source-notes">
         <summary>課務公告與 Teams 紀錄核對說明</summary>
@@ -1333,56 +1333,407 @@ const classHomework = [
   {
     title: "第 1 週 · 安裝開發環境", id: "2034310",
     items: [
-      ["準備編譯器", "Windows 安裝 Dev-C++，其他系統可用 GCC 或同類編譯器。課堂作業要求繳安裝完成的截圖。", "用一支只印一行文字的程式確認能編譯、能執行，再依原作業說明截圖。"]
+      ["準備編譯器", "Windows 安裝 Dev-C++，其他系統可用 GCC 或同類編譯器。課堂作業要求繳安裝完成的截圖。", "用一支只印一行文字的程式確認能編譯、能執行，再依原作業說明截圖。", {
+        file: "hw01-1-hello",
+        input: "",
+        output: "Hello, World!",
+        code: String.raw`#include <iostream>
+
+int main() {
+    std::cout << "Hello, World!\n";
+    return 0;
+}`
+      }]
     ]
   },
   {
     title: "第 2 週 · 猜亂數", id: "2040170",
     items: [
-      ["猜到為止", "先產生一個 0 到 99 的整數。反覆讀取猜測，答對時提示並結束，猜錯就再讀一次。課堂要求程式檔與執行截圖。", "亂數只產生一次。把讀取、比對、成功退出放在迴圈內，測試第一輪猜中和多輪猜中。"]
+      ["猜到為止", "先產生一個 0 到 99 的整數。反覆讀取猜測，答對時提示並結束，猜錯就再讀一次。課堂要求程式檔與執行截圖。", "亂數只產生一次。把讀取、比對、成功退出放在迴圈內，測試第一輪猜中和多輪猜中。", {
+        file: "hw02-1-guess",
+        input: "（依亂數反覆輸入 0–99）",
+        output: "too small / too big / correct",
+        code: String.raw`#include <cstdlib>
+#include <ctime>
+#include <iostream>
+
+int main() {
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
+    const int answer = std::rand() % 100;
+    int guess;
+    while (std::cin >> guess) {
+        if (guess == answer) {
+            std::cout << "correct\n";
+            return 0;
+        }
+        std::cout << (guess < answer ? "too small\n" : "too big\n");
+    }
+    return 0;
+}`
+      }]
     ]
   },
   {
     title: "第 3 週 · 迴圈、輸出與 switch", id: "2043177",
     items: [
-      ["列出 1 到 100", "依序顯示從 1 到 100 的所有整數。", "從 1 初始化，條件包含 100，每輪增加 1。"],
-      ["略過 3 的倍數", "維持 1 到 100 的順序，排除能被 3 整除的數。", "用 i % 3 測餘數。若使用 while 和 continue，先確保略過時仍有更新。"],
-      ["除法四捨五入到兩位", "讀入 a、b，顯示 a ÷ b 至小數點後第二位。", "選能保留小數的運算，確認 b 不為零，再格式化輸出兩位。"],
-      ["販賣機分級（公告可免交）", "用 switch 處理投入金額。至多 5 元時無輸出，6–14 元顯示 Yogert（原題拼法），15–25 元顯示 Black Tea，26 元以上顯示 All。", "測 5、6、14、15、25、26。課堂有編譯器擴充的 case 範圍示範。寫標準 C/C++ 時可先求分級，再對級別使用 switch。"]
+      ["列出 1 到 100", "依序顯示從 1 到 100 的所有整數。", "從 1 初始化，條件包含 100，每輪增加 1。", {
+        file: "hw03-1-1to100",
+        input: "",
+        output: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100",
+        code: String.raw`#include <iostream>
+
+int main() {
+    for (int i = 1; i <= 100; ++i) {
+        if (i > 1) std::cout << ' ';
+        std::cout << i;
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["略過 3 的倍數", "維持 1 到 100 的順序，排除能被 3 整除的數。", "用 i % 3 測餘數。若使用 while 和 continue，先確保略過時仍有更新。", {
+        file: "hw03-2-skip3",
+        input: "",
+        output: "1 2 4 5 7 8 10 11 13 14 16 17 19 20 22 23 25 26 28 29 31 32 34 35 37 38 40 41 43 44 46 47 49 50 52 53 55 56 58 59 61 62 64 65 67 68 70 71 73 74 76 77 79 80 82 83 85 86 88 89 91 92 94 95 97 98 100",
+        code: String.raw`#include <iostream>
+
+int main() {
+    bool first = true;
+    for (int i = 1; i <= 100; ++i) {
+        if (i % 3 == 0) continue;
+        if (!first) std::cout << ' ';
+        first = false;
+        std::cout << i;
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["除法四捨五入到兩位", "讀入 a、b，顯示 a ÷ b 至小數點後第二位。", "選能保留小數的運算，確認 b 不為零，再以 std::fixed 與 std::setprecision(2) 輸出兩位。", {
+        file: "hw03-3-div2",
+        input: "7 3",
+        output: "2.33",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    double a, b;
+    if (!(std::cin >> a >> b) || b == 0.0) return 1;
+    std::cout << std::fixed << std::setprecision(2) << (a / b) << '\n';
+    return 0;
+}`
+      }],
+      ["販賣機分級（公告可免交）", "用 switch 處理投入金額。至多 5 元時無輸出，6–14 元顯示 Yogert（原題拼法），15–25 元顯示 Black Tea，26 元以上顯示 All。", "測 5、6、14、15、25、26。寫標準 C++ 時先將金額轉成分級代碼，再交給 switch 處理。", {
+        file: "hw03-4-vending",
+        input: "15",
+        output: "Black Tea",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int money;
+    if (!(std::cin >> money)) return 1;
+    int tier = money <= 5 ? 0 : money <= 14 ? 1 : money <= 25 ? 2 : 3;
+    switch (tier) {
+        case 1: std::cout << "Yogert\n"; break;
+        case 2: std::cout << "Black Tea\n"; break;
+        case 3: std::cout << "All\n"; break;
+        default: break;
+    }
+    return 0;
+}`
+      }]
     ]
   },
   {
     title: "第 4 週 · 數字範圍與乘法表", id: "2047379",
     items: [
-      ["顯示超過 60 億的整數", "在 32 位元程式中正確表示並輸出大於 60 億的整數。", "用 long long 或 int64_t。確認常值寫法和輸出格式與型別相符。"],
-      ["顯示很小的小數", "示範能印出小數第六位以後仍有意義的數值。", "用 double 避免有效位數太少，再用 %.nf 指定小數位。把 n 換成要顯示的位數，並分清顯示格式和實際精度。"],
-      ["九九乘法表", "用兩層迴圈列出 1 至 9 的乘法表。", "外圈選第一個數，內圈選第二個數並印乘積。一列結束才換行。"]
+      ["顯示超過 60 億的整數", "在 32 位元程式中正確表示並輸出大於 60 億的整數。", "用 long long 或 int64_t 並加上 LL 後綴避免常值溢位。", {
+        file: "hw04-1-6b",
+        input: "",
+        output: "6000000001",
+        code: String.raw`#include <iostream>
+
+int main() {
+    long long big = 6000000001LL;
+    std::cout << big << '\n';
+    return 0;
+}`
+      }],
+      ["顯示很小的小數", "示範能印出小數第六位以後仍有意義的數值。", "用 double 搭配 std::fixed 與 std::setprecision(10) 指定小數位數。", {
+        file: "hw04-2-small",
+        input: "",
+        output: "0.0000001234",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    double tiny = 1.234e-7;
+    std::cout << std::fixed << std::setprecision(10) << tiny << '\n';
+    return 0;
+}`
+      }],
+      ["九九乘法表", "用兩層迴圈列出 1 至 9 的乘法表。", "外圈選第一個數，內圈選第二個數並印乘積。一列結束才換行。", {
+        file: "hw04-3-mul99",
+        input: "",
+        output: "1x1=1 1x2=2 1x3=3 1x4=4 1x5=5 1x6=6 1x7=7 1x8=8 1x9=9\n2x1=2 2x2=4 2x3=6 2x4=8 2x5=10 2x6=12 2x7=14 2x8=16 2x9=18\n3x1=3 3x2=6 3x3=9 3x4=12 3x5=15 3x6=18 3x7=21 3x8=24 3x9=27\n4x1=4 4x2=8 4x3=12 4x4=16 4x5=20 4x6=24 4x7=28 4x8=32 4x9=36\n5x1=5 5x2=10 5x3=15 5x4=20 5x5=25 5x6=30 5x7=35 5x8=40 5x9=45\n6x1=6 6x2=12 6x3=18 6x4=24 6x5=30 6x6=36 6x7=42 6x8=48 6x9=54\n7x1=7 7x2=14 7x3=21 7x4=28 7x5=35 7x6=42 7x7=49 7x8=56 7x9=63\n8x1=8 8x2=16 8x3=24 8x4=32 8x5=40 8x6=48 8x7=56 8x8=64 8x9=72\n9x1=9 9x2=18 9x3=27 9x4=36 9x5=45 9x6=54 9x7=63 9x8=72 9x9=81",
+        code: String.raw`#include <iostream>
+
+int main() {
+    for (int i = 1; i <= 9; ++i) {
+        for (int j = 1; j <= 9; ++j) {
+            if (j > 1) std::cout << ' ';
+            std::cout << i << 'x' << j << '=' << i * j;
+        }
+        std::cout << '\n';
+    }
+    return 0;
+}`
+      }]
     ]
   },
   {
-    title: "第 5 週 · 質數、除法與公因數", id: "2050452", quiz: "2053666",
+    title: "第 5 週 · 質數、除法與公因數（同 10/19 小考）", id: "2050452", quiz: "2053666",
     items: [
-      ["用平方根判斷質數", "輸入一個整數，依平方根決定要試到哪個因數。", "先排除小於 2 的值，再從 2 測到平方根，包含剛好等於平方根的情形。"],
-      ["質因數分解", "讀入一個數值，將它拆成質因數相乘，重複因數要分別顯示。", "從 2 起試除，同一個因數能整除就繼續除。檢查完後若餘下的值大於 1，它也是一個因數。"],
-      ["兩個 int 相除保留小數", "輸入整數 a、b，b 不可為零，輸出帶小數的商。", "先檢查 b，再用 (double)a / b。用 1 和 2 測輸出是否保留 0.5。"],
-      ["最大公因數與最小公倍數", "讀入兩個正整數，求出 GCD 與 LCM。", "用輾轉相除法更新 (a, b) 為 (b, a % b)，直到第二個數為 0。保留原值，再算 原 a / GCD × 原 b。"]
+      ["用平方根判斷質數", "輸入一個整數，依平方根決定要試到哪個因數，質數輸出 Yes、否則輸出 No。", "先排除小於 2 的值，再從 2 測到平方根（d <= n / d），包含剛好等於平方根的情形。", {
+        file: "hw05-1-prime",
+        input: "29",
+        output: "Yes",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    bool prime = n >= 2;
+    for (int d = 2; prime && d <= n / d; ++d) {
+        if (n % d == 0) prime = false;
+    }
+    std::cout << (prime ? "Yes\n" : "No\n");
+    return 0;
+}`
+      }],
+      ["質因數分解", "讀入一個大於 1 的正整數，將它拆成質因數相乘，重複因數要分別顯示。", "從 2 起試除，同一個因數能整除就繼續除。檢查完後若餘下的值大於 1，它也是一個因數。", {
+        file: "hw05-2-factor",
+        input: "360",
+        output: "2 * 2 * 2 * 3 * 3 * 5",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 2) return 1;
+    bool first = true;
+    for (int d = 2; d <= n / d; ++d) {
+        while (n % d == 0) {
+            if (!first) std::cout << " * ";
+            first = false;
+            std::cout << d;
+            n /= d;
+        }
+    }
+    if (n > 1) {
+        if (!first) std::cout << " * ";
+        std::cout << n;
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["兩個 int 相除保留小數", "輸入整數 a、b，b 不可為零，輸出帶小數的商。", "先檢查 b，再用 static_cast<double>(a) / b。用 1 和 2 測輸出是否保留 0.5。", {
+        file: "hw05-3-div",
+        input: "1 2",
+        output: "0.5",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int a, b;
+    if (!(std::cin >> a >> b) || b == 0) return 1;
+    std::cout << static_cast<double>(a) / b << '\n';
+    return 0;
+}`
+      }],
+      ["最大公因數與最小公倍數", "讀入兩個正整數，求出 GCD 與 LCM，以空白分隔輸出。", "用輾轉相除法更新 (a, b) 為 (b, a % b)，直到第二個數為 0。保留原值，再算 原 a / GCD × 原 b。", {
+        file: "hw05-4-gcdlcm",
+        input: "12 18",
+        output: "6 36",
+        code: String.raw`#include <iostream>
+
+int main() {
+    long long a, b;
+    if (!(std::cin >> a >> b) || a <= 0 || b <= 0) return 1;
+    long long x = a, y = b;
+    while (y != 0) {
+        long long r = x % y;
+        x = y;
+        y = r;
+    }
+    long long gcd = x;
+    long long lcm = (a / gcd) * b;
+    std::cout << gcd << ' ' << lcm << '\n';
+    return 0;
+}`
+      }]
     ]
   },
   {
     title: "第 6 週 · 拆位、質因數與累加", id: "2054108",
     items: [
-      ["圓面積", "輸入半徑，計算並顯示圓的面積。", "用 double 表示半徑與 π，面積為 π × r × r。"],
-      ["五位數回文", "判斷一個五位正整數從左讀與從右讀是否相同。", "可以逐位反轉再和原數比較，也可只比較最外兩組數字。"],
-      ["分解不大於 1000 的正整數", "列出質因數乘積，範圍限正整數 1 到 1000。", "試除時保留原始輸入以便輸出。1 沒有質因數，顯示方式依原課要求。"],
-      ["while 反轉整數各位", "用 while 逐位反轉並輸出整數。", "每輪從原值取末位，令結果乘 10 再加該位。自行測 0、尾端有 0 與負數。原題頁以正數示例。"],
-      ["階乘和", "輸入不大於 10 的 n，計算 1! 到 n! 的總和。", "一個變數累積階乘，另一個變數加上每輪的階乘。不必在每一輪從 1 重算。"]
+      ["圓面積", "輸入半徑，計算並顯示圓的面積（輸出至小數點後兩位）。", "用 double 表示半徑與 π，面積為 π × r × r。", {
+        file: "hw06-1-circle",
+        input: "10",
+        output: "314.16",
+        code: String.raw`#include <iomanip>
+#include <iostream>
+
+int main() {
+    constexpr double PI = 3.14159265358979323846;
+    double r;
+    if (!(std::cin >> r) || r < 0.0) return 1;
+    std::cout << std::fixed << std::setprecision(2) << (PI * r * r) << '\n';
+    return 0;
+}`
+      }],
+      ["五位數回文", "判斷一個五位正整數從左讀與從右讀是否相同，相同輸出 Yes、否則輸出 No。", "可以逐位反轉再和原數比較，也可拆出萬位與個位、千位與十位比對。", {
+        file: "hw06-2-pal5",
+        input: "12321",
+        output: "Yes",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    int orig = n, rev = 0;
+    while (n > 0) {
+        rev = rev * 10 + n % 10;
+        n /= 10;
+    }
+    std::cout << (orig == rev ? "Yes\n" : "No\n");
+    return 0;
+}`
+      }],
+      ["分解不大於 1000 的正整數", "列出質因數乘積，範圍限正整數 1 到 1000（例：60 = 2 * 2 * 3 * 5）。", "試除時保留原始輸入以便輸出；1 沒有質因數時直接印出 1。", {
+        file: "hw06-3-factor1000",
+        input: "60",
+        output: "60 = 2 * 2 * 3 * 5",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int orig;
+    if (!(std::cin >> orig) || orig < 1 || orig > 1000) return 1;
+    if (orig == 1) {
+        std::cout << "1\n";
+        return 0;
+    }
+    std::cout << orig << " = ";
+    int n = orig;
+    bool first = true;
+    for (int d = 2; d <= n / d; ++d) {
+        while (n % d == 0) {
+            if (!first) std::cout << " * ";
+            first = false;
+            std::cout << d;
+            n /= d;
+        }
+    }
+    if (n > 1) {
+        if (!first) std::cout << " * ";
+        std::cout << n;
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }],
+      ["while 反轉整數各位", "用 while 逐位反轉並輸出非負整數（前導零省略）。", "每輪從原值取末位，令結果乘 10 再加該位。", {
+        file: "hw06-4-rev",
+        input: "12040",
+        output: "4021",
+        code: String.raw`#include <iostream>
+
+int main() {
+    long long n;
+    if (!(std::cin >> n) || n < 0) return 1;
+    long long rev = 0;
+    while (n > 0) {
+        rev = rev * 10 + n % 10;
+        n /= 10;
+    }
+    std::cout << rev << '\n';
+    return 0;
+}`
+      }],
+      ["階乘和", "輸入不大於 10 的正整數 n，計算 1! 到 n! 的總和。", "一個變數累積階乘，另一個變數加上每輪的階乘，不必每輪從 1 重算。", {
+        file: "hw06-5-factsum",
+        input: "5",
+        output: "153",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 10) return 1;
+    long long fact = 1, sum = 0;
+    for (int i = 1; i <= n; ++i) {
+        fact *= i;
+        sum += fact;
+    }
+    std::cout << sum << '\n';
+    return 0;
+}`
+      }]
     ]
   },
   {
     title: "第 7 週 · 三角圖形與菱形", id: "2056977",
     items: [
-      ["分別輸出四種三角圖形", "輸入 1–10 的邊長。四個圖形依序是左對齊遞增、左對齊遞減、右對齊遞增、右對齊遞減，須分別顯示。", "以 0 為首列索引。遞增印 row + 1 個星號，遞減印 n - row 個；右對齊時先補 n - 星號數 個空格。"],
-      ["奇數寬度的菱形", "輸入為奇數時，印出對稱的星號菱形。原頁用寬度 5 示範。", "令中列索引為 n / 2。每列先算到中列的距離 d，印 d 個空格和 n - 2d 個星號。"]
+      ["分別輸出四種三角圖形", "輸入 1–10 的邊長。四個圖形依序是左對齊遞增、左對齊遞減、右對齊遞增、右對齊遞減，各以空行隔開。", "遞增印 row + 1 個星號，遞減印 n - row 個；右對齊時先補 n - 星號數 個空格。", {
+        file: "hw07-1-tri4",
+        input: "3",
+        output: "*\n**\n***\n\n***\n**\n*\n\n  *\n **\n***\n\n***\n **\n  *",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n > 10) return 1;
+    for (int r = 1; r <= n; ++r) {
+        for (int c = 0; c < r; ++c) std::cout << '*';
+        std::cout << '\n';
+    }
+    std::cout << '\n';
+    for (int r = n; r >= 1; --r) {
+        for (int c = 0; c < r; ++c) std::cout << '*';
+        std::cout << '\n';
+    }
+    std::cout << '\n';
+    for (int r = 1; r <= n; ++r) {
+        for (int s = 0; s < n - r; ++s) std::cout << ' ';
+        for (int c = 0; c < r; ++c) std::cout << '*';
+        std::cout << '\n';
+    }
+    std::cout << '\n';
+    for (int r = n; r >= 1; --r) {
+        for (int s = 0; s < n - r; ++s) std::cout << ' ';
+        for (int c = 0; c < r; ++c) std::cout << '*';
+        std::cout << '\n';
+    }
+    return 0;
+}`
+      }],
+      ["奇數寬度的菱形", "輸入為奇數 n 時，印出對稱的星號菱形（原頁用寬度 5 示範）。", "令中列索引 mid = n / 2。每列算到中列的距離 d = |row - mid|，印 d 個空格和 n - 2d 個星號。", {
+        file: "hw07-2-diamond",
+        input: "5",
+        output: "  *\n ***\n*****\n ***\n  *",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n) || n < 1 || n % 2 == 0) return 1;
+    int mid = n / 2;
+    for (int r = 0; r < n; ++r) {
+        int d = r >= mid ? r - mid : mid - r;
+        for (int s = 0; s < d; ++s) std::cout << ' ';
+        for (int c = 0; c < n - 2 * d; ++c) std::cout << '*';
+        std::cout << '\n';
+    }
+    return 0;
+}`
+      }]
     ]
   }
 ];
@@ -2135,19 +2486,173 @@ const classExercises = [
   {
     title: "10/12 課堂練習 · 質數", anchor: "prime",
     items: [
-      ["基礎質數判斷", "寫程式辨認一個數是否為質數。", "先定義小於 2 的結果。測試 2、4、9 和 11。"],
-      ["用開根號縮小搜尋", "研究如何在程式求平方根，並用結果改良質數判斷。", "若 n 有一對非平凡因數，較小者不大於 √n。用 49 驗證上界有包含 7。"]
+      ["基礎質數判斷", "寫程式辨認一個數是否為質數，質數輸出 Yes、否則輸出 No。", "先定義小於 2 的結果，再逐一測試 2 到 n - 1 能否整除。", {
+        file: "ex-1012-prime1",
+        input: "11",
+        output: "Yes",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    bool prime = n >= 2;
+    for (int d = 2; prime && d < n; ++d) {
+        if (n % d == 0) prime = false;
+    }
+    std::cout << (prime ? "Yes\n" : "No\n");
+    return 0;
+}`
+      }],
+      ["用開根號縮小搜尋", "用平方根縮小試除上限來改良質數判斷，質數輸出 Yes、否則輸出 No。", "若 n 有非平凡因數，較小者不大於 √n。用 d <= n / d 並以 49 驗證上界包含 7。", {
+        file: "ex-1012-prime2",
+        input: "49",
+        output: "No",
+        code: String.raw`#include <cmath>
+#include <iostream>
+
+int main() {
+    int n;
+    if (!(std::cin >> n)) return 1;
+    bool prime = n >= 2;
+    int limit = n >= 2 ? static_cast<int>(std::sqrt(static_cast<double>(n))) : 0;
+    for (int d = 2; prime && d <= limit; ++d) {
+        if (n % d == 0) prime = false;
+    }
+    std::cout << (prime ? "Yes\n" : "No\n");
+    return 0;
+}`
+      }]
     ]
   },
   {
-    title: "11/3 實習練習 · 五道綜合題", anchor: "nov03",
+    title: "11/3 實習練習 · 五道綜合題與門鈴計數", anchor: "nov03",
     items: [
-      ["位數次方和", "讀入正整數，將每一位提高到總位數次方後相加。與原值相等時輸出 Yes，否則輸出 No。", "先數位數，再用另一份原值逐位取出。小範圍可用整數重複相乘，並留意總和的型別。"],
-      ["三邊辨認三角形", "輸入已排序的三個正整數邊長。先判斷能否成三角形，再用兩短邊平方和與最長邊平方的比較區分鈍角、直角與銳角。", "a + b 必須大於 c。通過後才比較 a² + b² 與 c²，注意乘法前的型別。"],
-      ["比對彩券號碼", "讀入兩組各六個、不在組內重複的 1–49 整數。依交集個數查獎金。3、4、5、6 個對應 400、2000、50000、1000000，其餘為 0。", "掃描每個自選號，找到對應開獎號就計一次並離開內圈，再依命中數輸出。"],
-      ["BMI 截到一位小數", "讀入身高（公分）與體重（公斤）。身高換成公尺後，以體重除以身高平方，結果截斷至小數點後一位。", "先算數值，再截斷。單用 %.1f 會四捨五入，輸出之前要先處理截斷。"],
-      ["階梯折扣與總價", "輸入單價、冊數、折扣比例與起折冊次。從指定冊次起才套用折扣。最後把總價四捨五入成整數。", "原價冊數最多是實際購買量，折扣冊數不能是負數。先分開算兩段的金額，最後再取整。"],
-      ["門牌區間按門鈴計數（Teams 11/3 會議）", "門牌 0 到 100 號，輸入小孩人數與每人按門鈴的起訖區間，統計每個門牌被按的次數。", "開長度 101 並初始化為 0 的計數陣列，每讀一組區間 [L, R] 就把該範圍每一格加一。"]
+      ["位數次方和", "讀入正整數，將每一位提高到總位數次方後相加。與原值相等時輸出 Yes，否則輸出 No。", "先數位數，再用另一份原值逐位取出並以整數重複相乘累加。", {
+        file: "ex-1103-armstrong",
+        input: "153",
+        output: "Yes",
+        code: String.raw`#include <iostream>
+
+int main() {
+    long long n;
+    if (!(std::cin >> n) || n <= 0) return 1;
+    int digits = 0;
+    for (long long t = n; t > 0; t /= 10) ++digits;
+    long long sum = 0;
+    for (long long t = n; t > 0; t /= 10) {
+        long long d = t % 10, p = 1;
+        for (int i = 0; i < digits; ++i) p *= d;
+        sum += p;
+    }
+    std::cout << (sum == n ? "Yes\n" : "No\n");
+    return 0;
+}`
+      }],
+      ["三邊辨認三角形", "輸入已排序的三個正整數邊長（a ≤ b ≤ c），判斷無法構成三角形、鈍角、直角或銳角三角形。", "先檢驗 a + b <= c，通過後再以 long long 比較 a² + b² 與 c²。", {
+        file: "ex-1103-triangle",
+        input: "3 4 5",
+        output: "直角三角形",
+        code: String.raw`#include <iostream>
+
+int main() {
+    long long a, b, c;
+    if (!(std::cin >> a >> b >> c)) return 1;
+    if (a + b <= c) {
+        std::cout << "無法構成三角形\n";
+    } else if (a * a + b * b < c * c) {
+        std::cout << "鈍角三角形\n";
+    } else if (a * a + b * b == c * c) {
+        std::cout << "直角三角形\n";
+    } else {
+        std::cout << "銳角三角形\n";
+    }
+    return 0;
+}`
+      }],
+      ["比對彩券號碼", "讀入兩組各六個、組內無重複的 1–49 整數。依交集個數查獎金：3、4、5、6 個對應 400、2000、50000、1000000，其餘為 0。", "掃描每個自選號，找到對應開獎號就計一次並離開內圈，再依命中數查表輸出。", {
+        file: "ex-1103-lottery",
+        input: "1 2 3 4 5 6\n1 3 5 11 13 6",
+        output: "2000",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int pick[6], draw[6];
+    for (int i = 0; i < 6; ++i) std::cin >> pick[i];
+    for (int i = 0; i < 6; ++i) std::cin >> draw[i];
+    int match = 0;
+    for (int i = 0; i < 6; ++i) {
+        for (int j = 0; j < 6; ++j) {
+            if (pick[i] == draw[j]) { ++match; break; }
+        }
+    }
+    int prize[7] = {0, 0, 0, 400, 2000, 50000, 1000000};
+    std::cout << prize[match] << '\n';
+    return 0;
+}`
+      }],
+      ["BMI 截到一位小數", "讀入身高（公分）與體重（公斤）。身高換成公尺後算 BMI，截斷至小數點後一位輸出。", "先乘 10 轉成整數截去餘數，再拆成整數與十分位印出，避免四捨五入。", {
+        file: "ex-1103-bmi",
+        input: "155 52",
+        output: "BMI = 21.6",
+        code: String.raw`#include <iostream>
+
+int main() {
+    double cm, kg;
+    if (!(std::cin >> cm >> kg) || cm <= 0.0) return 1;
+    double m = cm / 100.0;
+    double bmi = kg / (m * m);
+    long long scaled = static_cast<long long>(bmi * 10.0 + 1e-9);
+    std::cout << "BMI = " << (scaled / 10) << '.' << (scaled % 10) << '\n';
+    return 0;
+}`
+      }],
+      ["階梯折扣與總價", "輸入單價 p、冊數 n、折扣 r 與起折冊次 d。前 d - 1 本原價，第 d 本起打折，總價四捨五入取整數。", "原價冊數最多為實際購買量，折扣冊數不可為負；最後以 std::llround 四捨五入。", {
+        file: "ex-1103-discount",
+        input: "100 10 0.2 8",
+        output: "940",
+        code: String.raw`#include <cmath>
+#include <iostream>
+
+int main() {
+    long long p, n, d;
+    double r;
+    if (!(std::cin >> p >> n >> r >> d)) return 1;
+    long long full_cnt = d - 1 < n ? (d > 1 ? d - 1 : 0) : n;
+    long long disc_cnt = n - full_cnt;
+    double total = static_cast<double>(full_cnt * p) + static_cast<double>(disc_cnt * p) * (1.0 - r);
+    std::cout << std::llround(total) << '\n';
+    return 0;
+}`
+      }],
+      ["門牌區間按門鈴計數（Teams 11/3 會議）", "門牌 0 到 100 號，輸入小孩人數與每人按門鈴的起訖區間 [L, R]，輸出被按過至少一次的門牌與次數（門牌:次數）。", "開長度 101 並初始化為 0 的計數陣列，每讀一組區間就把該範圍每一格加一。", {
+        file: "ex-1103-doorbell",
+        input: "2\n1 3\n2 4",
+        output: "1:1 2:2 3:2 4:1",
+        code: String.raw`#include <iostream>
+
+int main() {
+    int kids;
+    if (!(std::cin >> kids) || kids < 0) return 1;
+    int rings[101] = {};
+    for (int i = 0; i < kids; ++i) {
+        int lo, hi;
+        if (!(std::cin >> lo >> hi)) return 1;
+        if (lo < 0) lo = 0;
+        if (hi > 100) hi = 100;
+        for (int h = lo; h <= hi; ++h) ++rings[h];
+    }
+    bool first = true;
+    for (int h = 0; h <= 100; ++h) {
+        if (rings[h] > 0) {
+            if (!first) std::cout << ' ';
+            first = false;
+            std::cout << h << ':' << rings[h];
+        }
+    }
+    std::cout << '\n';
+    return 0;
+}`
+      }]
     ]
   }
 ];
@@ -3479,16 +3984,27 @@ function renderClassLibrary() {
   }
   updateFinalHwStatus();
 
-  const midHwHead = element("h3", "期中前作業 · 第 1–7 週與 10/19 小考", "section-subhead");
+  const midHwStatus = element("span", "", "badge");
+  midHwStatus.setAttribute("role", "status");
+  const midHwKeys = [];
+  function updateMidHwStatus() {
+    const done = midHwKeys.filter(k => read(k) === "true").length;
+    midHwStatus.textContent = "已會寫 " + done + " / " + midHwKeys.length + " 題";
+  }
+  const midHwBar = element("div", undefined, "subhead-row");
+  const midHwHead = element("h3", "期中前作業 · 第 1–7 週與 10/19 小考");
   midHwHead.id = "homework-midterm";
-  homework.append(midHwHead);
+  midHwBar.append(midHwHead, midHwStatus);
+  homework.append(midHwBar);
   for (const group of classHomework) {
     const sources = [courseLink("查看 iClass 作業原文", "learning-activity#/" + group.id)];
     if (group.quiz) {
       sources.push(courseLink("查看 10/19 小考原文", "learning-activity#/" + group.quiz));
     }
-    homework.append(renderClassQuestions(group, "homework-" + group.id, sources));
+    homework.append(renderClassQuestions(group, "homework-" + group.id, sources,
+      { trackKeys: midHwKeys, onToggle: updateMidHwStatus }));
   }
+  updateMidHwStatus();
 
   const exercises = document.getElementById("class-exercise-library");
   const teamsStatus = element("span", "", "badge");
@@ -3510,13 +4026,24 @@ function renderClassLibrary() {
   }
   updateTeamsStatus();
 
-  const midExHead = element("h3", "iClass 期中前練習公告（10/12、11/3）", "section-subhead");
+  const midExStatus = element("span", "", "badge");
+  midExStatus.setAttribute("role", "status");
+  const midExKeys = [];
+  function updateMidExStatus() {
+    const done = midExKeys.filter(k => read(k) === "true").length;
+    midExStatus.textContent = "已會寫 " + done + " / " + midExKeys.length + " 題";
+  }
+  const midExBar = element("div", undefined, "subhead-row");
+  const midExHead = element("h3", "iClass 期中前練習公告（10/12、11/3）");
   midExHead.id = "midterm-exercises";
-  exercises.append(midExHead);
+  midExBar.append(midExHead, midExStatus);
+  exercises.append(midExBar);
   for (const group of classExercises) {
     exercises.append(renderClassQuestions(group, "class-exercises-" + group.anchor,
-      [courseLink("查看 iClass 公告原文", "bulletin")]));
+      [courseLink("查看 iClass 公告原文", "bulletin")],
+      { trackKeys: midExKeys, onToggle: updateMidExStatus }));
   }
+  updateMidExStatus();
 }
 
 function renderClassQuestions(group, id, sources, options = {}) {
