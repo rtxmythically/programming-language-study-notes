@@ -571,11 +571,13 @@ footer { color: var(--muted); font-size: 13px; }
         </table>
       </div>
       <details class="source-notes" id="final-cheatsheet">
-        <summary>考前觀念速查 · #define、const、void 與 int、'\0'、malloc 公式</summary>
+        <summary>考前觀念速查 · #define、* 與 &amp;、while 翻遞迴、int 雙 return、strstr、struct、malloc 公式</summary>
         <ul>
           <li><strong><code>#define</code> vs. <code>const</code>／<code>constexpr</code></strong>：<code>#define MAX 100</code> 在編譯前直接做文字取代，行尾絕不可加分號；C++ 自己寫常數建議用 <code>const int MAX = 100;</code> 或 <code>constexpr int MAX = 100;</code>。<code>const char *str</code> 表示只讀不改字串內容，仍可移動指標 <code>str++</code>。</li>
-          <li><strong><code>void</code> vs. <code>int</code> 與 <code>return</code></strong>：<code>void</code> 函式只做事不回傳值，結束寫 <code>return;</code>，呼叫時獨立一行不可放進 <code>cout &lt;&lt;</code>；<code>int</code>／<code>long long</code> 函式必須 <code>return 數值;</code>（加法遞迴基底通常回傳 <code>0</code>，乘法遞迴基底回傳 <code>1</code>）。</li>
-          <li><strong>字元陣列結尾 <code>'\0'</code> 與整數陣列長度</strong>：<code>cin &gt;&gt; s</code> 會自動補 <code>'\0'</code>，但手寫迴圈組出的字元陣列最後一定要手動補 <code>c[k] = '\0';</code>（注意是單等號 <code>=</code> 不是 <code>==</code>）。整數陣列沒有結束符號，必須靠長度 <code>n</code> 停止，且索引從 <code>0</code> 開始所以結束條件為 <code>i &gt;= n</code>。</li>
+          <li><strong><code>*</code> 的三種意思與 <code>&amp;</code>／<code>.</code>／<code>-&gt;</code></strong>：在型別旁宣告（<code>int *p</code>、<code>int* comp(...)</code>）代表存放位址的指標；在變數前操作（<code>*p</code>）代表取值；在兩數之間才是乘法。傳位址給指標參數加 <code>&amp;</code>。<code>struct</code> 變數用 <code>.</code>、結構指標用 <code>-&gt;</code>；若用 <code>malloc</code> 配置 <code>struct</code>，內部字串欄位必須用 <code>char name[]</code>，不可用 <code>string</code>。</li>
+          <li><strong><code>void</code> vs. <code>int</code> 與「兩條 <code>return</code>」</strong>：<code>void</code> 函式只做事不回傳值，煞車寫 <code>return;</code>，呼叫獨立一行不可放進 <code>cout &lt;&lt;</code>；<code>int</code>／<code>long long</code> 遞迴必有「底層 <code>return 答案;</code>」與「呼叫那行前面的 <code>return</code>」（如 <code>return a % 10 + add(a / 10);</code>、<code>return gcd(b, a % b);</code>）。題目要求用遞迴若改用迴圈會扣一半。</li>
+          <li><strong><code>while</code> 迴圈四步翻 <code>void</code> 遞迴</strong>：會變動的變數全搬到參數列（初始值由 <code>main</code> 傳）→ <code>while</code> 條件取反加 <code>return;</code> 煞車 → 迴圈內容照抄 → 尾端呼叫自己。遞迴括號裡永遠寫 <code>i - 1</code> 或 <code>i + 1</code>，絕不可寫 <code>i--</code> 或 <code>i++</code>（後置運算會傳入舊值導致無窮遞迴）。</li>
+          <li><strong>字元陣列結尾 <code>'\0'</code> 與 <code>strstr</code> 防呆</strong>：手寫迴圈組出的字元陣列最後必補 <code>c[k] = '\0';</code>（單等號 <code>=</code>）；整數陣列沒有結束符號，須靠 <code>i &gt;= n</code> 停止。<code>strstr</code> 只接受 <code>char</code> 陣列，找不到時回傳 <code>NULL</code>（不可直接輸出 <code>NULL</code> 會當機，必先判斷 <code>if (p1 == NULL || p2 == NULL)</code>），跳過 <code>[st]</code> 須由 <code>p1 + 4</code> 走到 <code>&lt; p2</code>。</li>
           <li><strong><code>malloc</code> 填空公式</strong>：<code>型別 *名稱 = (型別 *)malloc(格數 * sizeof(型別));</code>。字串長度 <code>n</code> 一定要配 <code>n + 1</code> 格；借完之後 <code>a[i]</code> 用法與普通陣列完全相同，結束前呼叫 <code>free(名稱)</code>。</li>
         </ul>
       </details>
@@ -1202,14 +1204,14 @@ int main() {
   {
     title: "第 15 週（12/28 23:59 截止）· swap、遞迴全排列與子集合", id: "2081367",
     items: [
-      ["無全域變數的 void swap", "設計 void swap(...) 在函式內交換兩變數，在 main 初始化呼叫後輸出，禁止使用全域變數或直接在 main 交換。", "傳入兩個指標位址（或 C++ 參考 int &），在函式內部互換呼叫端變數，不依賴全域變數。", {
+      ["無全域變數的 void swap", "設計 void swap(...) 在函式內交換兩變數，在 main 初始化呼叫後輸出，禁止使用全域變數或直接在 main 交換。", "傳入兩個指標位址 &x, &y 給 void swap(int *a, int *b)，在函式內部互換呼叫端變數，不依賴全域變數且不會與 std::swap 衝突。", {
         file: "hw15-1-swap",
         input: "10 20",
         output: "20 10",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void mySwap(int *a, int *b) {
+void swap(int *a, int *b) {
     int temp = *a;
     *a = *b;
     *b = temp;
@@ -1218,7 +1220,7 @@ void mySwap(int *a, int *b) {
 int main() {
     int x, y;
     cin >> x >> y;
-    mySwap(&x, &y);
+    swap(&x, &y);
     cout << x << " " << y << '\n';
     return 0;
 }`
@@ -1230,7 +1232,7 @@ int main() {
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void permute(char s[], int pos, int len) {
+void permute(string &s, int pos, int len) {
     if (pos == len) {
         cout << s << " ";
         return;
@@ -1243,35 +1245,34 @@ void permute(char s[], int pos, int len) {
 }
 
 int main() {
-    char s[32];
+    string s;
     cin >> s;
-    permute(s, 0, strlen(s));
+    permute(s, 0, s.size());
     cout << '\n';
     return 0;
 }`
       }],
-      ["遞迴輸出所有子集合（Power Set）", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有子集合，空集合印 NULL，各組以空白分隔（例：XYZ 共八組）。", "對每個字元兩條路：放入 buf（depth + 1）往下遞迴，或不放（depth 不變）往下遞迴；idx == len 時印出。", {
+      ["遞迴輸出所有子集合（Power Set）", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有子集合，空集合印 NULL，各組以空白分隔（例：XYZ 共八組）。", "對每個字元兩條路：選取（cur + s[idx]）與不選（cur），idx == len 時若 cur 為空印 NULL。", {
         file: "hw15-3-powerset",
         input: "XYZ",
         output: "XYZ XY XZ X YZ Y Z NULL",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void subsets(char s[], int idx, int len, char buf[], int depth) {
+void subsets(string s, int len, int idx, string cur) {
     if (idx == len) {
-        buf[depth] = '\0';
-        cout << (depth == 0 ? "NULL" : buf) << " ";
+        if (cur == "") cout << "NULL ";
+        else cout << cur << " ";
         return;
     }
-    buf[depth] = s[idx];
-    subsets(s, idx + 1, len, buf, depth + 1);
-    subsets(s, idx + 1, len, buf, depth);
+    subsets(s, len, idx + 1, cur + s[idx]);
+    subsets(s, len, idx + 1, cur);
 }
 
 int main() {
-    char s[32], buf[32];
+    string s;
     cin >> s;
-    subsets(s, 0, strlen(s), buf, 0);
+    subsets(s, s.size(), 0, "");
     cout << '\n';
     return 0;
 }`
@@ -2170,28 +2171,26 @@ int main() {
     return 0;
 }`
       }],
-      ["遞迴函式 void PowerCalc 計算次方", "設計 void 回傳的遞迴函式計算 X 的 n 次方，X 與 n 由使用者輸入。", "因回傳型別是 void，傳入結果參考 long long &ans（或指標 *ans），基底設為 1 後逐層乘 X。", {
+      ["遞迴函式 void PowerCalc 計算次方", "設計 void 回傳的遞迴函式計算 X 的 n 次方，X 與 n 由使用者輸入。", "套用 while 翻 void 遞迴口訣：把累積答案 ans 當參數（main 傳 1），n == 0 時印出並 return;，否則呼叫 PowerCalc(x, n - 1, ans * x)。", {
         file: "tm-1221-power",
         input: "2 10",
         output: "1024",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void PowerCalc(long long x, int n, long long &ans) {
+void PowerCalc(long long x, int n, long long ans) {
     if (n == 0) {
-        ans = 1;
+        cout << ans << '\n';
         return;
     }
-    PowerCalc(x, n - 1, ans);
-    ans *= x;
+    PowerCalc(x, n - 1, ans * x);
 }
 
 int main() {
-    long long x, ans = 1;
+    long long x;
     int n;
     cin >> x >> n;
-    PowerCalc(x, n, ans);
-    cout << ans << '\n';
+    PowerCalc(x, n, 1);
     return 0;
 }`
       }],
