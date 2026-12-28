@@ -1078,48 +1078,25 @@ int main(void) {
         code: String.raw`#include <stdio.h>
 #include <stdlib.h>
 
-struct Item {
-    char ch;
-    int count;
-};
-
 int main(void) {
     int n;
-    if (scanf("%d", &n) != 1 || n < 1 || n > 1000) return 1;
+    if (scanf("%d", &n) != 1 || n < 1) return 1;
     char *s = malloc((size_t)(n + 1));
     if (!s) return 1;
-    if (scanf("%1000s", s) != 1) {
-        free(s);
-        return 1;
+    if (scanf("%s", s) != 1) { free(s); return 1; }
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    struct Item list[256];
-    int unique = 0;
-    for (int i = 0; i < n && s[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == s[i]) {
-                found = j;
-                break;
-            }
-        }
-        if (found >= 0) {
-            ++list[found].count;
-        } else {
-            list[unique].ch = s[i];
-            list[unique].count = 1;
-            ++unique;
-        }
-    }
-    for (int i = 0; i < unique - 1; ++i) {
-        for (int j = 0; j < unique - 1 - i; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                struct Item tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                putchar(s[i]);
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) putchar(list[i].ch);
     putchar('\n');
     free(s);
     return 0;
@@ -1196,48 +1173,25 @@ int main(void) {
         code: String.raw`#include <stdio.h>
 #include <stdlib.h>
 
-struct Item {
-    char ch;
-    int count;
-};
-
 int main(void) {
     int n;
-    if (scanf("%d", &n) != 1 || n < 1 || n > 1000) return 1;
+    if (scanf("%d", &n) != 1 || n < 1) return 1;
     char *s = malloc((size_t)(n + 1));
     if (!s) return 1;
-    if (scanf("%1000s", s) != 1) {
-        free(s);
-        return 1;
+    if (scanf("%s", s) != 1) { free(s); return 1; }
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    struct Item list[256];
-    int unique = 0;
-    for (int i = 0; i < n && s[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == s[i]) {
-                found = j;
-                break;
-            }
-        }
-        if (found >= 0) {
-            ++list[found].count;
-        } else {
-            list[unique].ch = s[i];
-            list[unique].count = 1;
-            ++unique;
-        }
-    }
-    for (int i = 0; i < unique - 1; ++i) {
-        for (int j = 0; j < unique - 1 - i; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                struct Item tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                putchar(s[i]);
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) putchar(list[i].ch);
     putchar('\n');
     free(s);
     return 0;
@@ -2357,45 +2311,25 @@ int main(void) {
         code: String.raw`#include <stdio.h>
 #include <stdlib.h>
 
-struct Item {
-    char ch;
-    int count;
-};
-
 int main(void) {
     int n;
-    if (scanf("%d", &n) != 1 || n < 1 || n > 1000) return 1;
+    if (scanf("%d", &n) != 1 || n < 1) return 1;
     char *s = malloc((size_t)(n + 1));
     if (!s) return 1;
-    if (scanf("%1000s", s) != 1) {
-        free(s);
-        return 1;
+    if (scanf("%s", s) != 1) { free(s); return 1; }
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    struct Item list[256];
-    int unique = 0;
-    for (int i = 0; i < n && s[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == s[i]) { found = j; break; }
-        }
-        if (found >= 0) {
-            ++list[found].count;
-        } else {
-            list[unique].ch = s[i];
-            list[unique].count = 1;
-            ++unique;
-        }
-    }
-    for (int i = 0; i < unique - 1; ++i) {
-        for (int j = 0; j < unique - 1 - i; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                struct Item tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                putchar(s[i]);
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) putchar(list[i].ch);
     putchar('\n');
     free(s);
     return 0;
@@ -3724,56 +3658,27 @@ int main(void) {
     code: String.raw`#include <stdio.h>
 #include <stdlib.h>
 
-struct Entry {
-    char ch;
-    int count;
-};
-
 int main(void) {
     int n;
-    if (scanf("%d", &n) != 1 || n < 1 || n > 200) return 1;
-    char *text = malloc((size_t)(n + 1));
-    struct Entry *list = malloc((size_t)n * sizeof(struct Entry));
-    if (!text || !list) {
-        free(text);
-        free(list);
-        return 1;
+    if (scanf("%d", &n) != 1 || n < 1) return 1;
+    char *s = malloc((size_t)(n + 1));
+    if (!s) return 1;
+    if (scanf("%s", s) != 1) { free(s); return 1; }
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    if (scanf("%200s", text) != 1) {
-        free(text);
-        free(list);
-        return 1;
-    }
-    int unique = 0;
-    for (int i = 0; i < n && text[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == text[i]) {
-                found = j;
-                break;
-            }
-        }
-        if (found >= 0) {
-            ++list[found].count;
-        } else {
-            list[unique].ch = text[i];
-            list[unique].count = 1;
-            ++unique;
-        }
-    }
-    for (int pass = 0; pass < unique - 1; ++pass) {
-        for (int j = 0; j < unique - 1 - pass; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                struct Entry tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                putchar(s[i]);
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) putchar(list[i].ch);
     putchar('\n');
-    free(list);
-    free(text);
+    free(s);
     return 0;
 }`
   },
@@ -4281,6 +4186,18 @@ function explainWalkthroughLine(t, lines, idx) {
   if (/^if\s*\(d > n \/ d\)\s*return true;$/.test(t)) return "遞迴基底條件：除數已超過 √n 仍無因數，確認 n 為質數並回傳 true。";
   if (/^if\s*\(n % d == 0\)\s*return false;$/.test(t)) return "找到整除因數 d，確認不是質數，立刻回傳 false。";
 
+  if (/int cnt\[256\] = \{0\};/.test(t)) return "開 256 格陣列並全歸零，直接以字元的 ASCII 編碼當索引來統計出現次數。";
+  if (/cnt\[.*\]\+\+;/.test(t)) return "把目前字元對應的計數格加 1（轉 unsigned char 避免負值索引）。";
+  if (/for\s*\(int k = n; k >= 1; k--\)/.test(t)) return "外層從最大可能次數 n 倒數到 1，由多到少依序找出對應頻率的字元（免寫排序）。";
+  if (/cnt\[.*\] == k/.test(t)) return "如果這個字元剛好出現 k 次，就立刻印出並歸零；因為從左到右掃原字串，同次數會自動保持原順序。";
+  if (/cnt\[.*\] = 0;/.test(t)) return "印出後立刻把該字元次數清為 0，避免後面再遇到同字元時重複輸出。";
+  if (/swap\(s\[pos\], s\[i\]\)/.test(t)) {
+    if (prev.includes("permute")) return "回溯還原：遞迴返回後把剛才對調的字元換回原位，再試下一個候選字元。";
+    return "用內建 swap 把候選字元 s[i] 換到目前位置 s[pos]，準備遞迴排剩下位置。";
+  }
+  if (/swap\(a\[i\], b\[i\]\)/.test(t)) return "直接交換兩字串在第 i 格的字元（含結尾 '\\0'）。";
+  if (/^for\s*\(int (i|r|c|j) = 0; (i|r|c|j) < (n|size|2|3|4|5); (i|r|c|j)\+\+\)\s*cin >> /.test(t)) return "以迴圈依序從標準輸入讀取陣列元素。";
+  if (/^for\s*\(int (i|r|c|j) = 0; (i|r|c|j) < (n|size|2|3|4|5); (i|r|c|j)\+\+\)\s*cout << /.test(t)) return "以迴圈依序把陣列元素輸出到螢幕。";
   if (/swap_ch|swap_char/.test(t)) {
     if (prev.includes("permute")) return "回溯還原：遞迴返回後把剛才對調的字元換回原位，再試下一個候選字元。";
     return "將候選字元 s[i] 換到目前固定位置 s[pos]，準備遞迴排列剩餘字元。";

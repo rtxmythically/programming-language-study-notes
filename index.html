@@ -576,7 +576,7 @@ footer { color: var(--muted); font-size: 13px; }
           <li><strong><code>#define</code> vs. <code>const</code>／<code>constexpr</code></strong>：<code>#define MAX 100</code> 在編譯前直接做文字取代，行尾絕不可加分號；C++ 自己寫常數建議用 <code>const int MAX = 100;</code> 或 <code>constexpr int MAX = 100;</code>。<code>const char *str</code> 表示只讀不改字串內容，仍可移動指標 <code>str++</code>。</li>
           <li><strong><code>void</code> vs. <code>int</code> 與 <code>return</code></strong>：<code>void</code> 函式只做事不回傳值，結束寫 <code>return;</code>，呼叫時獨立一行不可放進 <code>cout &lt;&lt;</code>；<code>int</code>／<code>long long</code> 函式必須 <code>return 數值;</code>（加法遞迴基底通常回傳 <code>0</code>，乘法遞迴基底回傳 <code>1</code>）。</li>
           <li><strong>字元陣列結尾 <code>'\0'</code> 與整數陣列長度</strong>：<code>cin &gt;&gt; s</code> 會自動補 <code>'\0'</code>，但手寫迴圈組出的字元陣列最後一定要手動補 <code>c[k] = '\0';</code>（注意是單等號 <code>=</code> 不是 <code>==</code>）。整數陣列沒有結束符號，必須靠長度 <code>n</code> 停止，且索引從 <code>0</code> 開始所以結束條件為 <code>i &gt;= n</code>。</li>
-          <li><strong><code>malloc</code> 填空公式</strong>：<code>型別 *名稱 = static_cast&lt;型別 *&gt;(malloc(格數 * sizeof(型別)));</code>（或簡寫 <code>(型別 *)malloc(...)</code>）。字串長度 <code>n</code> 一定要配 <code>n + 1</code> 格；借完之後 <code>a[i]</code> 用法與普通陣列完全相同，結束前呼叫 <code>free(名稱)</code>。</li>
+          <li><strong><code>malloc</code> 填空公式</strong>：<code>型別 *名稱 = (型別 *)malloc(格數 * sizeof(型別));</code>。字串長度 <code>n</code> 一定要配 <code>n + 1</code> 格；借完之後 <code>a[i]</code> 用法與普通陣列完全相同，結束前呼叫 <code>free(名稱)</code>。</li>
         </ul>
       </details>
     </section>
@@ -885,7 +885,7 @@ const finalHomework = [
   {
     title: "第 10 週 · 手寫字串串接與分割（不可使用字串函式庫）", id: "2065352",
     items: [
-      ["手寫串接兩字串", "限不使用字串函式庫。讀入兩個長度不超過 50 的字串，手寫將兩者串接存進第三個字元陣列後輸出。", "先逐字複製第一段到目標陣列，記錄寫入位置，再從該位置接續複製第二段，最後一定要手動補上 '\\0'。", {
+      ["手寫串接兩字串", "限不使用字串函式庫。讀入兩個長度不超過 50 的字串，手寫將兩者串接存進第三個字元陣列後輸出。", "先逐字複製第一段到 c，再接續複製第二段，最後手動補上 c[k] = '\\0'。", {
         file: "hw10-1-concat",
         input: "TKU\nCSIE",
         output: "TKUCSIE",
@@ -894,16 +894,16 @@ using namespace std;
 
 int main() {
     char a[51], b[51], c[101];
-    if (!(cin >> setw(51) >> a >> setw(51) >> b)) return 1;
+    cin >> a >> b;
     int k = 0;
-    for (int i = 0; a[i] != '\0'; ++i) c[k++] = a[i];
-    for (int i = 0; b[i] != '\0'; ++i) c[k++] = b[i];
+    for (int i = 0; a[i] != '\0'; i++) c[k++] = a[i];
+    for (int i = 0; b[i] != '\0'; i++) c[k++] = b[i];
     c[k] = '\0';
     cout << c << '\n';
     return 0;
 }`
       }],
-      ["依逗號分割並逐行顯示", "限不使用字串函式庫。讀入至少含一個逗號的字串，依逗號切分後逐行印出，不需另外儲存分割結果。", "逐一掃描字元直到 '\\0'：遇見逗號就輸出換行，否則印出該字元；迴圈結束後補一個結尾換行。", {
+      ["依逗號分割並逐行顯示", "限不使用字串函式庫。讀入至少含一個逗號的字串，依逗號切分後逐行印出，不需另外儲存分割結果。", "逐字掃描直到 '\\0'：遇到逗號就換行，否則印出該字元。", {
         file: "hw10-2-split",
         input: "Hi,TKU,CSIE",
         output: "Hi\nTKU\nCSIE",
@@ -912,8 +912,8 @@ using namespace std;
 
 int main() {
     char s[201];
-    if (!(cin >> setw(201) >> s)) return 1;
-    for (int i = 0; s[i] != '\0'; ++i) {
+    cin >> s;
+    for (int i = 0; s[i] != '\0'; i++) {
         if (s[i] == ',') cout << '\n';
         else cout << s[i];
     }
@@ -926,24 +926,23 @@ int main() {
   {
     title: "第 11 週 · 純遞迴四題（禁任何迴圈，N ≤ 20）", id: "2068786",
     items: [
-      ["遞迴輸出 1 到 N", "不可使用 for、while。輸入正整數 N，遞迴由小到大輸出 1 到 N。", "從 cur = 1 遞迴推進到 N，超過 N 就 return；印出時控制數字間空白。", {
+      ["遞迴輸出 1 到 N", "不可使用 for、while。輸入正整數 N，遞迴由小到大輸出 1 到 N。", "從 cur = 1 遞迴印到 N，超過 N 就 return。", {
         file: "hw11-1-print1n",
         input: "5",
         output: "1 2 3 4 5",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void print_range(int cur, int n) {
+void printNum(int cur, int n) {
     if (cur > n) return;
-    if (cur > 1) cout << ' ';
-    cout << cur;
-    print_range(cur + 1, n);
+    cout << cur << " ";
+    printNum(cur + 1, n);
 }
 
 int main() {
     int n;
-    if (!(cin >> n)) return 1;
-    print_range(1, n);
+    cin >> n;
+    printNum(1, n);
     cout << '\n';
     return 0;
 }`
@@ -955,64 +954,62 @@ int main() {
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int sum_to_n(int n) {
+int sum(int n) {
     if (n <= 0) return 0;
-    return n + sum_to_n(n - 1);
+    return n + sum(n - 1);
 }
 
 int main() {
     int n;
-    if (!(cin >> n)) return 1;
-    cout << sum_to_n(n) << '\n';
+    cin >> n;
+    cout << sum(n) << '\n';
     return 0;
 }`
       }],
-      ["遞迴求階乘 N!", "不可使用迴圈。輸入 N（不大於 20），遞迴計算 N!。", "20! 會超過 32 位元 int，改用 long long 回傳，基底 n <= 1 回傳 1。", {
+      ["遞迴求階乘 N!", "不可使用迴圈。輸入 N（不大於 20），遞迴計算 N!。", "20! 會超過 int，回傳型別用 long long，基底 n <= 1 回傳 1。", {
         file: "hw11-3-fact",
         input: "4",
         output: "24",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long factorial(int n) {
+long long fact(int n) {
     if (n <= 1) return 1;
-    return static_cast<long long>(n) * factorial(n - 1);
+    return (long long)n * fact(n - 1);
 }
 
 int main() {
     int n;
-    if (!(cin >> n) || n < 0) return 1;
-    cout << factorial(n) << '\n';
+    cin >> n;
+    cout << fact(n) << '\n';
     return 0;
 }`
       }],
-      ["遞迴在排序陣列找目標位置", "不可使用迴圈。依序輸入筆數 N、N 個遞增正整數與目標 M，遞迴尋找 M；存在輸出從 1 起算的位置，不存在輸出 -1。", "連讀陣列也用遞迴 read_arr 取代迴圈；搜尋可用遞迴線性掃描或二元搜尋，找到索引 idx 時回傳 idx + 1。", {
+      ["遞迴在排序陣列找目標位置", "不可使用迴圈。依序輸入筆數 N、N 個遞增正整數與目標 M，遞迴尋找 M；存在輸出從 1 起算的位置，不存在輸出 -1。", "連讀陣列也用遞迴 readArr；搜尋索引從 0 開始，結束條件是 i >= n，找到回傳 i + 1。", {
         file: "hw11-4-search",
         input: "5\n2 5 8 11 14\n11",
         output: "4",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void read_arr(int arr[], int i, int n) {
+void readArr(int arr[], int i, int n) {
     if (i >= n) return;
     cin >> arr[i];
-    read_arr(arr, i + 1, n);
+    readArr(arr, i + 1, n);
 }
 
-int find_pos(const int arr[], int target, int lo, int hi) {
-    if (lo > hi) return -1;
-    int mid = lo + (hi - lo) / 2;
-    if (arr[mid] == target) return mid + 1;
-    if (arr[mid] > target) return find_pos(arr, target, lo, mid - 1);
-    return find_pos(arr, target, mid + 1, hi);
+int findPos(int arr[], int i, int n, int target) {
+    if (i >= n) return -1;
+    if (arr[i] == target) return i + 1;
+    return findPos(arr, i + 1, n, target);
 }
 
 int main() {
     int n, m, arr[100];
-    if (!(cin >> n) || n < 1 || n > 100) return 1;
-    read_arr(arr, 0, n);
-    if (!(cin >> m)) return 1;
-    cout << find_pos(arr, m, 0, n - 1) << '\n';
+    cin >> n;
+    readArr(arr, 0, n);
+    cin >> m;
+    cout << findPos(arr, 0, n, m) << '\n';
     return 0;
 }`
       }]
@@ -1021,7 +1018,7 @@ int main() {
   {
     title: "第 12 週 · 指標實作三題", id: "2071935",
     items: [
-      ["指標版 myStrlen", "撰寫接收 const char *str 的函式，透過指標逐格檢查直到 '\\0'，回傳不含結尾字元的長度，並測試 \"Hello\"。", "設整數計數器 len = 0，在 while (*str != '\\0') 內做 len++ 與 str++，最後回傳 len。", {
+      ["指標版 myStrlen", "撰寫接收 const char *str 的函式，透過指標逐格檢查直到 '\\0'，回傳不含結尾字元的長度，並測試 \"Hello\"。", "在 while (*str != '\\0') 內做 len++ 與 str++，最後回傳 len。", {
         file: "hw12-1-mystrlen",
         input: "",
         output: "5",
@@ -1031,19 +1028,19 @@ using namespace std;
 int myStrlen(const char *str) {
     int len = 0;
     while (*str != '\0') {
-        ++len;
-        ++str;
+        len++;
+        str++;
     }
     return len;
 }
 
 int main() {
-    char text[] = "Hello";
-    cout << myStrlen(text) << '\n';
+    char s[] = "Hello";
+    cout << myStrlen(s) << '\n';
     return 0;
 }`
       }],
-      ["純指標走訪陣列求和", "在 main 宣告五格陣列 {2, 4, 6, 8, 10}，只能用指標移動（p++ 或 *(p + i)，禁 arr[i]）算出元素總和。", "整數陣列沒有結束符號，需靠長度 5 或結束位址 arr + 5 停止，每輪累加 *p 並遞增 p。", {
+      ["純指標走訪陣列求和", "在 main 宣告五格陣列 {2, 4, 6, 8, 10}，只能用指標移動（p++ 或 *(p + i)，禁 arr[i]）算出元素總和。", "整數陣列沒有 '\\0'，靠長度 5 停止，每輪累加 *p 並移動 p++。", {
         file: "hw12-2-ptrsum",
         input: "",
         output: "30",
@@ -1052,22 +1049,23 @@ using namespace std;
 
 int main() {
     int arr[5] = {2, 4, 6, 8, 10};
-    int sum = 0;
-    for (int *p = arr; p < arr + 5; ++p) {
+    int *p = arr, sum = 0;
+    for (int i = 0; i < 5; i++) {
         sum += *p;
+        p++;
     }
     cout << sum << '\n';
     return 0;
 }`
       }],
-      ["指標版 swap 交換兩整數", "撰寫接收兩個 int* 的 swap 函式，將 main 裡的 a = 10、b = 20 互換並印出結果。", "函式內以 int temp = *x; *x = *y; *y = temp; 透過解參考改寫原位址，呼叫時傳入 &a、&b。", {
+      ["指標版 swap 交換兩整數", "撰寫接收兩個 int* 的交換函式，將 main 裡的 a = 10、b = 20 互換並印出結果。", "函式內以 temp = *x; *x = *y; *y = temp; 改寫原位址，呼叫時傳入 &a、&b（函式名用 mySwap 避開 std::swap）。", {
         file: "hw12-3-swap",
         input: "",
         output: "a = 20, b = 10",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void swap_int(int *x, int *y) {
+void mySwap(int *x, int *y) {
     int temp = *x;
     *x = *y;
     *y = temp;
@@ -1075,7 +1073,7 @@ void swap_int(int *x, int *y) {
 
 int main() {
     int a = 10, b = 20;
-    swap_int(&a, &b);
+    mySwap(&a, &b);
     cout << "a = " << a << ", b = " << b << '\n';
     return 0;
 }`
@@ -1085,65 +1083,46 @@ int main() {
   {
     title: "第 13 週 · malloc 字串重排與兩陣列比較", id: "2075069",
     items: [
-      ["malloc 動態字串依出現次數重排", "輸入字串長度與字串並用 malloc 配置空間。依字元出現次數由多到少輸出不重複字元；次數相同依原出現順序（如 6 google 輸出 gole）。", "多配 1 格放 '\\0'。用 struct Item 記下每個不同字元與次數，再用氣泡排序且僅在 count < next.count 時交換即可維持原序，結束前 free。", {
+      ["malloc 動態字串依出現次數重排", "輸入字串長度與字串並用 malloc 配置空間。依字元出現次數由多到少輸出不重複字元；次數相同依原出現順序（如 6 google 輸出 gole）。", "超簡潔寫法：開 int cnt[256] = {0} 統計各字元次數，再用 k 從 n 倒數到 1 掃過原字串；命中次數 k 就印出並把該字元次數歸 0，天然保持原序且去重！", {
         file: "hw13-1-freqsort",
         input: "6\ngoogle",
         output: "gole",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-struct Item {
-    char ch;
-    int count;
-};
-
 int main() {
     int n;
-    if (!(cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
-    if (!s) return 1;
-    if (!(cin >> setw(n + 1) >> s)) {
-        free(s);
-        return 1;
+    cin >> n;
+    char *s = (char *)malloc((n + 1) * sizeof(char));
+    cin >> s;
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    Item list[256];
-    int unique = 0;
-    for (int i = 0; i < n && s[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == s[i]) {
-                found = j;
-                break;
-            }
-        }
-        if (found >= 0) ++list[found].count;
-        else list[unique++] = {s[i], 1};
-    }
-    for (int i = 0; i < unique - 1; ++i) {
-        for (int j = 0; j < unique - 1 - i; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                Item tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                cout << s[i];
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) cout << list[i].ch;
     cout << '\n';
     free(s);
     return 0;
 }`
       }],
-      ["函式比較兩組陣列總和", "輸入每組長度 n 及 2n 個整數，前 n 個為第一組、後 n 個為第二組，傳進函式比較總和：第一組大輸出 1，第二組大輸出 2。", "把兩陣列位址與長度 n 傳入比較函式，各自以 long long 累加後比對回傳結果。", {
+      ["函式比較兩組陣列總和", "輸入每組長度 n 及 2n 個整數，前 n 個為第一組、後 n 個為第二組，傳進函式比較總和：第一組大輸出 1，第二組大輸出 2。", "將兩陣列指標與長度 n 傳入比較函式，各自累加後比對回傳 1 或 2。", {
         file: "hw13-2-comp",
         input: "3\n1 5 2\n2 2 1",
         output: "1",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int comp(const int *a, const int *b, int n) {
+int comp(int a[], int b[], int n) {
     long long sa = 0, sb = 0;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         sa += a[i];
         sb += b[i];
     }
@@ -1152,9 +1131,9 @@ int comp(const int *a, const int *b, int n) {
 
 int main() {
     int n, a[100], b[100];
-    if (!(cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) cin >> a[i];
-    for (int i = 0; i < n; ++i) cin >> b[i];
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> a[i];
+    for (int i = 0; i < n; i++) cin >> b[i];
     cout << comp(a, b, n) << '\n';
     return 0;
 }`
@@ -1164,79 +1143,55 @@ int main() {
   {
     title: "第 14 週 · 函式回傳陣列與字元頻率重排（再練習）", id: "2078320",
     items: [
-      ["函式將陣列元素乘二並回傳 main", "設計函式接收陣列與大小，將每個元素乘以 2 後回傳，在 main 接收並顯示（例：1 2 3 4 輸出 2 4 6 8）。", "切勿回傳區域陣列位址。可在函式內用 malloc 配置新陣列寫入乘二結果後回傳，在 main 印完再 free。", {
+      ["函式將陣列元素乘二並回傳 main", "設計函式接收陣列與大小，將每個元素乘以 2 後回傳，在 main 接收並顯示（例：1 2 3 4 輸出 2 4 6 8）。", "函式內用 malloc 配置新陣列（或原地修改傳入的陣列）並回傳指標，在 main 印出後 free。", {
         file: "hw14-1-double",
         input: "4\n1 2 3 4",
         output: "2 4 6 8",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int *times_two(const int arr[], int n) {
-    int *res = static_cast<int *>(malloc(static_cast<size_t>(n) * sizeof(int)));
-    if (!res) return nullptr;
-    for (int i = 0; i < n; ++i) res[i] = arr[i] * 2;
+int *timesTwo(int arr[], int n) {
+    int *res = (int *)malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) res[i] = arr[i] * 2;
     return res;
 }
 
 int main() {
     int n, arr[100];
-    if (!(cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) cin >> arr[i];
-    int *out = times_two(arr, n);
-    if (!out) return 1;
-    for (int i = 0; i < n; ++i) {
-        if (i > 0) cout << ' ';
-        cout << out[i];
-    }
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> arr[i];
+    int *out = timesTwo(arr, n);
+    for (int i = 0; i < n; i++) cout << out[i] << " ";
     cout << '\n';
     free(out);
     return 0;
 }`
       }],
-      ["malloc 字串依出現次數重排（與第 13 週同題）", "再次練習動態配置字串空間，統計頻率並由高到低輸出不重複字元，同頻率維持原順序。", "把步驟拆成三段：malloc 讀字串 → 建立不重複字元與次數表 → 嚴格小於 < 的穩定氣泡排序，最後 free。", {
+      ["malloc 字串依出現次數重排（與第 13 週同題）", "再次練習動態配置字串空間，統計頻率並由高到低輸出不重複字元，同頻率維持原順序。", "一樣使用 cnt[256] 統計次數，再以 k 從 n 倒數到 1 掃過原字串，印完立刻歸零去重。", {
         file: "hw14-2-freqsort",
         input: "7\nbananas",
         output: "anbs",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-struct Item {
-    char ch;
-    int count;
-};
-
 int main() {
     int n;
-    if (!(cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
-    if (!s) return 1;
-    if (!(cin >> setw(n + 1) >> s)) {
-        free(s);
-        return 1;
+    cin >> n;
+    char *s = (char *)malloc((n + 1) * sizeof(char));
+    cin >> s;
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    Item list[256];
-    int unique = 0;
-    for (int i = 0; i < n && s[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == s[i]) {
-                found = j;
-                break;
-            }
-        }
-        if (found >= 0) ++list[found].count;
-        else list[unique++] = {s[i], 1};
-    }
-    for (int i = 0; i < unique - 1; ++i) {
-        for (int j = 0; j < unique - 1 - i; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                Item tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                cout << s[i];
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) cout << list[i].ch;
     cout << '\n';
     free(s);
     return 0;
@@ -1247,14 +1202,14 @@ int main() {
   {
     title: "第 15 週（12/28 23:59 截止）· swap、遞迴全排列與子集合", id: "2081367",
     items: [
-      ["無全域變數的 void swap", "設計 void swap(...) 在函式內交換兩變數，在 main 初始化呼叫後輸出，禁止使用全域變數或直接在 main 交換。", "傳入兩個指標位址（或 C++ 參考 int &），透過函式內部直接互換呼叫端變數，不依賴任何全域變數。", {
+      ["無全域變數的 void swap", "設計 void swap(...) 在函式內交換兩變數，在 main 初始化呼叫後輸出，禁止使用全域變數或直接在 main 交換。", "傳入兩個指標位址（或 C++ 參考 int &），在函式內部互換呼叫端變數，不依賴全域變數。", {
         file: "hw15-1-swap",
         input: "10 20",
         output: "20 10",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void my_swap(int *a, int *b) {
+void mySwap(int *a, int *b) {
     int temp = *a;
     *a = *b;
     *b = temp;
@@ -1262,73 +1217,61 @@ void my_swap(int *a, int *b) {
 
 int main() {
     int x, y;
-    if (!(cin >> x >> y)) return 1;
-    my_swap(&x, &y);
-    cout << x << ' ' << y << '\n';
+    cin >> x >> y;
+    mySwap(&x, &y);
+    cout << x << " " << y << '\n';
     return 0;
 }`
       }],
-      ["遞迴輸出字串全排列", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有全排列，各組以空白分隔（例：XYZ 共六組）。", "固定索引 pos：將 pos 到 len - 1 的每個字元輪流換到 pos，遞迴處理 pos + 1，返回後再換回（回溯）；pos == len 時印出。", {
+      ["遞迴輸出字串全排列", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有全排列，各組以空白分隔（例：XYZ 共六組）。", "口訣三行：交換 s[pos] 與 s[i] → 遞迴 pos + 1 → 再換回原位（回溯）；pos == len 時印出。", {
         file: "hw15-2-permute",
         input: "XYZ",
         output: "XYZ XZY YXZ YZX ZYX ZXY",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void swap_ch(char &a, char &b) {
-    char t = a;
-    a = b;
-    b = t;
-}
-
-void permute(char *s, int pos, int len, bool &first) {
+void permute(char s[], int pos, int len) {
     if (pos == len) {
-        if (!first) cout << ' ';
-        first = false;
-        cout << s;
+        cout << s << " ";
         return;
     }
-    for (int i = pos; i < len; ++i) {
-        swap_ch(s[pos], s[i]);
-        permute(s, pos + 1, len, first);
-        swap_ch(s[pos], s[i]);
+    for (int i = pos; i < len; i++) {
+        swap(s[pos], s[i]);
+        permute(s, pos + 1, len);
+        swap(s[pos], s[i]);
     }
 }
 
 int main() {
     char s[32];
-    if (!(cin >> setw(32) >> s)) return 1;
-    bool first = true;
-    permute(s, 0, static_cast<int>(strlen(s)), first);
+    cin >> s;
+    permute(s, 0, strlen(s));
     cout << '\n';
     return 0;
 }`
       }],
-      ["遞迴輸出所有子集合（Power Set）", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有子集合，空集合印 NULL，各組以空白分隔（例：XYZ 共八組）。", "對每個字元有「選取」與「不選」兩條遞迴分支。走到結尾時若暫存長度為 0 輸出 NULL，否則補上 '\\0' 後輸出目前子集合。", {
+      ["遞迴輸出所有子集合（Power Set）", "輸入無重複大寫英文字母字串，務必用遞迴輸出所有子集合，空集合印 NULL，各組以空白分隔（例：XYZ 共八組）。", "對每個字元兩條路：放入 buf（depth + 1）往下遞迴，或不放（depth 不變）往下遞迴；idx == len 時印出。", {
         file: "hw15-3-powerset",
         input: "XYZ",
         output: "XYZ XY XZ X YZ Y Z NULL",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void subsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
+void subsets(char s[], int idx, int len, char buf[], int depth) {
     if (idx == len) {
         buf[depth] = '\0';
-        if (!first) cout << ' ';
-        first = false;
-        cout << (depth == 0 ? "NULL" : buf);
+        cout << (depth == 0 ? "NULL" : buf) << " ";
         return;
     }
     buf[depth] = s[idx];
-    subsets(s, idx + 1, len, buf, depth + 1, first);
-    subsets(s, idx + 1, len, buf, depth, first);
+    subsets(s, idx + 1, len, buf, depth + 1);
+    subsets(s, idx + 1, len, buf, depth);
 }
 
 int main() {
     char s[32], buf[32];
-    if (!(cin >> setw(32) >> s)) return 1;
-    bool first = true;
-    subsets(s, 0, static_cast<int>(strlen(s)), buf, 0, first);
+    cin >> s;
+    subsets(s, 0, strlen(s), buf, 0);
     cout << '\n';
     return 0;
 }`
@@ -1765,7 +1708,7 @@ const teamsExercises = [
   {
     title: "Teams 11/16–11/30 · 字串操作與基礎遞迴", anchor: "teams-nov",
     items: [
-      ["手寫字串串接（11/16）", "輸入兩個字串並合併為單一字串輸出（例：TKU 與 CSIE 合併為 TKUCSIE）。", "定位第一個字串的 '\\0' 位置，從該格開始逐一填入第二個字串與結尾 '\\0'。", {
+      ["手寫字串串接（11/16）", "輸入兩個字串並合併為單一字串輸出（例：TKU 與 CSIE 合併為 TKUCSIE）。", "先搬第一段到 out，再接第二段，最後補上 out[k] = '\\0'。", {
         file: "tm-1116-concat",
         input: "TKU\nCSIE",
         output: "TKUCSIE",
@@ -1774,36 +1717,35 @@ using namespace std;
 
 int main() {
     char a[101], b[101], out[201];
-    if (!(cin >> setw(101) >> a >> setw(101) >> b)) return 1;
+    cin >> a >> b;
     int k = 0;
-    for (int i = 0; a[i] != '\0'; ++i) out[k++] = a[i];
-    for (int i = 0; b[i] != '\0'; ++i) out[k++] = b[i];
+    for (int i = 0; a[i] != '\0'; i++) out[k++] = a[i];
+    for (int i = 0; b[i] != '\0'; i++) out[k++] = b[i];
     out[k] = '\0';
     cout << out << '\n';
     return 0;
 }`
       }],
-      ["字串相等與子字串包含（11/16 會議）", "輸入兩字串 a、b，第一行輸出兩者是否完全相同（same / different），第二行輸出 b 是否為 a 的子字串（yes / no）。", "相等比對需每個字元都同且同時到 '\\0'；子字串可枚舉 a 的每個起點 i 逐格比對 b[j]。", {
+      ["字串相等與子字串包含（11/16 會議）", "輸入兩字串 a、b，第一行輸出兩者是否完全相同（same / different），第二行輸出 b 是否為 a 的子字串（yes / no）。", "相等比對需每個字元都同且同時到 '\\0'；子字串可枚舉起點 i 逐格比對 b[j]。", {
         file: "tm-1116-cmp-sub",
         input: "hello\nell",
         output: "different\nyes",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool same_str(const char *a, const char *b) {
+bool sameStr(char a[], char b[]) {
     int i = 0;
     while (a[i] != '\0' && b[i] != '\0') {
         if (a[i] != b[i]) return false;
-        ++i;
+        i++;
     }
     return a[i] == '\0' && b[i] == '\0';
 }
 
-bool has_sub(const char *a, const char *b) {
-    if (b[0] == '\0') return true;
-    for (int i = 0; a[i] != '\0'; ++i) {
+bool hasSub(char a[], char b[]) {
+    for (int i = 0; a[i] != '\0'; i++) {
         int j = 0;
-        while (a[i + j] != '\0' && b[j] != '\0' && a[i + j] == b[j]) ++j;
+        while (a[i + j] != '\0' && b[j] != '\0' && a[i + j] == b[j]) j++;
         if (b[j] == '\0') return true;
     }
     return false;
@@ -1811,13 +1753,13 @@ bool has_sub(const char *a, const char *b) {
 
 int main() {
     char a[101], b[101];
-    if (!(cin >> setw(101) >> a >> setw(101) >> b)) return 1;
-    cout << (same_str(a, b) ? "same" : "different") << '\n';
-    cout << (has_sub(a, b) ? "yes" : "no") << '\n';
+    cin >> a >> b;
+    cout << (sameStr(a, b) ? "same" : "different") << '\n';
+    cout << (hasSub(a, b) ? "yes" : "no") << '\n';
     return 0;
 }`
       }],
-      ["巢狀函式呼叫（11/17 會議）", "撰寫 add2(int a, int b) 並練習巢狀呼叫 add2(add2(3, 4), 6)。", "先算出內層呼叫的回傳值 7，再帶入外層呼叫 add2(7, 6) 得 13。", {
+      ["巢狀函式呼叫（11/17 會議）", "撰寫 add2(int a, int b) 並練習巢狀呼叫 add2(add2(3, 4), 6)。", "先算出內層回傳值 7，再帶入外層呼叫 add2(7, 6) 得 13。", {
         file: "tm-1117-nest",
         input: "",
         output: "13",
@@ -1833,30 +1775,29 @@ int main() {
     return 0;
 }`
       }],
-      ["遞迴印 1 到 10 與 1 到 n 總和（11/23 會議）", "不用迴圈，第一行遞迴印出 1 到 10，第二行依輸入 n 遞迴輸出 1 到 n 總和。", "兩個函式都先寫停止條件，再將目前進度推進一步。", {
+      ["遞迴印 1 到 10 與 1 到 n 總和（11/23 會議）", "不用迴圈，第一行遞迴印出 1 到 10，第二行依輸入 n 遞迴輸出 1 到 n 總和。", "先寫停止條件，再將目前進度推進一步。", {
         file: "tm-1123-rec-basic",
         input: "5",
         output: "1 2 3 4 5 6 7 8 9 10\n15",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void print_1_to_10(int cur) {
+void print10(int cur) {
     if (cur > 10) return;
-    if (cur > 1) cout << ' ';
-    cout << cur;
-    print_1_to_10(cur + 1);
+    cout << cur << " ";
+    print10(cur + 1);
 }
 
-int sum_to_n(int n) {
+int sumN(int n) {
     if (n <= 0) return 0;
-    return n + sum_to_n(n - 1);
+    return n + sumN(n - 1);
 }
 
 int main() {
     int n;
-    if (!(cin >> n)) return 1;
-    print_1_to_10(1);
-    cout << '\n' << sum_to_n(n) << '\n';
+    cin >> n;
+    print10(1);
+    cout << '\n' << sumN(n) << '\n';
     return 0;
 }`
       }],
@@ -1874,12 +1815,12 @@ long long fib(int n) {
 
 int main() {
     int n;
-    if (!(cin >> n) || n < 1) return 1;
+    cin >> n;
     cout << fib(n) << '\n';
     return 0;
 }`
       }],
-      ["遞迴九九乘法表（11/24 會議）", "不用迴圈，以遞迴函式印出 1×1 到 9×9 的乘法表。", "把列 a 與欄 b 都當參數傳入；b < 9 就遞迴 (a, b + 1)，否則換行並推進到 (a + 1, 1)。", {
+      ["遞迴九九乘法表（11/24 會議）", "不用迴圈，以遞迴函式印出 1×1 到 9×9 的乘法表。", "b < 9 就遞迴 (a, b + 1)，否則換行並推進到 (a + 1, 1)。", {
         file: "tm-1124-mul99",
         input: "",
         output: "1x1=1 1x2=2 1x3=3 1x4=4 1x5=5 1x6=6 1x7=7 1x8=8 1x9=9\n2x1=2 2x2=4 2x3=6 2x4=8 2x5=10 2x6=12 2x7=14 2x8=16 2x9=18\n3x1=3 3x2=6 3x3=9 3x4=12 3x5=15 3x6=18 3x7=21 3x8=24 3x9=27\n4x1=4 4x2=8 4x3=12 4x4=16 4x5=20 4x6=24 4x7=28 4x8=32 4x9=36\n5x1=5 5x2=10 5x3=15 5x4=20 5x5=25 5x6=30 5x7=35 5x8=40 5x9=45\n6x1=6 6x2=12 6x3=18 6x4=24 6x5=30 6x6=36 6x7=42 6x8=48 6x9=54\n7x1=7 7x2=14 7x3=21 7x4=28 7x5=35 7x6=42 7x7=49 7x8=56 7x9=63\n8x1=8 8x2=16 8x3=24 8x4=32 8x5=40 8x6=48 8x7=56 8x8=64 8x9=72\n9x1=9 9x2=18 9x3=27 9x4=36 9x5=45 9x6=54 9x7=63 9x8=72 9x9=81",
@@ -1888,11 +1829,9 @@ using namespace std;
 
 void mul99(int a, int b) {
     if (a > 9) return;
-    if (b > 1) cout << ' ';
-    cout << a << 'x' << b << '=' << a * b;
-    if (b < 9) {
-        mul99(a, b + 1);
-    } else {
+    cout << a << "x" << b << "=" << a * b << " ";
+    if (b < 9) mul99(a, b + 1);
+    else {
         cout << '\n';
         mul99(a + 1, 1);
     }
@@ -1903,7 +1842,7 @@ int main() {
     return 0;
 }`
       }],
-      ["對調兩個不等長字串（11/30 老師貼文）", "輸入長度不同的兩字串 A 與 B，逐字元互換兩陣列內的字串內容後印出。", "逐格交換時不可只掃到較短字串的 '\\0' 就停，必須等兩邊原本的 '\\0' 都交換過才結束。", {
+      ["對調兩個不等長字串（11/30 老師貼文）", "輸入長度不同的兩字串 A 與 B，逐字元互換兩陣列內的字串內容後印出。", "要等兩邊原本的 '\\0' 都換過才停（可用旗標計數或用 strcpy 暫存對調）。", {
         file: "tm-1130-swapstr",
         input: "Hello\nTKUCSIE",
         output: "TKUCSIE\nHello",
@@ -1911,16 +1850,13 @@ int main() {
 using namespace std;
 
 int main() {
-    constexpr int MAX = 101;
-    char a[MAX], b[MAX];
-    if (!(cin >> setw(MAX) >> a >> setw(MAX) >> b)) return 1;
-    bool end_a = false, end_b = false;
-    for (int i = 0; i < MAX && !(end_a && end_b); ++i) {
-        if (a[i] == '\0') end_a = true;
-        if (b[i] == '\0') end_b = true;
-        char tmp = a[i];
-        a[i] = b[i];
-        b[i] = tmp;
+    char a[101], b[101];
+    cin >> a >> b;
+    bool endA = false, endB = false;
+    for (int i = 0; i < 101 && !(endA && endB); i++) {
+        if (a[i] == '\0') endA = true;
+        if (b[i] == '\0') endB = true;
+        swap(a[i], b[i]);
     }
     cout << a << '\n' << b << '\n';
     return 0;
@@ -1931,7 +1867,7 @@ int main() {
   {
     title: "Teams 12/01–12/14 · 指標、動態陣列與矩陣函式", anchor: "teams-dec1",
     items: [
-      ["指標走訪加一與字串長度（12/01 會議）", "實作 array_add_one(int *arr, int size) 原地把陣列每個元素加一，並以指標寫 myStrlen(const char *str)。", "指標傳入函式時記得同時帶入陣列長度；字串則靠 '\\0' 判定終點。", {
+      ["指標走訪加一與字串長度（12/01 會議）", "實作 array_add_one(int *arr, int size) 原地把陣列每個元素加一，並以指標寫 myStrlen(const char *str)。", "整數陣列要傳長度；字串靠 '\\0' 停下。", {
         file: "tm-1201-ptr",
         input: "",
         output: "2 3 4 5\n5",
@@ -1939,30 +1875,24 @@ int main() {
 using namespace std;
 
 void array_add_one(int *arr, int size) {
-    for (int *p = arr; p < arr + size; ++p) ++(*p);
+    for (int i = 0; i < size; i++) (*(arr + i))++;
 }
 
 int myStrlen(const char *str) {
     int len = 0;
-    while (*str != '\0') {
-        ++len;
-        ++str;
-    }
+    while (*str != '\0') { len++; str++; }
     return len;
 }
 
 int main() {
     int nums[4] = {1, 2, 3, 4};
     array_add_one(nums, 4);
-    for (int i = 0; i < 4; ++i) {
-        if (i > 0) cout << ' ';
-        cout << nums[i];
-    }
+    for (int i = 0; i < 4; i++) cout << nums[i] << " ";
     cout << '\n' << myStrlen("Hello") << '\n';
     return 0;
 }`
       }],
-      ["依輸入 N 動態建陣列填 1～N（12/07 老師貼文）", "使用者輸入大小 N 後，用 malloc 動態宣告該大小陣列，依序填入 1 到 N 後印出並釋放。", "使用 static_cast<int *>(malloc(n * sizeof(int)))，確認指標非 nullptr 後填值，最後呼叫 free。", {
+      ["依輸入 N 動態建陣列填 1～N（12/07 老師貼文）", "使用者輸入大小 N 後，用 malloc 動態宣告該大小陣列，依序填入 1 到 N 後印出並釋放。", "套 malloc 填空公式開 n 格 int，像一般陣列填值印出，最後 free。", {
         file: "tm-1207-malloc1n",
         input: "5",
         output: "1 2 3 4 5",
@@ -1971,20 +1901,16 @@ using namespace std;
 
 int main() {
     int n;
-    if (!(cin >> n) || n < 1) return 1;
-    int *arr = static_cast<int *>(malloc(static_cast<size_t>(n) * sizeof(int)));
-    if (!arr) return 1;
-    for (int i = 0; i < n; ++i) arr[i] = i + 1;
-    for (int i = 0; i < n; ++i) {
-        if (i > 0) cout << ' ';
-        cout << arr[i];
-    }
+    cin >> n;
+    int *arr = (int *)malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) arr[i] = i + 1;
+    for (int i = 0; i < n; i++) cout << arr[i] << " ";
     cout << '\n';
     free(arr);
     return 0;
 }`
       }],
-      ["函式加一並回傳陣列給 main（12/14 老師貼文）", "將陣列傳入自訂函式讓所有元素加一後回傳指標，由 main 顯示所有元素。", "函式 int *add_one(int arr[], int size) 可直接原地加一後 return arr;。", {
+      ["函式加一並回傳陣列給 main（12/14 老師貼文）", "將陣列傳入自訂函式讓所有元素加一後回傳指標，由 main 顯示所有元素。", "函式 int *add_one(int arr[], int size) 原地加一後直接 return arr;。", {
         file: "tm-1214-addone",
         input: "4\n10 20 30 40",
         output: "11 21 31 41",
@@ -1992,116 +1918,95 @@ int main() {
 using namespace std;
 
 int *add_one(int arr[], int size) {
-    for (int i = 0; i < size; ++i) ++arr[i];
+    for (int i = 0; i < size; i++) arr[i]++;
     return arr;
 }
 
 int main() {
     int n, arr[100];
-    if (!(cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) cin >> arr[i];
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> arr[i];
     int *out = add_one(arr, n);
-    for (int i = 0; i < n; ++i) {
-        if (i > 0) cout << ' ';
-        cout << out[i];
-    }
+    for (int i = 0; i < n; i++) cout << out[i] << " ";
     cout << '\n';
     return 0;
 }`
       }],
-      ["矩陣轉置 Transpose（12/14 會議）", "讀入 2×3 整數矩陣，寫函式用 malloc 配置 3×2 的動態二維陣列（int**）完成轉置後回傳並印出，最後釋放記憶體。", "原矩陣第 r 列第 c 欄放到轉置後的 dst[c][r]；釋放時先逐列 free 再釋放外層指標。", {
+      ["矩陣轉置 Transpose（12/14 會議）", "讀入 2×3 整數矩陣，寫函式用 malloc 配置 3×2 的動態二維陣列（int**）完成轉置後回傳並印出，最後釋放記憶體。", "dst[c][r] = src[r][c]；釋放時先逐列 free 再釋放外層指標。", {
         file: "tm-1214-transpose",
         input: "1 2 3\n4 5 6",
         output: "1 4\n2 5\n3 6",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int **transpose(const int src[2][3]) {
-    int **dst = static_cast<int **>(malloc(3 * sizeof(int *)));
-    if (!dst) return nullptr;
-    for (int r = 0; r < 3; ++r) {
-        dst[r] = static_cast<int *>(malloc(2 * sizeof(int)));
-        for (int c = 0; c < 2; ++c) dst[r][c] = src[c][r];
+int **transpose(int src[2][3]) {
+    int **dst = (int **)malloc(3 * sizeof(int *));
+    for (int r = 0; r < 3; r++) {
+        dst[r] = (int *)malloc(2 * sizeof(int));
+        for (int c = 0; c < 2; c++) dst[r][c] = src[c][r];
     }
     return dst;
 }
 
 int main() {
     int src[2][3];
-    for (int r = 0; r < 2; ++r) {
-        for (int c = 0; c < 3; ++c) cin >> src[r][c];
-    }
+    for (int r = 0; r < 2; r++)
+        for (int c = 0; c < 3; c++) cin >> src[r][c];
     int **t = transpose(src);
-    if (!t) return 1;
-    for (int r = 0; r < 3; ++r) {
-        cout << t[r][0] << ' ' << t[r][1] << '\n';
+    for (int r = 0; r < 3; r++) {
+        cout << t[r][0] << " " << t[r][1] << '\n';
         free(t[r]);
     }
     free(t);
     return 0;
 }`
       }],
-      ["向量內積 InnerProduct（12/14 會議）", "讀入長度 n 的兩組整數向量，在函式內用 malloc 配置一個 int 空間存內積結果並回傳指標，由 main 印出並釋放。", "內積為各位置 a[i] * b[i] 的總和；用 malloc(sizeof(int)) 存結果後回傳指標。", {
+      ["向量內積 InnerProduct（12/14 會議）", "讀入長度 n 的兩組整數向量，在函式內用 malloc 配置一個 int 空間存內積結果並回傳指標，由 main 印出並釋放。", "用 malloc(sizeof(int)) 存 a[i] * b[i] 的總和後回傳指標。", {
         file: "tm-1214-dot",
         input: "3\n1 2 3\n4 5 6",
         output: "32",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int *inner_product(const int *a, const int *b, int n) {
-    int *ans = static_cast<int *>(malloc(sizeof(int)));
-    if (!ans) return nullptr;
+int *inner_product(int a[], int b[], int n) {
+    int *ans = (int *)malloc(sizeof(int));
     *ans = 0;
-    for (int i = 0; i < n; ++i) *ans += a[i] * b[i];
+    for (int i = 0; i < n; i++) *ans += a[i] * b[i];
     return ans;
 }
 
 int main() {
     int n, a[100], b[100];
-    if (!(cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) cin >> a[i];
-    for (int i = 0; i < n; ++i) cin >> b[i];
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> a[i];
+    for (int i = 0; i < n; i++) cin >> b[i];
     int *res = inner_product(a, b, n);
-    if (!res) return 1;
     cout << *res << '\n';
     free(res);
     return 0;
 }`
       }],
-      ["字元計數 CharCount（12/14 會議）", "輸入長度 N 的字串，統計每個不同字元出現次數並依首次出現順序輸出 字元=次數。", "掃描字串時檢查該字元是否已在統計表中；存在就加一，否則新增一筆紀錄。", {
+      ["字元計數 CharCount（12/14 會議）", "輸入長度 N 的字串，統計每個不同字元出現次數並依首次出現順序輸出 字元=次數。", "用 cnt[256] 統計次數後，再從左到右掃一次原字串：次數大於 0 就印 字元=次數 並歸零去重。", {
         file: "tm-1214-charcount",
         input: "6\ngoogle",
         output: "g=2 o=2 l=1 e=1",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-struct Counter {
-    char ch;
-    int count;
-};
-
 int main() {
     int n;
-    if (!(cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
-    if (!s) return 1;
-    if (!(cin >> setw(n + 1) >> s)) {
-        free(s);
-        return 1;
-    }
-    Counter list[256];
-    int unique = 0;
-    for (int i = 0; i < n && s[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == s[i]) { found = j; break; }
+    cin >> n;
+    char *s = (char *)malloc((n + 1) * sizeof(char));
+    cin >> s;
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) cnt[(unsigned char)s[i]]++;
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        int c = (unsigned char)s[i];
+        if (cnt[c] > 0) {
+            cout << s[i] << "=" << cnt[c] << " ";
+            cnt[c] = 0;
         }
-        if (found >= 0) ++list[found].count;
-        else list[unique++] = {s[i], 1};
-    }
-    for (int i = 0; i < unique; ++i) {
-        if (i > 0) cout << ' ';
-        cout << list[i].ch << '=' << list[i].count;
     }
     cout << '\n';
     free(s);
@@ -2113,27 +2018,26 @@ int main() {
   {
     title: "Teams 12/15 · 遞迴反轉、結構統計、全排列與子集合", anchor: "teams-dec15",
     items: [
-      ["遞迴反轉 10 位數以下整數（12/15 老師貼文）", "輸入小於 10 位數的整數，用遞迴反轉並顯示（例：1235 輸出 5321）。", "把目前累積的反轉值當作第二個參數：rev(n / 10, acc * 10 + n % 10)，n == 0 時回傳 acc。", {
+      ["遞迴反轉 10 位數以下整數（12/15 老師貼文）", "輸入小於 10 位數的整數，用遞迴反轉並顯示（例：1235 輸出 5321）。", "用第二個參數 acc 累積反轉結果：rev(n / 10, acc * 10 + n % 10)，n == 0 時回傳 acc。", {
         file: "tm-1215-rev",
         input: "1235",
         output: "5321",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long reverse_rec(long long n, long long acc) {
+long long rev(long long n, long long acc) {
     if (n == 0) return acc;
-    return reverse_rec(n / 10, acc * 10 + n % 10);
+    return rev(n / 10, acc * 10 + n % 10);
 }
 
 int main() {
     long long n;
-    if (!(cin >> n)) return 1;
-    if (n == 0) cout << 0 << '\n';
-    else cout << reverse_rec(n, 0) << '\n';
+    cin >> n;
+    cout << rev(n, 0) << '\n';
     return 0;
 }`
       }],
-      ["struct 搭配 malloc 統計字元頻率（12/15 老師解法）", "定義 struct counter { char name; int count; }，以 malloc 動態配置字串與結構陣列，統計各字元出現次數並印出。", "結構把字元與出現次數綁在一起，最後兩個 malloc 指標都要呼叫 free。", {
+      ["struct 搭配 malloc 統計字元頻率（12/15 老師解法）", "定義 struct counter { char name; int count; }，以 malloc 動態配置字串並用結構陣列統計各字元出現次數。", "若題目指定用 struct counter 儲存（如老師 12/15 範例），記錄 name 與 count 後依序印出。", {
         file: "tm-1215-struct",
         input: "6\ngoogle",
         output: "g=2 o=2 l=1 e=1",
@@ -2147,99 +2051,77 @@ struct counter {
 
 int main() {
     int n;
-    if (!(cin >> n) || n < 1 || n > 1000) return 1;
-    char *text = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
-    counter *table = static_cast<counter *>(malloc(static_cast<size_t>(n) * sizeof(counter)));
-    if (!text || !table) {
-        free(text);
-        free(table);
-        return 1;
-    }
-    if (!(cin >> setw(n + 1) >> text)) {
-        free(text);
-        free(table);
-        return 1;
-    }
+    cin >> n;
+    char *s = (char *)malloc((n + 1) * sizeof(char));
+    cin >> s;
+
+    counter list[256];
     int unique = 0;
-    for (int i = 0; i < n && text[i] != '\0'; ++i) {
-        int idx = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (table[j].name == text[i]) { idx = j; break; }
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        int found = -1;
+        for (int j = 0; j < unique; j++) {
+            if (list[j].name == s[i]) { found = j; break; }
         }
-        if (idx >= 0) ++table[idx].count;
-        else table[unique++] = {text[i], 1};
+        if (found >= 0) list[found].count++;
+        else list[unique++] = {s[i], 1};
     }
-    for (int i = 0; i < unique; ++i) {
-        if (i > 0) cout << ' ';
-        cout << table[i].name << '=' << table[i].count;
+    for (int i = 0; i < unique; i++) {
+        cout << list[i].name << "=" << list[i].count << " ";
     }
     cout << '\n';
-    free(table);
-    free(text);
+    free(s);
     return 0;
 }`
       }],
-      ["遞迴字串全排列 permute（12/15 會議）", "搭配 swap 實作遞迴全排列，輸入無重複字串，輸出所有排列組合。", "交換後進入下一層遞迴，返回時一定要再交換一次把陣列還原，否則會漏排或重複。", {
+      ["遞迴字串全排列 permute（12/15 會議）", "搭配 swap 實作遞迴全排列，輸入無重複字串，輸出所有排列組合。", "交換 s[pos] 與 s[i] → 遞迴 pos + 1 → 再換回原位。", {
         file: "tm-1215-perm",
         input: "ABC",
         output: "ABC ACB BAC BCA CBA CAB",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void swap_ch(char &a, char &b) {
-    char tmp = a;
-    a = b;
-    b = tmp;
-}
-
-void permute(char *s, int pos, int len, bool &first) {
+void permute(char s[], int pos, int len) {
     if (pos == len) {
-        if (!first) cout << ' ';
-        first = false;
-        cout << s;
+        cout << s << " ";
         return;
     }
-    for (int i = pos; i < len; ++i) {
-        swap_ch(s[pos], s[i]);
-        permute(s, pos + 1, len, first);
-        swap_ch(s[pos], s[i]);
+    for (int i = pos; i < len; i++) {
+        swap(s[pos], s[i]);
+        permute(s, pos + 1, len);
+        swap(s[pos], s[i]);
     }
 }
 
 int main() {
     char s[32];
-    if (!(cin >> setw(32) >> s)) return 1;
-    bool first = true;
-    permute(s, 0, static_cast<int>(strlen(s)), first);
+    cin >> s;
+    permute(s, 0, strlen(s));
     cout << '\n';
     return 0;
 }`
       }],
-      ["遞迴子集合 findSubsets（12/15 會議）", "針對無重複字串輸出所有子集合，空集合以 NULL 表示。", "每個索引都有包含與略過兩條分支，n 個不重複字元共會產生 2 的 n 次方個結果。", {
+      ["遞迴子集合 findSubsets（12/15 會議）", "針對無重複字串輸出所有子集合，空集合以 NULL 表示。", "每個字元分「放進 buf（depth + 1）」與「略過（depth）」兩條分支。", {
         file: "tm-1215-subset",
         input: "AB",
         output: "AB A B NULL",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void findSubsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
+void findSubsets(char s[], int idx, int len, char buf[], int depth) {
     if (idx == len) {
         buf[depth] = '\0';
-        if (!first) cout << ' ';
-        first = false;
-        cout << (depth == 0 ? "NULL" : buf);
+        cout << (depth == 0 ? "NULL" : buf) << " ";
         return;
     }
     buf[depth] = s[idx];
-    findSubsets(s, idx + 1, len, buf, depth + 1, first);
-    findSubsets(s, idx + 1, len, buf, depth, first);
+    findSubsets(s, idx + 1, len, buf, depth + 1);
+    findSubsets(s, idx + 1, len, buf, depth);
 }
 
 int main() {
     char s[32], buf[32];
-    if (!(cin >> setw(32) >> s)) return 1;
-    bool first = true;
-    findSubsets(s, 0, static_cast<int>(strlen(s)), buf, 0, first);
+    cin >> s;
+    findSubsets(s, 0, strlen(s), buf, 0);
     cout << '\n';
     return 0;
 }`
@@ -2249,80 +2131,80 @@ int main() {
   {
     title: "Teams 12/21 · 考前六題綜合練習", anchor: "teams-dec21",
     items: [
-      ["遞迴區間加總 a 到 b", "輸入 a 與 b，不用 for 與 while，以遞迴函式算 a + (a + 1) + … + b。", "若 a > b 回傳 0；否則回傳 a + sum_range(a + 1, b)。先測 a == b 與 a > b 邊界。", {
+      ["遞迴區間加總 a 到 b", "輸入 a 與 b，不用 for 與 while，以遞迴函式算 a + (a + 1) + … + b。", "a > b 回傳 0；否則回傳 a + sumRange(a + 1, b)。", {
         file: "tm-1221-sumrange",
         input: "3 6",
         output: "18",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int sum_range(int a, int b) {
+int sumRange(int a, int b) {
     if (a > b) return 0;
-    return a + sum_range(a + 1, b);
+    return a + sumRange(a + 1, b);
 }
 
 int main() {
     int a, b;
-    if (!(cin >> a >> b)) return 1;
-    cout << sum_range(a, b) << '\n';
+    cin >> a >> b;
+    cout << sumRange(a, b) << '\n';
     return 0;
 }`
       }],
-      ["遞迴乘積數列第 n 項", "數列前兩項為 1、2，第 3 項起為前兩項相乘（1, 2, 2, 4, 8, 32, 256…），用遞迴輸入 n 輸出第 n 項。", "數值成長極快，回傳型別用 long long；基底為 n == 1 回傳 1、n == 2 回傳 2。", {
+      ["遞迴乘積數列第 n 項", "數列前兩項為 1、2，第 3 項起為前兩項相乘（1, 2, 2, 4, 8, 32, 256…），用遞迴輸入 n 輸出第 n 項。", "用 long long 回傳防溢位；基底 n == 1 回傳 1、n == 2 回傳 2。", {
         file: "tm-1221-prodseq",
         input: "7",
         output: "256",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long prod_seq(int n) {
+long long prodSeq(int n) {
     if (n == 1) return 1;
     if (n == 2) return 2;
-    return prod_seq(n - 1) * prod_seq(n - 2);
+    return prodSeq(n - 1) * prodSeq(n - 2);
 }
 
 int main() {
     int n;
-    if (!(cin >> n) || n < 1) return 1;
-    cout << prod_seq(n) << '\n';
+    cin >> n;
+    cout << prodSeq(n) << '\n';
     return 0;
 }`
       }],
-      ["遞迴函式 void PowerCalc 計算次方", "設計 void 回傳的遞迴函式計算 X 的 n 次方，X 與 n 由使用者輸入。", "因回傳型別是 void，可傳入結果指標 long long *ans（或參考 &ans），在基底設為 1 後逐層乘回 X。", {
+      ["遞迴函式 void PowerCalc 計算次方", "設計 void 回傳的遞迴函式計算 X 的 n 次方，X 與 n 由使用者輸入。", "因回傳型別是 void，傳入結果參考 long long &ans（或指標 *ans），基底設為 1 後逐層乘 X。", {
         file: "tm-1221-power",
         input: "2 10",
         output: "1024",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void PowerCalc(long long x, int n, long long *ans) {
+void PowerCalc(long long x, int n, long long &ans) {
     if (n == 0) {
-        *ans = 1;
+        ans = 1;
         return;
     }
     PowerCalc(x, n - 1, ans);
-    *ans *= x;
+    ans *= x;
 }
 
 int main() {
     long long x, ans = 1;
     int n;
-    if (!(cin >> x >> n) || n < 0) return 1;
-    PowerCalc(x, n, &ans);
+    cin >> x >> n;
+    PowerCalc(x, n, ans);
     cout << ans << '\n';
     return 0;
 }`
       }],
-      ["函式 int compare(int *a, int *b) 比較兩陣列總和", "輸入 6 個數，前 3 個存第一陣列、後 3 個存第二陣列，傳入函式比較總和：前大輸出 1，否則輸出 2。", "固定各 3 格，函式內可直接透過 *(a + i) 與 *(b + i) 累加比較後回傳 1 或 2。", {
+      ["函式 int compare(int *a, int *b) 比較兩陣列總和", "輸入 6 個數，前 3 個存第一陣列、後 3 個存第二陣列，傳入函式比較總和：前大輸出 1，否則輸出 2。", "各 3 格分別累加後回傳 1 或 2。", {
         file: "tm-1221-compare",
         input: "4 5 6 1 2 3",
         output: "1",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int compare(const int *a, const int *b) {
+int compare(int *a, int *b) {
     int sa = 0, sb = 0;
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < 3; i++) {
         sa += *(a + i);
         sb += *(b + i);
     }
@@ -2331,13 +2213,13 @@ int compare(const int *a, const int *b) {
 
 int main() {
     int a[3], b[3];
-    for (int i = 0; i < 3; ++i) cin >> a[i];
-    for (int i = 0; i < 3; ++i) cin >> b[i];
+    for (int i = 0; i < 3; i++) cin >> a[i];
+    for (int i = 0; i < 3; i++) cin >> b[i];
     cout << compare(a, b) << '\n';
     return 0;
 }`
       }],
-      ["用 strstr 與指標擷取 [st] 到 [ed] 之間文字", "定位主字串裡的 [st] 與 [ed]，從第一個標記尾端走到第二個標記起點逐字印出（老師於會議貼參考範例）。", "p1 = strstr(s, \"[st]\")、p2 = strstr(p1 + 4, \"[ed]\")，確認皆非 nullptr 後用指標 walk 從 p1 + 4 走到 p2 之前。", {
+      ["用 strstr 與指標擷取 [st] 到 [ed] 之間文字", "定位主字串裡的 [st] 與 [ed]，從第一個標記尾端走到第二個標記起點逐字印出（老師於會議貼參考範例）。", "p1 = strstr(s, \"[st]\")、p2 = strstr(p1 + 4, \"[ed]\")，用 walk 從 p1 + 4 走到 p2 之前印出 *walk。", {
         file: "tm-1221-strstr",
         input: "De[st]part[ed]ment",
         output: "part",
@@ -2346,59 +2228,41 @@ using namespace std;
 
 int main() {
     char s[201];
-    if (!(cin >> setw(201) >> s)) return 1;
-    const char *p1 = strstr(s, "[st]");
-    if (!p1) return 1;
-    const char *p2 = strstr(p1 + 4, "[ed]");
-    if (!p2) return 1;
-    for (const char *walk = p1 + 4; walk < p2; ++walk) {
-        cout << *walk;
+    cin >> s;
+    char *p1 = strstr(s, "[st]");
+    char *p2 = p1 ? strstr(p1 + 4, "[ed]") : nullptr;
+    if (p1 && p2) {
+        for (char *walk = p1 + 4; walk < p2; walk++) cout << *walk;
     }
     cout << '\n';
     return 0;
 }`
       }],
-      ["字元頻率統計並降序輸出", "輸入長度 n 與字串，用 malloc 存字串，統計不同字元次數並依次數由高到低輸出。", "與第 13、14 週作業高度重疊，使用 struct 計數加穩定氣泡排序（嚴格小於 <）。", {
+      ["字元頻率統計並降序輸出", "輸入長度 n 與字串，用 malloc 存字串，統計不同字元次數並依次數由高到低輸出。", "直接套 cnt[256] 計數＋k 從 n 倒數到 1 掃過原字串，印完歸零。", {
         file: "tm-1221-freqsort",
         input: "6\ngoogle",
         output: "gole",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-struct Item {
-    char ch;
-    int count;
-};
-
 int main() {
     int n;
-    if (!(cin >> n) || n < 1 || n > 1000) return 1;
-    char *s = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
-    if (!s) return 1;
-    if (!(cin >> setw(n + 1) >> s)) {
-        free(s);
-        return 1;
+    cin >> n;
+    char *s = (char *)malloc((n + 1) * sizeof(char));
+    cin >> s;
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    Item list[256];
-    int unique = 0;
-    for (int i = 0; i < n && s[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == s[i]) { found = j; break; }
-        }
-        if (found >= 0) ++list[found].count;
-        else list[unique++] = {s[i], 1};
-    }
-    for (int i = 0; i < unique - 1; ++i) {
-        for (int j = 0; j < unique - 1 - i; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                Item tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                cout << s[i];
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) cout << list[i].ch;
     cout << '\n';
     free(s);
     return 0;
@@ -2409,54 +2273,52 @@ int main() {
   {
     title: "Teams 12/22 · 考前實習與指標／遞迴練習", anchor: "teams-dec22",
     items: [
-      ["遞迴輸出 a 到 b 乘法表（老師貼參考解法）", "輸入 ia、ib，以遞迴函式 func(x, y, a, b) 印出從 a 到 b 的乘法表。", "當 y + 1 <= b 時呼叫 func(x, y + 1, a, b)；否則換行並呼叫 func(x + 1, a, a, b)，直到 x > b 停止。", {
+      ["遞迴輸出 a 到 b 乘法表（老師貼參考解法）", "輸入 a、b，以遞迴函式 func(x, y, a, b) 印出從 a 到 b 的乘法表。", "y + 1 <= b 時遞迴 (x, y + 1, a, b)；否則換行並遞迴 (x + 1, a, a, b)，x > b 停止。", {
         file: "tm-1222-mulab",
         input: "2 3",
         output: "2x2=4 2x3=6\n3x2=6 3x3=9",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void mul_table(int x, int y, int a, int b) {
+void func(int x, int y, int a, int b) {
     if (x > b) return;
-    if (y > a) cout << ' ';
-    cout << x << 'x' << y << '=' << x * y;
-    if (y + 1 <= b) {
-        mul_table(x, y + 1, a, b);
-    } else {
+    cout << x << "x" << y << "=" << x * y << " ";
+    if (y + 1 <= b) func(x, y + 1, a, b);
+    else {
         cout << '\n';
-        mul_table(x + 1, a, a, b);
+        func(x + 1, a, a, b);
     }
 }
 
 int main() {
     int a, b;
-    if (!(cin >> a >> b)) return 1;
-    mul_table(a, a, a, b);
+    cin >> a >> b;
+    func(a, a, a, b);
     return 0;
 }`
       }],
-      ["遞迴質數判斷 isPrime(n, divisor)", "不用迴圈，輸入整數 n，以遞迴檢查除數是否能整除 n，質數輸出 Yes、否則輸出 No。", "小於 2 直接判非質數；若 d > n / d 代表無因數回傳 true，若 n % d == 0 回傳 false，否則遞迴檢查 d + 1。", {
+      ["遞迴質數判斷 isPrime(n, divisor)", "不用迴圈，輸入整數 n，以遞迴檢查除數是否能整除 n，質數輸出 Yes、否則輸出 No。", "小於 2 判假；d > n / d 回傳真；n % d == 0 回傳假；否則檢查 d + 1。", {
         file: "tm-1222-prime",
         input: "29",
         output: "Yes",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool is_prime(int n, int d) {
+bool isPrime(int n, int d) {
     if (n < 2) return false;
     if (d > n / d) return true;
     if (n % d == 0) return false;
-    return is_prime(n, d + 1);
+    return isPrime(n, d + 1);
 }
 
 int main() {
     int n;
-    if (!(cin >> n)) return 1;
-    cout << (is_prime(n, 2) ? "Yes" : "No") << '\n';
+    cin >> n;
+    cout << (isPrime(n, 2) ? "Yes" : "No") << '\n';
     return 0;
 }`
       }],
-      ["指標參數同時回傳面積與周長", "設計 void calc(int w, int h, int *area, int *peri)，透過指標寫回長方形面積與周長。", "函式一次只能 return 一個值，要傳回多個結果就用指標參數接收呼叫端的變數位址。", {
+      ["指標參數同時回傳面積與周長", "設計 void calc(int w, int h, int *area, int *peri)，透過指標寫回長方形面積與周長。", "透過 *area = w * h 與 *peri = 2 * (w + h) 同時把兩個結果寫回 main。", {
         file: "tm-1222-rect",
         input: "5 8",
         output: "40 26",
@@ -2469,44 +2331,38 @@ void calc(int w, int h, int *area, int *peri) {
 }
 
 int main() {
-    int w, h, area = 0, peri = 0;
-    if (!(cin >> w >> h)) return 1;
+    int w, h, area, peri;
+    cin >> w >> h;
     calc(w, h, &area, &peri);
-    cout << area << ' ' << peri << '\n';
+    cout << area << " " << peri << '\n';
     return 0;
 }`
       }],
-      ["指標交換兩個陣列內容 swapArray", "實作 swapArray(int *a, int *b, int n)，輸入長度 n 與兩組陣列，將兩組陣列的元素逐一互換並輸出。", "迴圈對每個位置以暫存變數交換 *(a + i) 與 *(b + i)。", {
+      ["指標交換兩個陣列內容 swapArray", "實作 swapArray(int *a, int *b, int n)，輸入長度 n 與兩組陣列，將兩組陣列的元素逐一互換並輸出。", "迴圈對每一格用暫存變數（或 swap）互換 *(a + i) 與 *(b + i)。", {
         file: "tm-1222-swaparr",
         input: "3\n1 2 3\n7 8 9",
         output: "7 8 9\n1 2 3",
         code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void swap_array(int *a, int *b, int n) {
-    for (int i = 0; i < n; ++i) {
+void swapArray(int *a, int *b, int n) {
+    for (int i = 0; i < n; i++) {
         int tmp = *(a + i);
         *(a + i) = *(b + i);
         *(b + i) = tmp;
     }
 }
 
-void show(const int *arr, int n) {
-    for (int i = 0; i < n; ++i) {
-        if (i > 0) cout << ' ';
-        cout << arr[i];
-    }
-    cout << '\n';
-}
-
 int main() {
     int n, a[100], b[100];
-    if (!(cin >> n) || n < 1 || n > 100) return 1;
-    for (int i = 0; i < n; ++i) cin >> a[i];
-    for (int i = 0; i < n; ++i) cin >> b[i];
-    swap_array(a, b, n);
-    show(a, n);
-    show(b, n);
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> a[i];
+    for (int i = 0; i < n; i++) cin >> b[i];
+    swapArray(a, b, n);
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    cout << '\n';
+    for (int i = 0; i < n; i++) cout << b[i] << " ";
+    cout << '\n';
     return 0;
 }`
       }]
@@ -3594,28 +3450,23 @@ const courseTasks = [
 const finalTasks = [
   {
     title: "手寫切分並反序串接字串",
-    prompt: "輸入一個不含空白且剛好包含一個斜線 / 的字串（長度不超過 80）。禁止使用 <cstring> 或 <string> 的字串函式，請手寫把斜線左右兩段拆開，並以「右段 + '-' + 左段」存入新的字元陣列後輸出。",
+    prompt: "輸入一個不含空白且剛好包含一個斜線 / 的字串（長度不超過 80）。不使用字串函式，手寫把斜線左右兩段拆開，並以「右段 + '-' + 左段」存入新的字元陣列後輸出。",
     input: "TKU/CSIE", output: "CSIE-TKU", edge: "左段或右段只有 1 個字元、左右兩段長度懸殊。",
     source: "對應第 10 週作業、Teams 11/16 與 11/30 · 不用字串函式庫操作字元陣列",
-    hint: "先掃描找出 '/' 的索引 slash。接著從 slash + 1 複製到 '\\0' 之前，填入 '-'，再從 0 複製到 slash 之前，最後手動補上 '\\0'。",
+    hint: "先找 '/' 的索引 slash，接著先搬右段、補 '-'、再搬左段，最後補上 out[k] = '\\0'。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
     char raw[81], out[81];
-    if (!(cin >> setw(81) >> raw)) return 1;
-    int slash = -1;
-    for (int i = 0; raw[i] != '\0'; ++i) {
-        if (raw[i] == '/') {
-            slash = i;
-            break;
-        }
-    }
-    if (slash < 0) return 1;
+    cin >> raw;
+    int slash = 0;
+    while (raw[slash] != '/') slash++;
+
     int k = 0;
-    for (int i = slash + 1; raw[i] != '\0'; ++i) out[k++] = raw[i];
+    for (int i = slash + 1; raw[i] != '\0'; i++) out[k++] = raw[i];
     out[k++] = '-';
-    for (int i = 0; i < slash; ++i) out[k++] = raw[i];
+    for (int i = 0; i < slash; i++) out[k++] = raw[i];
     out[k] = '\0';
     cout << out << '\n';
     return 0;
@@ -3626,67 +3477,64 @@ int main() {
     prompt: "輸入三個正整數 a、b、n（1 ≤ a ≤ b ≤ 20，1 ≤ n ≤ 1000000000）。禁止使用任何迴圈，請以遞迴算出 a 到 b 的總和，以及 n 十進位反轉後的整數（省略前導零），以空白分隔輸出。",
     input: "3 6 1235", output: "18 5321", edge: "a = b、n 為個位數、n 結尾為 0（如 1200 反轉為 21）。",
     source: "對應第 11 週作業、Teams 12/15 與 12/21 #1 · 純遞迴與累加參數",
-    hint: "區間總和以 a > b 回傳 0；數字反轉帶入目前累積值 acc：n == 0 回傳 acc，否則遞迴呼叫 rev(n / 10, acc * 10 + n % 10)。",
+    hint: "區間總和以 a > b 回傳 0；數字反轉帶入累積參數 acc：rev(n / 10, acc * 10 + n % 10)。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int sum_range(int a, int b) {
+int sumRange(int a, int b) {
     if (a > b) return 0;
-    return a + sum_range(a + 1, b);
+    return a + sumRange(a + 1, b);
 }
 
-long long reverse_num(long long n, long long acc) {
+long long revNum(long long n, long long acc) {
     if (n == 0) return acc;
-    return reverse_num(n / 10, acc * 10 + n % 10);
+    return revNum(n / 10, acc * 10 + n % 10);
 }
 
 int main() {
     int a, b;
     long long n;
-    if (!(cin >> a >> b >> n)) return 1;
-    cout << sum_range(a, b) << ' ' << reverse_num(n, 0) << '\n';
+    cin >> a >> b >> n;
+    cout << sumRange(a, b) << " " << revNum(n, 0) << '\n';
     return 0;
 }`
   },
   {
     title: "遞迴乘積數列與 void 次方函式",
-    prompt: "數列定義 f(1) = 1、f(2) = 2，n ≥ 3 時 f(n) = f(n - 1) × f(n - 2)。輸入 k（1–9）、底數 x（-10–10）與非負指數 p（0–10），不用迴圈：以遞迴求 f(k)，並設計 void power_calc(long long x, int p, long long &out) 透過參考回填 x 的 p 次方，以空白分隔輸出。",
+    prompt: "數列定義 f(1) = 1、f(2) = 2，n ≥ 3 時 f(n) = f(n - 1) × f(n - 2)。輸入 k（1–9）、底數 x（-10–10）與非負指數 p（0–10），不用迴圈：以遞迴求 f(k)，並設計 void powerCalc(long long x, int p, long long &out) 回填 x 的 p 次方，以空白分隔輸出。",
     input: "7 3 4", output: "256 81", edge: "k = 1、k = 2、p = 0（任何數 0 次方為 1）、負底數奇偶次方。",
     source: "對應 Teams 12/21 #2–#3 · 遞迴數列與 void 參考輸出",
-    hint: "f(k) 使用 long long 避免乘積溢位。power_calc 在 p == 0 時把 out 設為 1；否則先遞迴算 p - 1 次方，再把 out 乘以 x（也可用指標參數 long long *out）。",
+    hint: "f(k) 用 long long 避免溢位；powerCalc 在 p == 0 設 out = 1，否則先算 p - 1 再乘 x。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long prod_seq(int k) {
+long long prodSeq(int k) {
     if (k == 1) return 1;
     if (k == 2) return 2;
-    return prod_seq(k - 1) * prod_seq(k - 2);
+    return prodSeq(k - 1) * prodSeq(k - 2);
 }
 
-void power_calc(long long x, int p, long long &out) {
-    if (p == 0) {
-        out = 1;
-        return;
-    }
-    power_calc(x, p - 1, out);
+void powerCalc(long long x, int p, long long &out) {
+    if (p == 0) { out = 1; return; }
+    powerCalc(x, p - 1, out);
     out *= x;
 }
 
 int main() {
     int k, p;
     long long x, ans = 1;
-    if (!(cin >> k >> x >> p) || k < 1 || p < 0) return 1;
-    power_calc(x, p, ans);
-    cout << prod_seq(k) << ' ' << ans << '\n';
+    cin >> k >> x >> p;
+    powerCalc(x, p, ans);
+    cout << prodSeq(k) << " " << ans << '\n';
     return 0;
 }`
   },
   {
     title: "純指標統計並對調最大與最小值",
-    prompt: "輸入 n（1–50）與 n 個整數。禁止全域變數，走訪陣列時不可使用中括號 arr[i]。設計 void mySwap(int *a, int *b) 與分析函式（避開與 std::swap 撞名），找出第一個最大值與第一個最小值並呼叫 mySwap 對調，第一行輸出總和與極差（最大減最小），第二行輸出對調後的陣列。",
+    prompt: "輸入 n（1–50）與 n 個整數。禁止全域變數，走訪陣列時不可使用中括號 arr[i]。設計 void mySwap(int *a, int *b) 與分析函式，找出第一個最大值與第一個最小值並呼叫 mySwap 對調，第一行輸出總和與極差（最大減最小），第二行輸出對調後的陣列。",
     input: "5\n4 9 2 7 5", output: "27 7\n4 2 9 7 5", edge: "n = 1、全部元素相同、全為負數。",
     source: "對應第 12 週作業、第 15 週作業 #1 與 Teams 12/22 · 指標走訪與多值回傳",
-    hint: "用 int *min_p = arr, *max_p = arr 記住極值位址，迴圈用 int *p = arr 走到 arr + n，更新 *sum 與極值指標，最後呼叫 mySwap(min_p, max_p)。",
+    hint: "用 minP、maxP 記住極值位址，迴圈用 p 從 arr 走到 arr + n，最後呼叫 mySwap(minP, maxP)。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
@@ -3696,33 +3544,27 @@ void mySwap(int *a, int *b) {
     *b = temp;
 }
 
-void analyze_and_swap(int *arr, int n, long long *sum, int *span) {
-    int *min_p = arr;
-    int *max_p = arr;
+void analyze(int *arr, int n, long long *sum, int *span) {
+    int *minP = arr, *maxP = arr;
     *sum = 0;
-    for (int *p = arr; p < arr + n; ++p) {
+    for (int *p = arr; p < arr + n; p++) {
         *sum += *p;
-        if (*p < *min_p) min_p = p;
-        if (*p > *max_p) max_p = p;
+        if (*p < *minP) minP = p;
+        if (*p > *maxP) maxP = p;
     }
-    *span = *max_p - *min_p;
-    mySwap(min_p, max_p);
+    *span = *maxP - *minP;
+    mySwap(minP, maxP);
 }
 
 int main() {
     int n, values[50];
-    if (!(cin >> n) || n < 1 || n > 50) return 1;
-    for (int *p = values; p < values + n; ++p) {
-        if (!(cin >> *p)) return 1;
-    }
+    cin >> n;
+    for (int *p = values; p < values + n; p++) cin >> *p;
     long long sum = 0;
     int span = 0;
-    analyze_and_swap(values, n, &sum, &span);
-    cout << sum << ' ' << span << '\n';
-    for (int *p = values; p < values + n; ++p) {
-        if (p > values) cout << ' ';
-        cout << *p;
-    }
+    analyze(values, n, &sum, &span);
+    cout << sum << " " << span << '\n';
+    for (int *p = values; p < values + n; p++) cout << *p << " ";
     cout << '\n';
     return 0;
 }`
@@ -3732,60 +3574,30 @@ int main() {
     prompt: "輸入正整數 n（1–200）與長度為 n 的無空白字串。依 n + 1 以 malloc 配置字串空間，統計每個不同字元的出現次數，再依次數由多到少輸出不重複字元；次數相同時維持首次出現順序，結束前釋放記憶體。",
     input: "7\nbananas", output: "anbs", edge: "6 google 輸出 gole、所有字元都不同、全為同一字元。",
     source: "對應第 13 週 #1、第 14 週 #2、Teams 12/15 與 12/21 #6 · 超高頻必考題型",
-    hint: "定義 struct Entry { char ch; int count; } 依首次出現順序建立清單；C++ 中 malloc 需用 static_cast 轉型。氣泡排序只在 list[j].count < list[j + 1].count 時對調，可自然維持同次數原序。",
+    hint: "用 int cnt[256] = {0} 計數後，讓 k 從 n 倒數到 1 掃過原字串；命中次數 k 就印出並歸零去重，天然維持同次數原序。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-struct Entry {
-    char ch;
-    int count;
-};
-
 int main() {
     int n;
-    if (!(cin >> n) || n < 1 || n > 200) return 1;
-    char *text = static_cast<char *>(malloc(static_cast<size_t>(n + 1)));
-    Entry *list = static_cast<Entry *>(malloc(static_cast<size_t>(n) * sizeof(Entry)));
-    if (!text || !list) {
-        free(text);
-        free(list);
-        return 1;
+    cin >> n;
+    char *s = (char *)malloc((n + 1) * sizeof(char));
+    cin >> s;
+
+    int cnt[256] = {0};
+    for (int i = 0; i < n && s[i] != '\0'; i++) {
+        cnt[(unsigned char)s[i]]++;
     }
-    if (!(cin >> setw(n + 1) >> text)) {
-        free(text);
-        free(list);
-        return 1;
-    }
-    int unique = 0;
-    for (int i = 0; i < n && text[i] != '\0'; ++i) {
-        int found = -1;
-        for (int j = 0; j < unique; ++j) {
-            if (list[j].ch == text[i]) {
-                found = j;
-                break;
-            }
-        }
-        if (found >= 0) {
-            ++list[found].count;
-        } else {
-            list[unique].ch = text[i];
-            list[unique].count = 1;
-            ++unique;
-        }
-    }
-    for (int pass = 0; pass < unique - 1; ++pass) {
-        for (int j = 0; j < unique - 1 - pass; ++j) {
-            if (list[j].count < list[j + 1].count) {
-                Entry tmp = list[j];
-                list[j] = list[j + 1];
-                list[j + 1] = tmp;
+    for (int k = n; k >= 1; k--) {
+        for (int i = 0; i < n && s[i] != '\0'; i++) {
+            if (cnt[(unsigned char)s[i]] == k) {
+                cout << s[i];
+                cnt[(unsigned char)s[i]] = 0;
             }
         }
     }
-    for (int i = 0; i < unique; ++i) cout << list[i].ch;
     cout << '\n';
-    free(list);
-    free(text);
+    free(s);
     return 0;
 }`
   },
@@ -3794,85 +3606,58 @@ int main() {
     prompt: "輸入不含空白的字串（長度不超過 200）。用 strstr 找出第一組 [st] 與它之後的第一組 [ed]，透過指標印出兩標記中間的文字。若缺少標記或中間沒有任何字元，輸出 none。",
     input: "CS[st]2026[ed]Lab", output: "2026", edge: "[ed] 出現在 [st] 之前、[st][ed] 中間為空、完全不含標記。",
     source: "對應 12/08 教材 strstr、Teams 12/21 老師範例 · 指標定位與區間走訪",
-    hint: "先找 p1 = strstr(s, \"[st]\")；若找到，從 p1 + 4 往後找 p2 = strstr(p1 + 4, \"[ed]\")，這樣可自動避開出現在 [st] 之前的 [ed]。",
+    hint: "先找 p1 = strstr(s, \"[st]\")，再從 p1 + 4 往後找 p2 = strstr(p1 + 4, \"[ed]\")。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
     char s[201];
-    if (!(cin >> setw(201) >> s)) return 1;
-    const char *p1 = strstr(s, "[st]");
-    if (!p1) {
+    cin >> s;
+    char *p1 = strstr(s, "[st]");
+    char *p2 = p1 ? strstr(p1 + 4, "[ed]") : nullptr;
+    if (!p1 || !p2 || p1 + 4 == p2) {
         cout << "none\n";
         return 0;
     }
-    const char *start = p1 + 4;
-    const char *p2 = strstr(start, "[ed]");
-    if (!p2 || start == p2) {
-        cout << "none\n";
-        return 0;
-    }
-    for (const char *walk = start; walk < p2; ++walk) {
-        cout << *walk;
-    }
+    for (char *walk = p1 + 4; walk < p2; walk++) cout << *walk;
     cout << '\n';
     return 0;
 }`
   },
   {
     title: "函式回傳動態加倍陣列並比較兩組總和",
-    prompt: "輸入 n（1–50）與兩組各 n 個整數。設計 int *double_copy(const int *src, int n) 以 malloc 建立新陣列並把每格乘 2 後回傳；再寫 int compare_sum(const int *a, const int *b, int n) 比較兩組總和（前大回傳 1、後大回傳 2、相等回傳 0）。第一行印比較結果，第二、三行印兩組加倍後陣列，最後釋放記憶體。",
+    prompt: "輸入 n（1–50）與兩組各 n 個整數。設計 int *doubleCopy(int src[], int n) 以 malloc 建立新陣列並把每格乘 2 後回傳；再寫 int compareSum(int a[], int b[], int n) 比較兩組總和（前大回傳 1、後大回傳 2、相等回傳 0）。第一行印比較結果，第二、三行印兩組加倍後陣列，最後釋放記憶體。",
     input: "3\n1 4 2\n3 1 1", output: "1\n2 8 4\n6 2 2", edge: "兩組總和相等、含負數、n = 1。",
     source: "對應第 13 週 #2、第 14 週 #1、Teams 12/14 與 12/21 #4 · 函式回傳動態陣列",
-    hint: "double_copy 裡用 malloc 配置 n 個 int 並寫入 src[i] * 2 回傳；比較函式改用 long long 累加總和防溢位，在 main 印完後對兩個回傳指標呼叫 free。",
+    hint: "doubleCopy 用 malloc 配 n 格 int 填入 src[i] * 2 回傳；在 main 印完後記得 free 兩個指標。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int *double_copy(const int *src, int n) {
-    int *dst = static_cast<int *>(malloc(static_cast<size_t>(n) * sizeof(int)));
-    if (!dst) return nullptr;
-    for (int i = 0; i < n; ++i) dst[i] = src[i] * 2;
+int *doubleCopy(int src[], int n) {
+    int *dst = (int *)malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) dst[i] = src[i] * 2;
     return dst;
 }
 
-int compare_sum(const int *a, const int *b, int n) {
+int compareSum(int a[], int b[], int n) {
     long long sa = 0, sb = 0;
-    for (int i = 0; i < n; ++i) {
-        sa += a[i];
-        sb += b[i];
-    }
+    for (int i = 0; i < n; i++) { sa += a[i]; sb += b[i]; }
     if (sa > sb) return 1;
     if (sb > sa) return 2;
     return 0;
 }
 
-void print_array(const int *arr, int n) {
-    for (int i = 0; i < n; ++i) {
-        if (i > 0) cout << ' ';
-        cout << arr[i];
-    }
-    cout << '\n';
-}
-
 int main() {
     int n, a[50], b[50];
-    if (!(cin >> n) || n < 1 || n > 50) return 1;
-    for (int i = 0; i < n; ++i) {
-        if (!(cin >> a[i])) return 1;
-    }
-    for (int i = 0; i < n; ++i) {
-        if (!(cin >> b[i])) return 1;
-    }
-    int *da = double_copy(a, n);
-    int *db = double_copy(b, n);
-    if (!da || !db) {
-        free(da);
-        free(db);
-        return 1;
-    }
-    cout << compare_sum(a, b, n) << '\n';
-    print_array(da, n);
-    print_array(db, n);
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> a[i];
+    for (int i = 0; i < n; i++) cin >> b[i];
+    int *da = doubleCopy(a, n), *db = doubleCopy(b, n);
+    cout << compareSum(a, b, n) << '\n';
+    for (int i = 0; i < n; i++) cout << da[i] << " ";
+    cout << '\n';
+    for (int i = 0; i < n; i++) cout << db[i] << " ";
+    cout << '\n';
     free(da);
     free(db);
     return 0;
@@ -3883,58 +3668,40 @@ int main() {
     prompt: "第一行輸入模式 mode（1 輸出全排列、2 輸出所有子集合 Power Set），第二行輸入長度 1–6 且無重複的大寫英文字母字串。務必以遞迴實作，各組以單一空白分隔；子集合的空集合輸出 NULL。",
     input: "2\nABC", output: "ABC AB AC A BC B C NULL", edge: "mode = 1 與 XYZ、單一字元 A（子集合為 A NULL）。",
     source: "對應第 15 週作業 #2–#3、教材 perm(1).cpp 與 Teams 12/15 · 遞迴回溯核心",
-    hint: "用 bool &first 參考參數控制輸出前的空格（第一筆不印空白，後續每筆先印空白），不靠全域變數。全排列用交換回溯，子集合對每個字元先選再不選。",
+    hint: "全排列用 swap → 遞迴 → swap 回溯；子集合對每個字元先選（depth + 1）再不選（depth）。",
     code: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-void swap_char(char &a, char &b) {
-    char tmp = a;
-    a = b;
-    b = tmp;
-}
-
-void emit(const char *word, bool &first) {
-    if (!first) cout << ' ';
-    first = false;
-    cout << word;
-}
-
-void permute(char *s, int pos, int len, bool &first) {
+void permute(char s[], int pos, int len) {
     if (pos == len) {
-        emit(s, first);
+        cout << s << " ";
         return;
     }
-    for (int i = pos; i < len; ++i) {
-        swap_char(s[pos], s[i]);
-        permute(s, pos + 1, len, first);
-        swap_char(s[pos], s[i]);
+    for (int i = pos; i < len; i++) {
+        swap(s[pos], s[i]);
+        permute(s, pos + 1, len);
+        swap(s[pos], s[i]);
     }
 }
 
-void subsets(const char *s, int idx, int len, char *buf, int depth, bool &first) {
+void subsets(char s[], int idx, int len, char buf[], int depth) {
     if (idx == len) {
         buf[depth] = '\0';
-        emit(depth == 0 ? "NULL" : buf, first);
+        cout << (depth == 0 ? "NULL" : buf) << " ";
         return;
     }
     buf[depth] = s[idx];
-    subsets(s, idx + 1, len, buf, depth + 1, first);
-    subsets(s, idx + 1, len, buf, depth, first);
+    subsets(s, idx + 1, len, buf, depth + 1);
+    subsets(s, idx + 1, len, buf, depth);
 }
 
 int main() {
     int mode;
     char s[16], buf[16];
-    if (!(cin >> mode >> setw(16) >> s)) return 1;
-    int len = static_cast<int>(strlen(s));
-    bool first = true;
-    if (mode == 1) {
-        permute(s, 0, len, first);
-    } else if (mode == 2) {
-        subsets(s, 0, len, buf, 0, first);
-    } else {
-        return 1;
-    }
+    cin >> mode >> s;
+    int len = strlen(s);
+    if (mode == 1) permute(s, 0, len);
+    else subsets(s, 0, len, buf, 0);
     cout << '\n';
     return 0;
 }`
@@ -4294,6 +4061,18 @@ function explainWalkthroughLine(t, lines, idx) {
   if (/^if\s*\(d > n \/ d\)\s*return true;$/.test(t)) return "遞迴基底條件：除數已超過 √n 仍無因數，確認 n 為質數並回傳 true。";
   if (/^if\s*\(n % d == 0\)\s*return false;$/.test(t)) return "找到整除因數 d，確認不是質數，立刻回傳 false。";
 
+  if (/int cnt\[256\] = \{0\};/.test(t)) return "開 256 格陣列並全歸零，直接以字元的 ASCII 編碼當索引來統計出現次數。";
+  if (/cnt\[.*\]\+\+;/.test(t)) return "把目前字元對應的計數格加 1（轉 unsigned char 避免負值索引）。";
+  if (/for\s*\(int k = n; k >= 1; k--\)/.test(t)) return "外層從最大可能次數 n 倒數到 1，由多到少依序找出對應頻率的字元（免寫排序）。";
+  if (/cnt\[.*\] == k/.test(t)) return "如果這個字元剛好出現 k 次，就立刻印出並歸零；因為從左到右掃原字串，同次數會自動保持原順序。";
+  if (/cnt\[.*\] = 0;/.test(t)) return "印出後立刻把該字元次數清為 0，避免後面再遇到同字元時重複輸出。";
+  if (/swap\(s\[pos\], s\[i\]\)/.test(t)) {
+    if (prev.includes("permute")) return "回溯還原：遞迴返回後把剛才對調的字元換回原位，再試下一個候選字元。";
+    return "用內建 swap 把候選字元 s[i] 換到目前位置 s[pos]，準備遞迴排剩下位置。";
+  }
+  if (/swap\(a\[i\], b\[i\]\)/.test(t)) return "直接交換兩字串在第 i 格的字元（含結尾 '\\0'）。";
+  if (/^for\s*\(int (i|r|c|j) = 0; (i|r|c|j) < (n|size|2|3|4|5); (i|r|c|j)\+\+\)\s*cin >> /.test(t)) return "以迴圈依序從標準輸入讀取陣列元素。";
+  if (/^for\s*\(int (i|r|c|j) = 0; (i|r|c|j) < (n|size|2|3|4|5); (i|r|c|j)\+\+\)\s*cout << /.test(t)) return "以迴圈依序把陣列元素輸出到螢幕。";
   if (/swap_ch|swap_char/.test(t)) {
     if (prev.includes("permute")) return "回溯還原：遞迴返回後把剛才對調的字元換回原位，再試下一個候選字元。";
     return "將候選字元 s[i] 換到目前固定位置 s[pos]，準備遞迴排列剩餘字元。";
